@@ -18,6 +18,8 @@ data/raw/
 .cursor/
 .mcp.json
 config/mcp_config.json
+.workbuddy
+dsh-bundle
 
 # Go MCP binary (built by scripts/run_mcp.sh or `go build`)
 go/sc-search
