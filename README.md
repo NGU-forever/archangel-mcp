@@ -1,6 +1,6 @@
 # SC Search — 星际公民本地问答助手
 
-在 [豆包](https://www.doubao.com/)（豆包工作）或 Cursor 等支持 MCP 的 AI 客户端里，用**本地数据库**查《星际公民》物价、任务/蓝图、飞船参数和中英俗称。
+在 [豆包](https://www.doubao.com/)（豆包工作）/[WorkBuddy](https://www.workbuddy.cn/)或 Cursor 等支持 MCP 的 AI 客户端里，用**本地数据库**查《星际公民》物价、任务/蓝图、飞船参数和中英俗称。
 
 普通用户：**下载 Release zip 即可，不必安装 Go。** 包内已含可执行文件和知识库。
 
@@ -24,7 +24,7 @@
 
 ### 2. 解压
 
-解压到任意目录，例如 `~/Apps/sc-search-0.1.0-darwin-arm64/`。  
+解压到任意目录，例如 `~/Apps/sc-search-0.1.3-darwin-arm64/`。  
 解压后应能看到：
 
 ```text
@@ -41,7 +41,7 @@ README.md
 
 #### 方式 A：有 Cursor / Claude Code 等 Agent（最省事）
 
-1. 用客户端 **打开解压后的整个文件夹**（不要只开某个子文件）。
+1. 用客户端 **打开解压后的整个文件夹**（不要只开某个子文件）。例如：在客户端中的项目/分组/工作空间等，新建项目/分组/工作空间，并选择 `~/Apps/sc-search-0.1.3-darwin-arm64/`。
 2. 对新对话发送：
 
 ```text
@@ -70,7 +70,7 @@ cd X:\解压后的目录
 
 然后在客户端重载 MCP。
 
-#### 方式 C：豆包工作（自定义连接器）
+#### 方式 C：豆包/WorkBuddy工作（自定义连接器）
 
 1. 先完成上面的脚本，或自己记下两个绝对路径：
    - 命令：`…/go/sc-search`（Windows：`…\go\sc-search.exe`）
@@ -85,7 +85,8 @@ cd X:\解压后的目录
 | 参数 | `mcp` |
 | 环境变量 | `SC_SEARCH_DB` = `data/sc_knowledge.sqlite` 的**绝对路径** |
 
-3. 保存并启用连接器后开始提问。
+3. 检查并启用`sc-serch`连接器
+4. 在分组中新开对话，开始提问。
 
 ### 4. 可以怎么问
 
@@ -152,14 +153,6 @@ chmod +x scripts/*.sh
 
 对 Agent 说「初始化」亦可（开发树会走构建 + 同步）。
 
-### 维护者发版
-
-```bash
-./scripts/package_release.sh --version 0.1.0
-# 或：git tag v0.1.0 && git push origin v0.1.0
-# → GitHub Actions 多平台打包并上传 Release（含预同步 SQLite）
-```
-
 ---
 
 ## 现在能查什么 / 还不能指望什么
@@ -188,7 +181,7 @@ chmod +x scripts/*.sh
 `./go/sc-search ingest status` 看库是否正常。开发树空库需先 `sync_all`。
 
 **Q：我想加俗称？**  
-编辑 `data/seed_aliases.json`，再 `./go/sc-search ingest sync aliases`。
+编辑 `data/seed_aliases.json`，再 `./go/sc-search ingest sync aliases`。或直接告诉 Agent「添加俗称」。
 
 ---
 
