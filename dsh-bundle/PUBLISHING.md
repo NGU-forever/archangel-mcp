@@ -22,18 +22,26 @@
 
 ## 发布步骤
 
-`index.json` 里的 `commit` 必须指向**已经包含 `dsh-bundle/` 的那次提交**，否则安装时找不到目录。
-所以顺序是「先提交 bundle，再生成索引，最后补提交索引」：
+日常发版用一条命令（[scripts/release_dsh_bundle.sh](../scripts/release_dsh_bundle.sh)）：
 
 ```sh
-# 1. 提交 bundle 本体（先不含 index.json）
+git tag v0.1.4 && git push origin v0.1.4   # 先切 release（触发构建）
+./scripts/release_dsh_bundle.sh            # 同步版本 → 生成索引 → 推送 → 验证线上
+```
+
+它按固定顺序做事：改 `package.json` 版本并提交 → 生成索引（pin 这次提交）→
+提交索引 → `push main` → `subtree split` 推到 `gh-pages` → 轮询线上索引直到版本号对得上。
+可选参数：`--version X.Y.Z`、`--dry-run`、`--no-push`、`--skip-verify`、`--pages-url`。
+
+手工流程如下（`index.json` 的 `commit` 必须指向**已经包含 `dsh-bundle/` 的那次提交**，
+否则安装时找不到目录）：
+
+```sh
 git add .gitignore dsh-bundle/sc-search-mcp dsh-bundle/make-index.sh dsh-bundle/icons
 git commit -m "feat(dsh): add sc-search MCP bundle and market index generator"
 
-# 2. 用这次提交的 sha 生成索引
 ./dsh-bundle/make-index.sh
 
-# 3. 补提交索引（这一步不改上面那个 sha）
 git add dsh-bundle/index.json
 git commit -m "chore(dsh): publish plugin market index"
 
