@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Star Citizen knowledge search",
+    "description": "Starts the local sc-search command over stdio and gives the agent its Star Citizen knowledge-base tools, named mcp__sc-search__<tool>: sc_ask answers a question in one shot, alongside sc_answer, sc_best_prices, sc_data_freshness, and ship, commodity, mission, blueprint, and location lookups. Prerequisites: sc-search must be executable (or set SC_SEARCH_BIN to an absolute path), and the snapshot data/sc_knowledge.sqlite must exist (or set SC_SEARCH_DB); the binary otherwise resolves <root>/data/sc_knowledge.sqlite from its own location. Every answer reads the local SQLite file only: no network requests, and no data leaves this machine. Refreshing data means running the sync script outside the Harness, then reconnecting or restarting the session. When the binary or snapshot is missing the plugin still activates, it just exposes no tools. Turning the plugin off removes those tools until it is enabled again."
+  }
+}

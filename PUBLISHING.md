@@ -1,0 +1,66 @@
+# 发布 SC Search 插件源
+
+面向维护者。玩家侧只需要「Plugins → Discover → Add index source」。
+
+## 为什么是 git 源
+
+插件市场的一条版本记录只有两种来源：npm 包，或 **Git 仓库 + 40 位 commit + 目录**。
+本仓库选后者：不用发 npm，数据与二进制的更新也不用跟着改包名。
+
+索引本身是一个静态 JSON（[index.json](index.json)），跟 `icons/` 放在一起托管即可。
+
+## 发布步骤
+
+`index.json` 里的 `commit` 必须指向**已经包含 `dsh-bundle/` 的那次提交**，否则安装时找不到目录。
+所以顺序是「先提交 bundle，再生成索引，最后补提交索引」：
+
+```sh
+# 1. 提交 bundle 本体（先不含 index.json）
+git add .gitignore dsh-bundle/sc-search-mcp dsh-bundle/make-index.sh dsh-bundle/icons
+git commit -m "feat(dsh): add sc-search MCP bundle and market index generator"
+
+# 2. 用这次提交的 sha 生成索引
+./dsh-bundle/make-index.sh
+
+# 3. 补提交索引（这一步不改上面那个 sha）
+git add dsh-bundle/index.json
+git commit -m "chore(dsh): publish plugin market index"
+
+git push origin main
+```
+
+`make-index.sh` 会读取 `package.json` 的 `name`/`version`、`origin` 的远程地址、当前 HEAD，
+并同步 `icons/`。
+
+## 托管
+
+把 `index.json` 和 `icons/` 放到同一个可访问前缀下，二选一：
+
+- **GitHub Pages（gh-pages 分支）**：`git subtree push --prefix dsh-bundle origin gh-pages`，
+  索引地址即 `https://<user>.github.io/<repo>/index.json`。
+- **任意静态托管**：把 `dsh-bundle/` 整目录传上去，注意保持 `index.json` 与 `icons/` 相对关系。
+
+要求：`https://`（`http://` 任何人都能在链路上改索引）、返回 2xx、**不能有重定向**。
+图标也可以内联成 `data:` URL（≤32 KiB），但外链更省体积。
+
+## 自测
+
+1. DSH → Plugins → 实验插件 → 打开 **Custom plugin indexes**，此时出现 **Discover** 标签。
+2. Discover → **Add index source** → 填索引 URL。
+3. 应能看到卡片（标题/图标/分类），点开有版本与安装确认。
+4. 装完在 Plugins → Installed 里出现一行，重启会话后 `mcp__sc-search__*` 工具可用。
+
+## 常见失败
+
+| 现象 | 原因 |
+|---|---|
+| 卡片能看、安装后没有工具 | 目标机器没装 `sc-search`，或快照不存在；见 bundle 的 [README](sc-search-mcp/README.md) |
+| 报 `unknown-plugin` / 安装找不到目录 | `commit` 早于 bundle 提交，或 `path` 写错 |
+| 报引擎不兼容 | `engines.dsh` 与当前 DSH 版本不符（当前实测 `0.2.2-rc.5`） |
+| 索引整个被拒 | JSON 结构不合法，错误里带 JSON 路径 |
+| 同名 server 冲突 | 用户同时用 `.mcp.json` 配了 `sc-search`，二者只能留一个 |
+
+## 后续（可选）
+
+想再上 npm 的话：包名去掉 `@local/`、`dsh-bundle/sc-search-mcp` 独立成包发布，
+索引里把该版本的 `source` 改成 `{ "type": "npm" }` 即可；二进制仍建议由用户自行安装在 PATH。
