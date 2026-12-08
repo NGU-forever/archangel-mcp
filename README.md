@@ -70,7 +70,7 @@ cd X:\解压后的目录
 
 然后在客户端重载 MCP。
 
-#### 方式 C：豆包/WorkBuddy工作（自定义连接器）
+#### 方式 C：豆包工作（自定义连接器）
 
 1. 先完成上面的脚本，或自己记下两个绝对路径：
    - 命令：`…/go/sc-search`（Windows：`…\go\sc-search.exe`）
@@ -85,8 +85,31 @@ cd X:\解压后的目录
 | 参数 | `mcp` |
 | 环境变量 | `SC_SEARCH_DB` = `data/sc_knowledge.sqlite` 的**绝对路径** |
 
-3. 检查并启用`sc-serch`连接器
+3. 检查并启用 `sc-search` 连接器
 4. 在分组中新开对话，开始提问。
+
+#### 方式 D：WorkBuddy（插件市场，推荐）
+
+WorkBuddy 不用手填 MCP 配置，装插件即可。但插件只负责「接线」，**二进制和数据库仍用上面解压出来的那套**，不随插件分发。
+
+1. **备好运行时**：把 `go/sc-search` 放进 `PATH`（Windows 为 `go\sc-search.exe`）；`data/sc_knowledge.sqlite` 留在解压目录里。插件的启动命令固定为 `sc-search`，不支持用环境变量指定二进制路径，所以必须能通过 `PATH` 找到。
+2. WorkBuddy → 左侧 **插件** → 点 **+** → 填市场地址：
+
+   ```
+   https://ngu-forever.github.io/archangel-mcp/workbuddy/
+   ```
+
+3. 在列表里找到 **星际公民资料检索**，点击安装。
+4. 首次连接会弹出表单，`知识库快照路径` 填：
+
+   ```
+   …/data/sc_knowledge.sqlite 的绝对路径
+   ```
+
+   留空则由 `sc-search` 按自身目录自动探测——Release 布局（`go/sc-search` + `data/sc_knowledge.sqlite`）可直接识别。
+5. **重载 MCP / 新开对话**，即可提问。
+
+> **注意**：本机若已用 `.mcp.json` 或 `~/.workbuddy/mcp.json` 手动配过 `sc-search`，先移除那些条目；同名服务会让插件加载失败。
 
 ### 4. 可以怎么问
 
@@ -134,7 +157,7 @@ cp config/.env.example config/.env
 | :--- | :--- |
 | 电脑 | macOS / Windows / Linux |
 | Go | **普通用户不需要**；仅从源码开发时要 1.22+ |
-| AI 客户端 | 豆包 / Cursor / Claude / ChatGPT·Codex / DeepSeek / Kimi / ZCode / Antigravity 等支持本地 STDIO MCP 的客户端（见 `config/mcp_config.example.json` 的 `client_hints`） |
+| AI 客户端 | WorkBuddy（**装插件**，见方式 D）/ 豆包 / Cursor / Claude / ChatGPT·Codex / DeepSeek / Kimi / ZCode / Antigravity 等支持本地 STDIO MCP 的客户端（见 `config/mcp_config.example.json` 的 `client_hints`） |
 | UEX（可选） | 包内已有物价快照；要自己刷实时价再配 Token |
 
 ---
@@ -171,8 +194,10 @@ chmod +x scripts/*.sh
 **Q：zip 里有数据库吗？**  
 有。`data/sc_knowledge.sqlite` 已打进包，解压就能查。
 
-**Q：MCP 里看不到 sc-search？**  
-确认命令是 `go/sc-search` 的绝对路径、参数为 `mcp`，并重载连接器。自检：`./scripts/run_mcp.sh`。
+**Q：MCP 里看不到 sc-search？**
+
+- **WorkBuddy 插件用户**：确认 `go/sc-search` 在 `PATH`（插件启动命令固定为 `sc-search`，不能用 `SC_SEARCH_BIN` 改）、连接表单里填了 `SC_SEARCH_DB`，并且本机没有残留的手动 `sc-search` 配置；然后重载 MCP / 新开对话。
+- **其他客户端**：确认命令是 `go/sc-search` 的绝对路径、参数为 `mcp`，并重载连接器。自检：`./scripts/run_mcp.sh`。
 
 **Q：没有 UEX Token 能用吗？**  
 能。Release 快照已可用；刷新实时价时再配 Token。
