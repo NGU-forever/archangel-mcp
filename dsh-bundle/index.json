@@ -24,9 +24,9 @@
       "metadata": { "category": "game-data" },
       "versions": [
         {
-          "version": "1.1.0",
-          "publishTimestamp": 1796733639,
-          "source": { "type": "git", "url": "https://github.com/NGU-forever/archangel-mcp", "commit": "6e7c3dfc9c3f6279ea8fdd3218d0d6faab6f8e4d", "path": "dsh-bundle/sc-search-mcp" },
+          "version": "0.1.3",
+          "publishTimestamp": 1796733871,
+          "source": { "type": "git", "url": "https://github.com/NGU-forever/archangel-mcp", "commit": "ebb2525921a159e24e48e74dc4fbb55394d88674", "path": "dsh-bundle/sc-search-mcp" },
           "engines": { "dsh": ">=0.2.2-rc.5" }
         }
       ]
