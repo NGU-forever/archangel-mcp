@@ -123,7 +123,8 @@ fi
 
 # --- 2. regenerate the index (pins the commit that carries the bundle) -------
 
-pinned="$(git rev-parse HEAD)"
+pinned="$(git rev-list -1 HEAD -- dsh-bundle/sc-search-mcp 2>/dev/null || true)"
+pinned="${pinned:-$(git rev-parse HEAD)}"
 if ! git cat-file -e "$pinned:dsh-bundle/sc-search-mcp/package.json" 2>/dev/null; then
   die "the bundle is not committed at HEAD ($pinned) — commit dsh-bundle/ first"
 fi
