@@ -1,0 +1,25 @@
+# sc-search — local Star Citizen knowledge base, exposed over stdio MCP.
+#
+# Nothing machine-specific lives in this file. Two optional environment
+# variables adjust the launch without editing the patch:
+#
+#   SC_SEARCH_BIN  absolute path to the binary   (default: `sc-search` on PATH)
+#   SC_SEARCH_DB   absolute path to the snapshot (default: the binary resolves
+#                  <root>/data/sc_knowledge.sqlite from its own location)
+#
+# The MCP child inherits both variables; only ambient names matching
+# /KEY|PASSWORD|SECRET|TOKEN/i and DSH_* are scrubbed.
+- insert:
+    - id: mcp-sc-search
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: sc-search
+        transport: stdio
+        command: !!js process.env.SC_SEARCH_BIN ?? 'sc-search'
+        args:
+          - mcp
+        # A missing binary or snapshot must not fail plugin activation: the row
+        # stays listed, and the tools appear as soon as the prerequisite is
+        # installed instead of the whole bundle refusing to load.
+        failOnStartupError: false
+        startupTimeoutMs: 20000

@@ -19,7 +19,9 @@ data/raw/
 .mcp.json
 config/mcp_config.json
 .workbuddy
-dsh-bundle
+
+# dsh-bundle/ is published: the bundle carries no machine paths, so it stays tracked
+dsh-bundle/**/node_modules
 
 # Go MCP binary (built by scripts/run_mcp.sh or `go build`)
 go/sc-search
