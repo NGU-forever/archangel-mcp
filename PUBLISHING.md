@@ -2,6 +2,10 @@
 
 面向维护者。玩家侧只需要「Plugins → Discover → Add index source」。
 
+**已上线**：索引源 `https://ngu-forever.github.io/archangel-mcp/index.json`，
+由 `gh-pages` 分支提供；仓库规范地址为 `https://github.com/NGU-forever/archangel-mcp`
+（旧名 `SC_Search` 会 301 到新地址，`origin` 已改指新仓库）。
+
 ## 为什么是 git 源
 
 插件市场的一条版本记录只有两种来源：npm 包，或 **Git 仓库 + 40 位 commit + 目录**。
@@ -37,7 +41,8 @@ git push origin main
 把 `index.json` 和 `icons/` 放到同一个可访问前缀下，二选一：
 
 - **GitHub Pages（gh-pages 分支）**：`git subtree push --prefix dsh-bundle origin gh-pages`，
-  索引地址即 `https://<user>.github.io/<repo>/index.json`。
+  索引地址即 `https://<user>.github.io/<repo>/index.json`。本仓库已在用：
+  每次改完 `dsh-bundle/` 后重跑一次这条命令即可更新线上索引。
 - **任意静态托管**：把 `dsh-bundle/` 整目录传上去，注意保持 `index.json` 与 `icons/` 相对关系。
 
 要求：`https://`（`http://` 任何人都能在链路上改索引）、返回 2xx、**不能有重定向**。
