@@ -24,13 +24,21 @@ name="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["name"])'
 
 # The plugin version follows the project's release tag, not an independent
 # counter: every `git tag vX.Y.Z` publishes the same X.Y.Z here, so a newer
-# release always sorts above the last one in Discover.
+# release always sorts above the last one in Discover. An explicit
+# SC_SEARCH_PLUGIN_VERSION wins, which lets release_dsh_bundle.sh publish a
+# version it has not tagged yet; package.json is the last resort.
 pkg_version="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["version"])' "$pkg/package.json")"
 tag_version="$(git -C "$root" describe --tags --abbrev=0 2>/dev/null | sed 's/^v//' || true)"
-version="${tag_version:-$pkg_version}"
-if [[ -n "$tag_version" && "$tag_version" != "$pkg_version" ]]; then
-  printf 'warn: package.json says %s but the latest tag is v%s — publishing %s; bump package.json to match\n' \
-    "$pkg_version" "$tag_version" "$version" >&2
+if [[ -n "${SC_SEARCH_PLUGIN_VERSION:-}" ]]; then
+  version="$SC_SEARCH_PLUGIN_VERSION"
+elif [[ -n "$tag_version" ]]; then
+  version="$tag_version"
+  if [[ "$tag_version" != "$pkg_version" ]]; then
+    printf 'warn: package.json says %s but the latest tag is v%s — publishing %s; bump package.json to match\n' \
+      "$pkg_version" "$tag_version" "$version" >&2
+  fi
+else
+  version="$pkg_version"
 fi
 stamp="$(date +%s)"
 

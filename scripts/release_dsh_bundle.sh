@@ -71,6 +71,13 @@ $(git status --short)"
   fi
 fi
 
+origin_url="$(git remote get-url origin 2>/dev/null || true)"
+case "$origin_url" in
+  "") die "no origin remote — the index pins a public Git URL" ;;
+  /*|./*|../*|file://*)
+    die "origin is a local path ($origin_url); the market installs with git+https, so the index needs a hosted remote" ;;
+esac
+
 if [[ $PUSH -eq 1 ]]; then
   git fetch --tags --quiet 2>/dev/null || warn "could not fetch tags; using local tags"
 fi
@@ -128,7 +135,7 @@ if [[ $DRY_RUN -eq 1 ]]; then
 fi
 
 say "generating index pinned at $(git rev-parse --short "$pinned")"
-./dsh-bundle/make-index.sh
+SC_SEARCH_PLUGIN_VERSION="$VERSION" ./dsh-bundle/make-index.sh
 
 # --- 3. commit and push ------------------------------------------------------
 
