@@ -10,7 +10,10 @@
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-commit="${1:-$(git -C "$root" rev-parse HEAD)}"
+# Pin the last commit that touched the bundle rather than plain HEAD, so
+# re-running after only index.json changed produces an identical entry.
+commit="${1:-$(git -C "$root" rev-list -1 HEAD -- dsh-bundle/sc-search-mcp 2>/dev/null || true)}"
+commit="${commit:-$(git -C "$root" rev-parse HEAD)}"
 remote="$(git -C "$root" remote get-url origin)"
 # Normalize git@host:owner/repo(.git) to https://host/owner/repo
 case "$remote" in
@@ -41,6 +44,22 @@ else
   version="$pkg_version"
 fi
 stamp="$(date +%s)"
+# Keep a version's first publish time when it is regenerated unchanged.
+if [[ -f "$out/index.json" ]]; then
+  prev="$(python3 - "$out/index.json" "$version" <<'PY'
+import json, sys
+try:
+    v = json.load(open(sys.argv[1]))["plugins"][0]["versions"][0]
+    if v.get("version") == sys.argv[2]:
+        print(int(v.get("publishTimestamp") or 0))
+except Exception:
+    pass
+PY
+)"
+  if [[ -n "$prev" && "$prev" != "0" ]]; then
+    stamp="$prev"
+  fi
+fi
 
 mkdir -p "$out/icons"
 cp "$pkg/icon.svg" "$out/icons/sc-search.svg"
