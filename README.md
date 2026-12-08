@@ -116,17 +116,17 @@ WorkBuddy 不用手填 MCP 配置，装插件即可。但插件只负责「接�
 DeepSeek Harness（DSH）也只装插件即可。插件同样只负责「接线」，**二进制和数据库仍用上面解压出来的那套**。
 
 1. **备好运行时**：把 `go/sc-search` 放进 `PATH`（例如在 `~/.local/bin` 放一个软链或包装脚本），`data/sc_knowledge.sqlite` 留在解压目录——二进制会按自身目录自动探测，Release 布局可直接识别。也支持用环境变量覆盖：`SC_SEARCH_BIN`（二进制绝对路径）、`SC_SEARCH_DB`（快照绝对路径）。
-2. **打开插件市场**：DSH → 左侧 **Plugins** → 在实验插件里启用 **Custom plugin indexes**，Plugins 页会出现 **Discover** 标签。
-3. **添加插件源**：**Discover** → **Add index source**，粘贴：
+2. **打开插件市场**：DSH → 左侧 **Plugins（插件）** → 在实验插件里启用 **Custom plugin indexes（自定义插件索引）**，Plugins 页会出现 **Discover（发现）** 标签。
+3. **添加插件源**：**Discover（发现）** → **Add index source（添加插件源）**，粘贴：
 
    ```
    https://ngu-forever.github.io/archangel-mcp/index.json
    ```
 
-4. **安装**：在列表里找到 **星际公民资料检索** → **Install**。确认框里的来源应为 Git 仓库 `NGU-forever/archangel-mcp`、目录 `dsh-bundle/sc-search-mcp`。
+4. **安装**：在列表里找到 **星际公民资料检索** → **Install（安装）**。确认框里的来源应为 Git 仓库 `NGU-forever/archangel-mcp`、目录 `dsh-bundle/sc-search-mcp`。
 5. **重载 / 新开对话**，工具以 `mcp__sc-search__<tool>` 出现。
 
-> 从源码使用的可以直接装本地目录，不必经市场：**Plugins → Add plugin** 选仓库里的 `dsh-bundle/sc-search-mcp`。
+> 从源码使用的可以直接装本地目录，不必经市场：**Plugins → Add plugin（添加插件）** 选仓库里的 `dsh-bundle/sc-search-mcp`。
 
 > **注意**：同上，本机若已用 `.mcp.json` 手动配过 `sc-search`，先移除那条——同名服务会让插件加载失败。
 
