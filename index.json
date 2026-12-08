@@ -1,22 +1,22 @@
 {
   "format": 1,
-  "title": { "en": "SC Search", "zh": "星际公民资料库" },
+  "title": { "en": "星际公民资料库", "zh": "星际公民资料库" },
   "description": {
-    "en": "Community bundles for the Star Citizen knowledge base.",
+    "en": "《星际公民》本地资料库的插件源。",
     "zh": "《星际公民》本地资料库的插件源。"
   },
   "metadata": {
     "categories": {
-      "game-data": { "title": { "en": "Game data", "zh": "游戏资料" } }
+      "game-data": { "title": { "en": "游戏资料", "zh": "游戏资料" } }
     }
   },
   "plugins": [
     {
       "name": "@local/sc-search-mcp",
-      "title": { "en": "Star Citizen knowledge search", "zh": "星际公民资料检索" },
+      "title": { "en": "星际公民资料检索", "zh": "星际公民资料检索" },
       "description": {
-        "en": "Local Star Citizen knowledge base over stdio MCP: sc_ask one-shot answers plus ship, commodity, mission, blueprint, and location lookups.",
-        "zh": "通过 stdio MCP 接入本机《星际公民》资料库：sc_ask 一句话问答，另有飞船、商品、任务、蓝图、地点查询。"
+        "en": "通过 stdio MCP 接入本机《星际公民》资料库：sc_ask 一句话问答，另有飞船、商品、任务、蓝图、地点查询。只读本机 SQLite，不联网。",
+        "zh": "通过 stdio MCP 接入本机《星际公民》资料库：sc_ask 一句话问答，另有飞船、商品、任务、蓝图、地点查询。只读本机 SQLite，不联网。"
       },
       "icon": "icons/sc-search.svg",
       "homepage": "https://github.com/NGU-forever/archangel-mcp#readme",
@@ -25,8 +25,8 @@
       "versions": [
         {
           "version": "1.1.0",
-          "publishTimestamp": 1796732885,
-          "source": { "type": "git", "url": "https://github.com/NGU-forever/archangel-mcp", "commit": "20e34f5bce335ff31799bb7b5d77e07e6a6cb57c", "path": "dsh-bundle/sc-search-mcp" },
+          "publishTimestamp": 1796733639,
+          "source": { "type": "git", "url": "https://github.com/NGU-forever/archangel-mcp", "commit": "6e7c3dfc9c3f6279ea8fdd3218d0d6faab6f8e4d", "path": "dsh-bundle/sc-search-mcp" },
           "engines": { "dsh": ">=0.2.2-rc.5" }
         }
       ]
