@@ -111,6 +111,25 @@ WorkBuddy 不用手填 MCP 配置，装插件即可。但插件只负责「接�
 
 > **注意**：本机若已用 `.mcp.json` 或 `~/.workbuddy/mcp.json` 手动配过 `sc-search`，先移除那些条目；同名服务会让插件加载失败。
 
+#### 方式 E：DeepSeek Harness（插件市场，推荐）
+
+DeepSeek Harness（DSH）也只装插件即可。插件同样只负责「接线」，**二进制和数据库仍用上面解压出来的那套**。
+
+1. **备好运行时**：把 `go/sc-search` 放进 `PATH`（例如在 `~/.local/bin` 放一个软链或包装脚本），`data/sc_knowledge.sqlite` 留在解压目录——二进制会按自身目录自动探测，Release 布局可直接识别。也支持用环境变量覆盖：`SC_SEARCH_BIN`（二进制绝对路径）、`SC_SEARCH_DB`（快照绝对路径）。
+2. **打开插件市场**：DSH → 左侧 **Plugins** → 在实验插件里启用 **Custom plugin indexes**，Plugins 页会出现 **Discover** 标签。
+3. **添加插件源**：**Discover** → **Add index source**，粘贴：
+
+   ```
+   https://ngu-forever.github.io/archangel-mcp/index.json
+   ```
+
+4. **安装**：在列表里找到 **星际公民资料检索** → **Install**。确认框里的来源应为 Git 仓库 `NGU-forever/archangel-mcp`、目录 `dsh-bundle/sc-search-mcp`。
+5. **重载 / 新开对话**，工具以 `mcp__sc-search__<tool>` 出现。
+
+> 从源码使用的可以直接装本地目录，不必经市场：**Plugins → Add plugin** 选仓库里的 `dsh-bundle/sc-search-mcp`。
+
+> **注意**：同上，本机若已用 `.mcp.json` 手动配过 `sc-search`，先移除那条——同名服务会让插件加载失败。
+
 ### 4. 可以怎么问
 
 直接用自然语言即可，例如：
@@ -157,7 +176,7 @@ cp config/.env.example config/.env
 | :--- | :--- |
 | 电脑 | macOS / Windows / Linux |
 | Go | **普通用户不需要**；仅从源码开发时要 1.22+ |
-| AI 客户端 | WorkBuddy（**装插件**，见方式 D）/ 豆包 / Cursor / Claude / ChatGPT·Codex / DeepSeek / Kimi / ZCode / Antigravity 等支持本地 STDIO MCP 的客户端（见 `config/mcp_config.example.json` 的 `client_hints`） |
+| AI 客户端 | WorkBuddy（**装插件**，见方式 D）/ DeepSeek Harness（**装插件**，见方式 E）/ 豆包 / Cursor / Claude / ChatGPT·Codex / Kimi / ZCode / Antigravity 等支持本地 STDIO MCP 的客户端（见 `config/mcp_config.example.json` 的 `client_hints`） |
 | UEX（可选） | 包内已有物价快照；要自己刷实时价再配 Token |
 
 ---
@@ -197,6 +216,7 @@ chmod +x scripts/*.sh
 **Q：MCP 里看不到 sc-search？**
 
 - **WorkBuddy 插件用户**：确认 `go/sc-search` 在 `PATH`（插件启动命令固定为 `sc-search`，不能用 `SC_SEARCH_BIN` 改）、连接表单里填了 `SC_SEARCH_DB`，并且本机没有残留的手动 `sc-search` 配置；然后重载 MCP / 新开对话。
+- **DSH 插件用户**：确认 `sc-search` 在 `PATH`（或设了 `SC_SEARCH_BIN`）、`data/sc_knowledge.sqlite` 存在；插件行显示已启用但工具没出现，一般是二进制没找到——补齐后新开对话即可。
 - **其他客户端**：确认命令是 `go/sc-search` 的绝对路径、参数为 `mcp`，并重载连接器。自检：`./scripts/run_mcp.sh`。
 
 **Q：没有 UEX Token 能用吗？**  
