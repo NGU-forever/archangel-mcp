@@ -11,7 +11,7 @@ WorkBuddy 插件：通过 stdio MCP 接入本机《星际公民》资料库。`s
 
 插件只负责「接线」，被接的 MCP 服务和数据库要先在机器上存在：
 
-1. **`sc-search` 可执行文件**：从 [GitHub Releases](https://github.com/NGU-forever/archangel-mcp/releases) 下载对应平台包，或从源码构建（`cd go && go build -o sc-search ./cmd/sc-search`）。放到 `PATH`，或用 `SC_SEARCH_BIN` 指向绝对路径。
+1. **`sc-search` 可执行文件**：从 [GitHub Releases](https://github.com/NGU-forever/archangel-mcp/releases) 下载对应平台包，或从源码构建（`cd go && go build -o sc-search ./cmd/sc-search`）。并放到 `PATH`（插件启动命令固定为 `sc-search`，不支持用环境变量指定二进制路径）。
 2. **知识库快照** `data/sc_knowledge.sqlite`：由仓库的同步脚本生成（`./scripts/sync_all.sh`），release 包内已预置一份。
 
 ## 连接配置
