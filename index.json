@@ -19,14 +19,14 @@
         "zh": "通过 stdio MCP 接入本机《星际公民》资料库：sc_ask 一句话问答，另有飞船、商品、任务、蓝图、地点查询。"
       },
       "icon": "icons/sc-search.svg",
-      "homepage": "https://github.com/NGU-forever/SC_Search#readme",
-      "repository": { "url": "https://github.com/NGU-forever/SC_Search", "directory": "dsh-bundle/sc-search-mcp" },
+      "homepage": "https://github.com/NGU-forever/archangel-mcp#readme",
+      "repository": { "url": "https://github.com/NGU-forever/archangel-mcp", "directory": "dsh-bundle/sc-search-mcp" },
       "metadata": { "category": "game-data" },
       "versions": [
         {
           "version": "1.1.0",
-          "publishTimestamp": 1796732859,
-          "source": { "type": "git", "url": "https://github.com/NGU-forever/SC_Search", "commit": "1fb996c42faba46da892ef3bd9f5db70596eff0f", "path": "dsh-bundle/sc-search-mcp" },
+          "publishTimestamp": 1796732885,
+          "source": { "type": "git", "url": "https://github.com/NGU-forever/archangel-mcp", "commit": "20e34f5bce335ff31799bb7b5d77e07e6a6cb57c", "path": "dsh-bundle/sc-search-mcp" },
           "engines": { "dsh": ">=0.2.2-rc.5" }
         }
       ]
