@@ -13,6 +13,13 @@
 
 索引本身是一个静态 JSON（[index.json](index.json)），跟 `icons/` 放在一起托管即可。
 
+## 版本号策略
+
+插件版本**跟着主项目的 release tag 走**：`make-index.sh` 用 `git describe --tags --abbrev=0`
+取最近标签（去掉 `v`），所以 `v0.1.3` 发布后索引里的版本就是 `0.1.3`；
+`package.json` 的 `version` 需要同步手改，两者不一致时脚本会打警告。
+这样发新 release 只需要重跑一次生成脚本，Discover 里就能看到更高版本。
+
 ## 发布步骤
 
 `index.json` 里的 `commit` 必须指向**已经包含 `dsh-bundle/` 的那次提交**，否则安装时找不到目录。

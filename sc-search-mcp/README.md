@@ -1,22 +1,21 @@
-# sc-search MCP for DeepSeek Harness
+# sc-search · DeepSeek Harness 插件
 
-A configuration-only bundle: it inserts one `@deepseek-ai/dsh-mcp-client` row that
-launches the local `sc-search` binary in stdio mode and exposes its tools as
-`mcp__sc-search__<tool>`. It ships no JavaScript and no binary of its own.
+配置型 bundle：插入一行 `@deepseek-ai/dsh-mcp-client`，用 stdio 启动本机的 `sc-search`，
+把工具注册为 `mcp__sc-search__<tool>`。自身不含任何 JavaScript，也不含二进制。
 
-## Prerequisites
+> 版本号跟随主项目的 release tag（当前 **v0.1.3**），不单独排版本。
 
-The bundle wires an MCP server that must already exist on the machine. Two things:
+## 前置条件
 
-1. **The `sc-search` executable.** Build it from the repository
-   (`cd go && go build -o sc-search ./cmd/sc-search`), unpack a release archive, or
-   point `SC_SEARCH_BIN` at wherever it lives.
-2. **The knowledge snapshot** at `<root>/data/sc_knowledge.sqlite`, created by the
-   repository's sync scripts (`./scripts/sync_all.sh`, or
-   `./go/sc-search ingest sync <source>` for one source).
+bundle 只是「接线」，被接的 MCP 服务要先在机器上存在：
 
-The binary resolves the snapshot itself: it looks for the repository root, then falls
-back to `<directory above the binary>/data/sc_knowledge.sqlite`. A release layout
+1. **`sc-search` 可执行文件**。从仓库构建（`cd go && go build -o sc-search ./cmd/sc-search`）、
+   解压 release 包，或用 `SC_SEARCH_BIN` 指向它。
+2. **知识库快照** `<root>/data/sc_knowledge.sqlite`，由仓库的同步脚本生成
+   （`./scripts/sync_all.sh`，或单源 `./go/sc-search ingest sync <source>`）。
+
+二进制会自己找快照：先按仓库根目录探测，再回落到「二进制上一级目录/data/sc_knowledge.sqlite」。
+所以 release 布局
 
 ```
 SC_Search/
@@ -24,32 +23,28 @@ SC_Search/
 └── data/sc_knowledge.sqlite
 ```
 
-therefore needs no configuration at all. Install the binary on `PATH` (for example a
-symlink or wrapper in `~/.local/bin`) so the default `command: sc-search` resolves.
+不需要任何配置。把二进制放进 `PATH`（例如在 `~/.local/bin` 放一个软链或包装脚本），
+默认的 `command: sc-search` 就能解析到。
 
-## Configuration
+## 配置
 
-Both variables are optional and are read from the Harness environment:
+两个环境变量都可选，从 Harness 进程环境读取：
 
-| Variable | Default | Meaning |
+| 变量 | 默认值 | 作用 |
 |---|---|---|
-| `SC_SEARCH_BIN` | `sc-search` | Absolute path to the binary; overrides the `PATH` lookup |
-| `SC_SEARCH_DB` | `<root>/data/sc_knowledge.sqlite` | Absolute path to the SQLite snapshot |
+| `SC_SEARCH_BIN` | `sc-search` | 二进制的绝对路径，优先于 `PATH` 查找 |
+| `SC_SEARCH_DB` | `<root>/data/sc_knowledge.sqlite` | 快照的绝对路径 |
 
-The MCP client scrubs ambient `DSH_*` names and names matching
-`/KEY|PASSWORD|SECRET|TOKEN/i` before spawning the child; both variables pass through.
+MCP 客户端启动子进程前会清掉 `DSH_*` 以及匹配 `/KEY|PASSWORD|SECRET|TOKEN/i` 的环境变量，
+这两个变量会原样传递。
 
-`failOnStartupError` is `false`, so a missing binary or snapshot leaves the bundle
-enabled with no tools instead of rejecting activation. Fix the prerequisite and
-restart the session; the tools appear then.
+`failOnStartupError` 为 `false`：二进制或快照缺失时插件仍会启用，只是不出现工具；
+补齐前置条件后重启会话即可。
 
-## Behaviour and limits
+## 行为与限制
 
-- Read-only: every tool opens the SQLite file, nothing is written, and no network
-  request is made.
-- Refreshing data is not a plugin version bump: run the sync script, then reconnect or
-  restart the session. Answers carry the snapshot's game version.
-- Removing the bundle does not delete the binary or the snapshot; both live outside it.
-- The tools are registered under the server name `sc-search`. Another MCP entry using
-  the same name fails to load, so remove a duplicate `.mcp.json` entry for the same
-  server before enabling this bundle.
+- **只读**：所有工具只打开 SQLite 文件，不写入，也不发起任何网络请求。
+- **数据更新不是插件版本更新**：跑完同步脚本要重连或重启会话，回答里会带快照对应的游戏版本。
+- **卸载不回收**：移除插件不会删除二进制和快照，它们都在插件之外。
+- **服务名固定为 `sc-search`**：另一个 MCP 条目用同一个名字会加载失败，
+  启用本插件前先去掉 `.mcp.json` 里重复的 `sc-search` 条目。
