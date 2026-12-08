@@ -20,8 +20,18 @@ remote="${remote%.git}"
 
 pkg="$root/dsh-bundle/sc-search-mcp"
 out="$root/dsh-bundle"
-version="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["version"])' "$pkg/package.json")"
 name="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["name"])' "$pkg/package.json")"
+
+# The plugin version follows the project's release tag, not an independent
+# counter: every `git tag vX.Y.Z` publishes the same X.Y.Z here, so a newer
+# release always sorts above the last one in Discover.
+pkg_version="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["version"])' "$pkg/package.json")"
+tag_version="$(git -C "$root" describe --tags --abbrev=0 2>/dev/null | sed 's/^v//' || true)"
+version="${tag_version:-$pkg_version}"
+if [[ -n "$tag_version" && "$tag_version" != "$pkg_version" ]]; then
+  printf 'warn: package.json says %s but the latest tag is v%s — publishing %s; bump package.json to match\n' \
+    "$pkg_version" "$tag_version" "$version" >&2
+fi
 stamp="$(date +%s)"
 
 mkdir -p "$out/icons"
