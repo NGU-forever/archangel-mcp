@@ -1,0 +1,56 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "sc-search",
+  "version": "1.0.0",
+  "description": "通过本地 MCP 服务查询《星际公民》飞船、武器、商品、任务与游戏机制资料。",
+  "author": {
+    "name": "NGU-forever",
+    "url": "https://github.com/NGU-forever/archangel-mcp"
+  },
+  "homepage": "https://github.com/NGU-forever/archangel-mcp#readme",
+  "repository": "https://github.com/NGU-forever/archangel-mcp",
+  "keywords": ["star-citizen", "game-data", "mcp", "knowledge-base"],
+  "extensions": {
+    "ai.workbuddy": {
+      "schemaVersion": "1.0.0",
+      "display": {
+        "displayName": {
+          "zh": "星际公民资料检索",
+          "en": "Star Citizen Knowledge Search"
+        },
+        "description": {
+          "zh": "接入本机《星际公民》资料库，一句话查询飞船、商品、任务、蓝图与游戏机制。只读本地 SQLite，不联网。",
+          "en": "Query a local Star Citizen knowledge base for ships, items, missions, blueprints and game mechanics. Read-only SQLite, no network calls."
+        }
+      },
+      "connectors": [
+        {
+          "id": "sc-search.sc-search",
+          "name": "sc-search",
+          "displayName": {
+            "zh": "本地资料库",
+            "en": "Local Knowledge Base"
+          },
+          "description": {
+            "zh": "只读本机 SQLite 快照，提供 sc_ask 等查询工具；需先在本机安装 sc-search 命令。",
+            "en": "Read-only access to a local SQLite snapshot with sc_ask and other query tools. Requires sc-search command on your machine."
+          },
+          "provider": "ngu-forever-sc-search",
+          "auth": {
+            "type": "token"
+          }
+        }
+      ],
+      "setup": {
+        "mcpServers": {
+          "sc-search": {
+            "auth": {
+              "type": "token",
+              "schema": "./ai.workbuddy/token-schema.json"
+            }
+          }
+        }
+      }
+    }
+  }
+}

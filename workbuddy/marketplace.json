@@ -1,0 +1,26 @@
+{
+  "name": "sc-search-workbuddy",
+  "description": "《星际公民》本地资料库 WorkBuddy 插件市场",
+  "description_en": "Star Citizen local knowledge base plugins for WorkBuddy",
+  "owner": {
+    "name": "NGU-forever",
+    "url": "https://github.com/NGU-forever/archangel-mcp"
+  },
+  "plugins": [
+    {
+      "name": "sc-search",
+      "description": "通过本地 MCP 服务查询《星际公民》飞船、武器、商品、任务与游戏机制资料。只读本机 SQLite，不联网。",
+      "description_en": "Query a local Star Citizen knowledge base for ships, items, missions and game mechanics. Read-only SQLite, no network calls.",
+      "source": "./plugins/sc-search",
+      "version": "1.0.0",
+      "category": "game-data",
+      "author": {
+        "name": "NGU-forever",
+        "url": "https://github.com/NGU-forever/archangel-mcp"
+      },
+      "homepage": "https://github.com/NGU-forever/archangel-mcp#readme",
+      "repository": "https://github.com/NGU-forever/archangel-mcp",
+      "license": "MIT"
+    }
+  ]
+}
