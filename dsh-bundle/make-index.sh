@@ -27,26 +27,30 @@ stamp="$(date +%s)"
 mkdir -p "$out/icons"
 cp "$pkg/icon.svg" "$out/icons/sc-search.svg"
 
+# All localized text is Chinese in every language slot on purpose: Discover
+# picks the text by UI language and falls back to `en`, so a Chinese-first
+# entry shows Chinese whether the app runs in zh-CN or en-US. `en` must exist;
+# its content is not constrained to English.
 cat > "$out/index.json" <<EOF
 {
   "format": 1,
-  "title": { "en": "SC Search", "zh": "星际公民资料库" },
+  "title": { "en": "星际公民资料库", "zh": "星际公民资料库" },
   "description": {
-    "en": "Community bundles for the Star Citizen knowledge base.",
+    "en": "《星际公民》本地资料库的插件源。",
     "zh": "《星际公民》本地资料库的插件源。"
   },
   "metadata": {
     "categories": {
-      "game-data": { "title": { "en": "Game data", "zh": "游戏资料" } }
+      "game-data": { "title": { "en": "游戏资料", "zh": "游戏资料" } }
     }
   },
   "plugins": [
     {
       "name": "$name",
-      "title": { "en": "Star Citizen knowledge search", "zh": "星际公民资料检索" },
+      "title": { "en": "星际公民资料检索", "zh": "星际公民资料检索" },
       "description": {
-        "en": "Local Star Citizen knowledge base over stdio MCP: sc_ask one-shot answers plus ship, commodity, mission, blueprint, and location lookups.",
-        "zh": "通过 stdio MCP 接入本机《星际公民》资料库：sc_ask 一句话问答，另有飞船、商品、任务、蓝图、地点查询。"
+        "en": "通过 stdio MCP 接入本机《星际公民》资料库：sc_ask 一句话问答，另有飞船、商品、任务、蓝图、地点查询。只读本机 SQLite，不联网。",
+        "zh": "通过 stdio MCP 接入本机《星际公民》资料库：sc_ask 一句话问答，另有飞船、商品、任务、蓝图、地点查询。只读本机 SQLite，不联网。"
       },
       "icon": "icons/sc-search.svg",
       "homepage": "$remote#readme",
