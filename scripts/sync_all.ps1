@@ -38,22 +38,31 @@ function Invoke-Ingest {
 
 Invoke-Ingest ingest init
 
+# Source order matters for first-time builds: scmdb/scw establish the ship and
+# blueprint anchors before uex prices attach to them.
+Invoke-Ingest ingest sync scmdb live
+Invoke-Ingest ingest sync scw
+Invoke-Ingest ingest sync scw-blueprints
+
 try {
   Invoke-Ingest ingest sync uex
 } catch {
   Write-Host "（跳过）uex 同步失败——若只需任务/飞船/中文，可忽略；查物价请配置 UEX_API_TOKEN"
 }
 
-Invoke-Ingest ingest sync scmdb live
-Invoke-Ingest ingest sync scw
 Invoke-Ingest ingest sync wiki
-Invoke-Ingest ingest sync aliases
 
 try {
   Invoke-Ingest ingest sync localization
 } catch {
   Write-Host "（跳过）localization 同步失败——可稍后重试；若 data/raw 已有 global.*.ini 缓存，一般会自动回退使用"
 }
+
+Invoke-Ingest ingest sync aliases
+
+Write-Host ""
+Write-Host "==> 本地整合（去重 / 清洗 / 宽表物化）："
+Invoke-Ingest ingest consolidate --report
 
 Write-Host ""
 Write-Host "==> 同步完成，最近状态："

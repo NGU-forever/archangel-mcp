@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"strconv"
 	"strings"
 
 	"github.com/frankxiong/sc-search/internal/query"
@@ -37,6 +38,9 @@ var nativeTools = map[string]nativeFn{
 	"sc_list_missions":   nativeListMissions,
 	"sc_locations":       nativeListLocations,
 	"sc_search_docs":     nativeSearchDocs,
+	"sc_query_relations": nativeQueryRelations,
+	"sc_filter_entities": nativeFilterEntities,
+	"sc_blueprint_chain": nativeBlueprintChain,
 	"sc_intents":         nativeIntents,
 	"sc_query_plan":      nativeQueryPlan,
 	"sc_answer":          nativeAnswer,
@@ -172,6 +176,63 @@ func nativeSearchDocs(db *sql.DB, args map[string]any) (map[string]any, bool) {
 	return okEnv(data, query.AttachFreshness(db, query.MetaFromRows(data))), true
 }
 
+func nativeQueryRelations(db *sql.DB, args map[string]any) (map[string]any, bool) {
+	entity, _ := args["entity"].(string)
+	relType, _ := args["rel_type"].(string)
+	direction, _ := args["direction"].(string)
+	system, _ := args["system"].(string)
+	limit := argInt(args["limit"], 25)
+	data, err := query.QueryRelations(db, entity, relType, direction, system, limit)
+	if err != nil {
+		return errEnv(err), true
+	}
+	if len(data) == 0 {
+		return noMatchEnv("no relations matched", []any{}), true
+	}
+	return okEnv(data, map[string]any{"count": len(data)}), true
+}
+
+func nativeFilterEntities(db *sql.DB, args map[string]any) (map[string]any, bool) {
+	kind, _ := args["kind"].(string)
+	manufacturer, _ := args["manufacturer"].(string)
+	system, _ := args["system"].(string)
+	career, _ := args["career"].(string)
+	sortBy, _ := args["sort_by"].(string)
+	data, err := query.FilterEntities(db, query.FilterEntitiesParams{
+		Kind:         kind,
+		Manufacturer: manufacturer,
+		System:       system,
+		Career:       career,
+		MinCargoSCU:  argFloatPtr(args["min_cargo_scu"]),
+		MaxPrice:     argFloatPtr(args["max_price"]),
+		BuyableOnly:  argBool(args["buyable_only"], false),
+		SortBy:       sortBy,
+		Limit:        argInt(args["limit"], 20),
+	})
+	if err != nil {
+		return errEnv(err), true
+	}
+	if len(data) == 0 {
+		return noMatchEnv("no entities matched", []any{}), true
+	}
+	return okEnv(data, map[string]any{"count": len(data)}), true
+}
+
+func nativeBlueprintChain(db *sql.DB, args map[string]any) (map[string]any, bool) {
+	name, _ := args["blueprint"].(string)
+	if name == "" {
+		name, _ = args["item"].(string)
+	}
+	data, err := query.BlueprintChain(db, name)
+	if err != nil {
+		return errEnv(err), true
+	}
+	if data == nil {
+		return noMatchEnv("blueprint not found", map[string]any{}), true
+	}
+	return okEnv(data, map[string]any{}), true
+}
+
 func nativeIntents(db *sql.DB, args map[string]any) (map[string]any, bool) {
 	data, err := query.IntentsCatalog()
 	if err != nil {
@@ -237,6 +298,25 @@ func argInt(v any, fallback int) int {
 	default:
 		return fallback
 	}
+}
+
+func argFloatPtr(v any) *float64 {
+	switch t := v.(type) {
+	case float64:
+		return &t
+	case int:
+		f := float64(t)
+		return &f
+	case int64:
+		f := float64(t)
+		return &f
+	case string:
+		f, err := strconv.ParseFloat(strings.TrimSpace(t), 64)
+		if err == nil {
+			return &f
+		}
+	}
+	return nil
 }
 
 func argBool(v any, fallback bool) bool {

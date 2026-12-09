@@ -20,6 +20,7 @@ func NewServer(db *sql.DB) *mcp.Server {
 	registerEntityTools(server, d)
 	registerPriceTools(server, d)
 	registerMissionTools(server, d)
+	registerRelationTools(server, d)
 	registerMetaTools(server, d)
 	registerOrchestrationTools(server, d)
 	return server

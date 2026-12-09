@@ -151,6 +151,10 @@ Agent / MCP 默认入口是 **`sc_ask`**（见 [AGENTS.md](AGENTS.md)）。开�
 | 中英俗称解析 | `sc_resolve_name` |
 | 飞船参数 | `sc_entity_facts` |
 | 任务/蓝图列表 | `sc_list_missions` |
+| 关系反查（配方原料 / 任务地点 / 敌舰） | `sc_query_relations` |
+| 多条件筛船 / 任务 / 蓝图 | `sc_filter_entities` |
+| 蓝图全链（材料 + 市场价 + 掉落任务） | `sc_blueprint_chain` |
+| 地点 + 交易终端名录 | `sc_locations` |
 | 数据新鲜度 | `sc_data_freshness` |
 
 ### 5. 游戏大版本更新后（可选）
@@ -167,6 +171,15 @@ cp config/.env.example config/.env
 ```
 
 用的是包内已有二进制，**仍然不必安装 Go**。MCP 不会自动改库。
+
+`sync_all` 末尾会自动执行一次本地整合（`sc-search ingest consolidate --report`）：
+
+1. 六个来源先写入 `src_*` 原始保留层（保留原始 ID、版本、拉取时间）；
+2. 整合器做确定性清洗（占位符 / 本地化描述伪实体 / 英美拼写 / 厂家前缀）与跨源对齐；
+3. 重建唯一规范实体，并物化 `ship_profiles` / `mission_profiles` / `blueprint_profiles` / `location_directory` 宽表；
+4. 生成 `data/consolidate_report.json`，列出未合并飞船、模块豁免、无报价商品与别名碰撞。
+
+可单独执行：`./go/sc-search ingest consolidate --report`。
 
 ---
 

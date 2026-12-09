@@ -13,6 +13,11 @@ data/*.sqlite
 data/raw/
 .DS_Store
 
+# Local build/test scratch
+.gocache/
+.tmp/
+data/consolidate_report.json
+
 # Local MCP configs with machine absolute paths
 # Templates: config/mcp_config.example.json, config/mcp.cursor.example.json
 .cursor/
@@ -36,4 +41,3 @@ docs/superpowers/
 docs/*
 !docs/answer_templates.md
 !docs/state_machine_orchestration_design.md
-

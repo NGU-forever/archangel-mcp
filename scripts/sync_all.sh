@@ -30,6 +30,13 @@ run() {
 
 run ingest init
 
+# Source order matters for first-time builds: scmdb/scw establish the ship and
+# blueprint anchors before uex prices attach to them. Each stage only writes its
+# own source rows, then the local consolidation pass merges everything.
+run ingest sync scmdb live
+run ingest sync scw
+run ingest sync scw-blueprints
+
 set +e
 run ingest sync uex
 UEX_EC=$?
@@ -38,10 +45,7 @@ if [[ "$UEX_EC" -ne 0 ]]; then
   echo "（跳过）uex 同步失败——若只需任务/飞船/中文，可忽略；查物价请配置 config/.env 中 UEX_API_TOKEN"
 fi
 
-run ingest sync scmdb live
-run ingest sync scw
 run ingest sync wiki
-run ingest sync aliases
 
 set +e
 run ingest sync localization
@@ -50,6 +54,12 @@ set -e
 if [[ "$ZH_EC" -ne 0 ]]; then
   echo "（跳过）localization 同步失败——可稍后重试；若 data/raw 已有 global.*.ini 缓存，一般会自动回退使用"
 fi
+
+run ingest sync aliases
+
+echo ""
+echo "==> 本地整合（去重 / 清洗 / 宽表物化）："
+run ingest consolidate --report
 
 echo ""
 echo "==> 同步完成，最近状态："

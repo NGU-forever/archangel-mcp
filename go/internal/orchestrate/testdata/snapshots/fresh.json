@@ -6343,11 +6343,16 @@
           "data": [
             {
               "canonical_name": "Bit Zeros",
+              "display_zh": "",
               "game_version": "4.10.3-live.13220821",
+              "is_ambiguous": 0,
               "kind": "faction",
+              "match_rank": 0,
               "matched_alias": "Bit Zeros",
               "matched_lang": "en",
+              "primary_source": "",
               "slug": null,
+              "sources": null,
               "uuid": "scmdb-faction-f-bit"
             }
           ],
@@ -6365,14 +6370,26 @@
               }
             ],
             "detail": "compact",
+            "docs": [],
             "entity": {
               "canonical_name": "Bit Zeros",
+              "display_zh": "",
               "game_version": "4.10.3-live.13220821",
               "kind": "faction",
+              "primary_source": "",
               "slug": null,
               "uuid": "scmdb-faction-f-bit"
             },
-            "facts": [],
+            "facts": [
+              {
+                "game_version": "4.10.3-live.13220821",
+                "key": "faction_guid",
+                "source": "scmdb",
+                "unit": null,
+                "value_num": null,
+                "value_text": "f-bit"
+              }
+            ],
             "relations": [
               {
                 "from_kind": "mission",
@@ -6573,6 +6590,12 @@
                 "source": "scmdb",
                 "to_kind": "faction",
                 "to_name": "Bit Zeros"
+              }
+            ],
+            "sources": [
+              {
+                "match_rule": "legacy_projection",
+                "source": "scmdb"
               }
             ]
           },
@@ -7731,11 +7754,16 @@
           "data": [
             {
               "canonical_name": "Bit Zeros",
+              "display_zh": "",
               "game_version": "4.10.3-live.13220821",
+              "is_ambiguous": 0,
               "kind": "faction",
+              "match_rank": 0,
               "matched_alias": "Bit Zeros",
               "matched_lang": "en",
+              "primary_source": "",
               "slug": null,
+              "sources": null,
               "uuid": "scmdb-faction-f-bit"
             }
           ],
@@ -7753,14 +7781,26 @@
               }
             ],
             "detail": "compact",
+            "docs": [],
             "entity": {
               "canonical_name": "Bit Zeros",
+              "display_zh": "",
               "game_version": "4.10.3-live.13220821",
               "kind": "faction",
+              "primary_source": "",
               "slug": null,
               "uuid": "scmdb-faction-f-bit"
             },
-            "facts": [],
+            "facts": [
+              {
+                "game_version": "4.10.3-live.13220821",
+                "key": "faction_guid",
+                "source": "scmdb",
+                "unit": null,
+                "value_num": null,
+                "value_text": "f-bit"
+              }
+            ],
             "relations": [
               {
                 "from_kind": "mission",
@@ -7961,6 +8001,12 @@
                 "source": "scmdb",
                 "to_kind": "faction",
                 "to_name": "Bit Zeros"
+              }
+            ],
+            "sources": [
+              {
+                "match_rule": "legacy_projection",
+                "source": "scmdb"
               }
             ]
           },
@@ -9111,11 +9157,16 @@
           "data": [
             {
               "canonical_name": "Bit Zeros",
+              "display_zh": "",
               "game_version": "4.10.3-live.13220821",
+              "is_ambiguous": 0,
               "kind": "faction",
+              "match_rank": 0,
               "matched_alias": "Bit Zeros",
               "matched_lang": "en",
+              "primary_source": "",
               "slug": null,
+              "sources": null,
               "uuid": "scmdb-faction-f-bit"
             }
           ],
@@ -9133,14 +9184,26 @@
               }
             ],
             "detail": "compact",
+            "docs": [],
             "entity": {
               "canonical_name": "Bit Zeros",
+              "display_zh": "",
               "game_version": "4.10.3-live.13220821",
               "kind": "faction",
+              "primary_source": "",
               "slug": null,
               "uuid": "scmdb-faction-f-bit"
             },
-            "facts": [],
+            "facts": [
+              {
+                "game_version": "4.10.3-live.13220821",
+                "key": "faction_guid",
+                "source": "scmdb",
+                "unit": null,
+                "value_num": null,
+                "value_text": "f-bit"
+              }
+            ],
             "relations": [
               {
                 "from_kind": "mission",
@@ -9341,6 +9404,12 @@
                 "source": "scmdb",
                 "to_kind": "faction",
                 "to_name": "Bit Zeros"
+              }
+            ],
+            "sources": [
+              {
+                "match_rule": "legacy_projection",
+                "source": "scmdb"
               }
             ]
           },
@@ -10483,11 +10552,16 @@
           "data": [
             {
               "canonical_name": "Bit Zeros",
+              "display_zh": "",
               "game_version": "4.10.3-live.13220821",
+              "is_ambiguous": 0,
               "kind": "faction",
+              "match_rank": 0,
               "matched_alias": "Bit Zeros",
               "matched_lang": "en",
+              "primary_source": "",
               "slug": null,
+              "sources": null,
               "uuid": "scmdb-faction-f-bit"
             }
           ],
@@ -10505,14 +10579,26 @@
               }
             ],
             "detail": "compact",
+            "docs": [],
             "entity": {
               "canonical_name": "Bit Zeros",
+              "display_zh": "",
               "game_version": "4.10.3-live.13220821",
               "kind": "faction",
+              "primary_source": "",
               "slug": null,
               "uuid": "scmdb-faction-f-bit"
             },
-            "facts": [],
+            "facts": [
+              {
+                "game_version": "4.10.3-live.13220821",
+                "key": "faction_guid",
+                "source": "scmdb",
+                "unit": null,
+                "value_num": null,
+                "value_text": "f-bit"
+              }
+            ],
             "relations": [
               {
                 "from_kind": "mission",
@@ -10713,6 +10799,12 @@
                 "source": "scmdb",
                 "to_kind": "faction",
                 "to_name": "Bit Zeros"
+              }
+            ],
+            "sources": [
+              {
+                "match_rule": "legacy_projection",
+                "source": "scmdb"
               }
             ]
           },
@@ -11871,11 +11963,16 @@
           "data": [
             {
               "canonical_name": "Bit Zeros",
+              "display_zh": "",
               "game_version": "4.10.3-live.13220821",
+              "is_ambiguous": 0,
               "kind": "faction",
+              "match_rank": 0,
               "matched_alias": "Bit Zeros",
               "matched_lang": "en",
+              "primary_source": "",
               "slug": null,
+              "sources": null,
               "uuid": "scmdb-faction-f-bit"
             }
           ],
@@ -11893,14 +11990,26 @@
               }
             ],
             "detail": "compact",
+            "docs": [],
             "entity": {
               "canonical_name": "Bit Zeros",
+              "display_zh": "",
               "game_version": "4.10.3-live.13220821",
               "kind": "faction",
+              "primary_source": "",
               "slug": null,
               "uuid": "scmdb-faction-f-bit"
             },
-            "facts": [],
+            "facts": [
+              {
+                "game_version": "4.10.3-live.13220821",
+                "key": "faction_guid",
+                "source": "scmdb",
+                "unit": null,
+                "value_num": null,
+                "value_text": "f-bit"
+              }
+            ],
             "relations": [
               {
                 "from_kind": "mission",
@@ -12101,6 +12210,12 @@
                 "source": "scmdb",
                 "to_kind": "faction",
                 "to_name": "Bit Zeros"
+              }
+            ],
+            "sources": [
+              {
+                "match_rule": "legacy_projection",
+                "source": "scmdb"
               }
             ]
           },
@@ -13448,11 +13563,16 @@
           "data": [
             {
               "canonical_name": "Bit Zeros",
+              "display_zh": "",
               "game_version": "4.10.3-live.13220821",
+              "is_ambiguous": 0,
               "kind": "faction",
+              "match_rank": 0,
               "matched_alias": "Bit Zeros",
               "matched_lang": "en",
+              "primary_source": "",
               "slug": null,
+              "sources": null,
               "uuid": "scmdb-faction-f-bit"
             }
           ],
@@ -13470,14 +13590,26 @@
               }
             ],
             "detail": "compact",
+            "docs": [],
             "entity": {
               "canonical_name": "Bit Zeros",
+              "display_zh": "",
               "game_version": "4.10.3-live.13220821",
               "kind": "faction",
+              "primary_source": "",
               "slug": null,
               "uuid": "scmdb-faction-f-bit"
             },
-            "facts": [],
+            "facts": [
+              {
+                "game_version": "4.10.3-live.13220821",
+                "key": "faction_guid",
+                "source": "scmdb",
+                "unit": null,
+                "value_num": null,
+                "value_text": "f-bit"
+              }
+            ],
             "relations": [
               {
                 "from_kind": "mission",
@@ -13678,6 +13810,12 @@
                 "source": "scmdb",
                 "to_kind": "faction",
                 "to_name": "Bit Zeros"
+              }
+            ],
+            "sources": [
+              {
+                "match_rule": "legacy_projection",
+                "source": "scmdb"
               }
             ]
           },
@@ -14836,11 +14974,16 @@
           "data": [
             {
               "canonical_name": "Bit Zeros",
+              "display_zh": "",
               "game_version": "4.10.3-live.13220821",
+              "is_ambiguous": 0,
               "kind": "faction",
+              "match_rank": 0,
               "matched_alias": "Bit Zeros",
               "matched_lang": "en",
+              "primary_source": "",
               "slug": null,
+              "sources": null,
               "uuid": "scmdb-faction-f-bit"
             }
           ],
@@ -14858,14 +15001,26 @@
               }
             ],
             "detail": "compact",
+            "docs": [],
             "entity": {
               "canonical_name": "Bit Zeros",
+              "display_zh": "",
               "game_version": "4.10.3-live.13220821",
               "kind": "faction",
+              "primary_source": "",
               "slug": null,
               "uuid": "scmdb-faction-f-bit"
             },
-            "facts": [],
+            "facts": [
+              {
+                "game_version": "4.10.3-live.13220821",
+                "key": "faction_guid",
+                "source": "scmdb",
+                "unit": null,
+                "value_num": null,
+                "value_text": "f-bit"
+              }
+            ],
             "relations": [
               {
                 "from_kind": "mission",
@@ -15066,6 +15221,12 @@
                 "source": "scmdb",
                 "to_kind": "faction",
                 "to_name": "Bit Zeros"
+              }
+            ],
+            "sources": [
+              {
+                "match_rule": "legacy_projection",
+                "source": "scmdb"
               }
             ]
           },
@@ -16408,11 +16569,16 @@
           "data": [
             {
               "canonical_name": "Bit Zeros",
+              "display_zh": "",
               "game_version": "4.10.3-live.13220821",
+              "is_ambiguous": 0,
               "kind": "faction",
+              "match_rank": 0,
               "matched_alias": "Bit Zeros",
               "matched_lang": "en",
+              "primary_source": "",
               "slug": null,
+              "sources": null,
               "uuid": "scmdb-faction-f-bit"
             }
           ],
@@ -16430,14 +16596,26 @@
               }
             ],
             "detail": "compact",
+            "docs": [],
             "entity": {
               "canonical_name": "Bit Zeros",
+              "display_zh": "",
               "game_version": "4.10.3-live.13220821",
               "kind": "faction",
+              "primary_source": "",
               "slug": null,
               "uuid": "scmdb-faction-f-bit"
             },
-            "facts": [],
+            "facts": [
+              {
+                "game_version": "4.10.3-live.13220821",
+                "key": "faction_guid",
+                "source": "scmdb",
+                "unit": null,
+                "value_num": null,
+                "value_text": "f-bit"
+              }
+            ],
             "relations": [
               {
                 "from_kind": "mission",
@@ -16638,6 +16816,12 @@
                 "source": "scmdb",
                 "to_kind": "faction",
                 "to_name": "Bit Zeros"
+              }
+            ],
+            "sources": [
+              {
+                "match_rule": "legacy_projection",
+                "source": "scmdb"
               }
             ]
           },
@@ -16902,11 +17086,16 @@
           "data": [
             {
               "canonical_name": "Red Wind Linehaul",
+              "display_zh": "",
               "game_version": "4.10.3-live.13220821",
+              "is_ambiguous": 0,
               "kind": "faction",
+              "match_rank": 0,
               "matched_alias": "Red Wind Linehaul",
               "matched_lang": "en",
+              "primary_source": "",
               "slug": null,
+              "sources": null,
               "uuid": "scmdb-faction-f-red"
             }
           ],
@@ -16929,14 +17118,26 @@
               }
             ],
             "detail": "compact",
+            "docs": [],
             "entity": {
               "canonical_name": "Red Wind Linehaul",
+              "display_zh": "",
               "game_version": "4.10.3-live.13220821",
               "kind": "faction",
+              "primary_source": "",
               "slug": null,
               "uuid": "scmdb-faction-f-red"
             },
-            "facts": [],
+            "facts": [
+              {
+                "game_version": "4.10.3-live.13220821",
+                "key": "faction_guid",
+                "source": "scmdb",
+                "unit": null,
+                "value_num": null,
+                "value_text": "f-red"
+              }
+            ],
             "relations": [
               {
                 "from_kind": "mission",
@@ -16957,6 +17158,16 @@
                 "source": "scmdb",
                 "to_kind": "faction",
                 "to_name": "Red Wind Linehaul"
+              }
+            ],
+            "sources": [
+              {
+                "match_rule": "legacy_projection",
+                "source": "scmdb"
+              },
+              {
+                "match_rule": "legacy_projection",
+                "source": "seed"
               }
             ]
           },
@@ -18109,11 +18320,16 @@
           "data": [
             {
               "canonical_name": "Bit Zeros",
+              "display_zh": "",
               "game_version": "4.10.3-live.13220821",
+              "is_ambiguous": 0,
               "kind": "faction",
+              "match_rank": 0,
               "matched_alias": "Bit Zeros",
               "matched_lang": "en",
+              "primary_source": "",
               "slug": null,
+              "sources": null,
               "uuid": "scmdb-faction-f-bit"
             }
           ],
@@ -18131,14 +18347,26 @@
               }
             ],
             "detail": "compact",
+            "docs": [],
             "entity": {
               "canonical_name": "Bit Zeros",
+              "display_zh": "",
               "game_version": "4.10.3-live.13220821",
               "kind": "faction",
+              "primary_source": "",
               "slug": null,
               "uuid": "scmdb-faction-f-bit"
             },
-            "facts": [],
+            "facts": [
+              {
+                "game_version": "4.10.3-live.13220821",
+                "key": "faction_guid",
+                "source": "scmdb",
+                "unit": null,
+                "value_num": null,
+                "value_text": "f-bit"
+              }
+            ],
             "relations": [
               {
                 "from_kind": "mission",
@@ -18339,6 +18567,12 @@
                 "source": "scmdb",
                 "to_kind": "faction",
                 "to_name": "Bit Zeros"
+              }
+            ],
+            "sources": [
+              {
+                "match_rule": "legacy_projection",
+                "source": "scmdb"
               }
             ]
           },
@@ -19547,11 +19781,16 @@
           "data": [
             {
               "canonical_name": "Bit Zeros",
+              "display_zh": "",
               "game_version": "4.10.3-live.13220821",
+              "is_ambiguous": 0,
               "kind": "faction",
+              "match_rank": 0,
               "matched_alias": "Bit Zeros",
               "matched_lang": "en",
+              "primary_source": "",
               "slug": null,
+              "sources": null,
               "uuid": "scmdb-faction-f-bit"
             }
           ],
@@ -19569,14 +19808,26 @@
               }
             ],
             "detail": "compact",
+            "docs": [],
             "entity": {
               "canonical_name": "Bit Zeros",
+              "display_zh": "",
               "game_version": "4.10.3-live.13220821",
               "kind": "faction",
+              "primary_source": "",
               "slug": null,
               "uuid": "scmdb-faction-f-bit"
             },
-            "facts": [],
+            "facts": [
+              {
+                "game_version": "4.10.3-live.13220821",
+                "key": "faction_guid",
+                "source": "scmdb",
+                "unit": null,
+                "value_num": null,
+                "value_text": "f-bit"
+              }
+            ],
             "relations": [
               {
                 "from_kind": "mission",
@@ -19777,6 +20028,12 @@
                 "source": "scmdb",
                 "to_kind": "faction",
                 "to_name": "Bit Zeros"
+              }
+            ],
+            "sources": [
+              {
+                "match_rule": "legacy_projection",
+                "source": "scmdb"
               }
             ]
           },
@@ -21258,11 +21515,16 @@
           "data": [
             {
               "canonical_name": "Bit Zeros",
+              "display_zh": "",
               "game_version": "4.10.3-live.13220821",
+              "is_ambiguous": 0,
               "kind": "faction",
+              "match_rank": 0,
               "matched_alias": "Bit Zeros",
               "matched_lang": "en",
+              "primary_source": "",
               "slug": null,
+              "sources": null,
               "uuid": "scmdb-faction-f-bit"
             }
           ],
@@ -21280,14 +21542,26 @@
               }
             ],
             "detail": "compact",
+            "docs": [],
             "entity": {
               "canonical_name": "Bit Zeros",
+              "display_zh": "",
               "game_version": "4.10.3-live.13220821",
               "kind": "faction",
+              "primary_source": "",
               "slug": null,
               "uuid": "scmdb-faction-f-bit"
             },
-            "facts": [],
+            "facts": [
+              {
+                "game_version": "4.10.3-live.13220821",
+                "key": "faction_guid",
+                "source": "scmdb",
+                "unit": null,
+                "value_num": null,
+                "value_text": "f-bit"
+              }
+            ],
             "relations": [
               {
                 "from_kind": "mission",
@@ -21488,6 +21762,12 @@
                 "source": "scmdb",
                 "to_kind": "faction",
                 "to_name": "Bit Zeros"
+              }
+            ],
+            "sources": [
+              {
+                "match_rule": "legacy_projection",
+                "source": "scmdb"
               }
             ]
           },
@@ -21802,11 +22082,16 @@
           "data": [
             {
               "canonical_name": "Red Wind Linehaul",
+              "display_zh": "",
               "game_version": "4.10.3-live.13220821",
+              "is_ambiguous": 0,
               "kind": "faction",
+              "match_rank": 0,
               "matched_alias": "Red Wind Linehaul",
               "matched_lang": "en",
+              "primary_source": "",
               "slug": null,
+              "sources": null,
               "uuid": "scmdb-faction-f-red"
             }
           ],
@@ -21829,14 +22114,26 @@
               }
             ],
             "detail": "compact",
+            "docs": [],
             "entity": {
               "canonical_name": "Red Wind Linehaul",
+              "display_zh": "",
               "game_version": "4.10.3-live.13220821",
               "kind": "faction",
+              "primary_source": "",
               "slug": null,
               "uuid": "scmdb-faction-f-red"
             },
-            "facts": [],
+            "facts": [
+              {
+                "game_version": "4.10.3-live.13220821",
+                "key": "faction_guid",
+                "source": "scmdb",
+                "unit": null,
+                "value_num": null,
+                "value_text": "f-red"
+              }
+            ],
             "relations": [
               {
                 "from_kind": "mission",
@@ -21857,6 +22154,16 @@
                 "source": "scmdb",
                 "to_kind": "faction",
                 "to_name": "Red Wind Linehaul"
+              }
+            ],
+            "sources": [
+              {
+                "match_rule": "legacy_projection",
+                "source": "scmdb"
+              },
+              {
+                "match_rule": "legacy_projection",
+                "source": "seed"
               }
             ]
           },
@@ -22130,11 +22437,16 @@
           "data": [
             {
               "canonical_name": "Red Wind Linehaul",
+              "display_zh": "",
               "game_version": "4.10.3-live.13220821",
+              "is_ambiguous": 0,
               "kind": "faction",
+              "match_rank": 0,
               "matched_alias": "Red Wind Linehaul",
               "matched_lang": "en",
+              "primary_source": "",
               "slug": null,
+              "sources": null,
               "uuid": "scmdb-faction-f-red"
             }
           ],
@@ -22157,14 +22469,26 @@
               }
             ],
             "detail": "compact",
+            "docs": [],
             "entity": {
               "canonical_name": "Red Wind Linehaul",
+              "display_zh": "",
               "game_version": "4.10.3-live.13220821",
               "kind": "faction",
+              "primary_source": "",
               "slug": null,
               "uuid": "scmdb-faction-f-red"
             },
-            "facts": [],
+            "facts": [
+              {
+                "game_version": "4.10.3-live.13220821",
+                "key": "faction_guid",
+                "source": "scmdb",
+                "unit": null,
+                "value_num": null,
+                "value_text": "f-red"
+              }
+            ],
             "relations": [
               {
                 "from_kind": "mission",
@@ -22185,6 +22509,16 @@
                 "source": "scmdb",
                 "to_kind": "faction",
                 "to_name": "Red Wind Linehaul"
+              }
+            ],
+            "sources": [
+              {
+                "match_rule": "legacy_projection",
+                "source": "scmdb"
+              },
+              {
+                "match_rule": "legacy_projection",
+                "source": "seed"
               }
             ]
           },
@@ -23352,11 +23686,16 @@
           "data": [
             {
               "canonical_name": "Bit Zeros",
+              "display_zh": "",
               "game_version": "4.10.3-live.13220821",
+              "is_ambiguous": 0,
               "kind": "faction",
+              "match_rank": 0,
               "matched_alias": "Bit Zeros",
               "matched_lang": "en",
+              "primary_source": "",
               "slug": null,
+              "sources": null,
               "uuid": "scmdb-faction-f-bit"
             }
           ],
@@ -23374,14 +23713,26 @@
               }
             ],
             "detail": "compact",
+            "docs": [],
             "entity": {
               "canonical_name": "Bit Zeros",
+              "display_zh": "",
               "game_version": "4.10.3-live.13220821",
               "kind": "faction",
+              "primary_source": "",
               "slug": null,
               "uuid": "scmdb-faction-f-bit"
             },
-            "facts": [],
+            "facts": [
+              {
+                "game_version": "4.10.3-live.13220821",
+                "key": "faction_guid",
+                "source": "scmdb",
+                "unit": null,
+                "value_num": null,
+                "value_text": "f-bit"
+              }
+            ],
             "relations": [
               {
                 "from_kind": "mission",
@@ -23582,6 +23933,12 @@
                 "source": "scmdb",
                 "to_kind": "faction",
                 "to_name": "Bit Zeros"
+              }
+            ],
+            "sources": [
+              {
+                "match_rule": "legacy_projection",
+                "source": "scmdb"
               }
             ]
           },
@@ -25078,11 +25435,16 @@
           "data": [
             {
               "canonical_name": "Bit Zeros",
+              "display_zh": "",
               "game_version": "4.10.3-live.13220821",
+              "is_ambiguous": 0,
               "kind": "faction",
+              "match_rank": 0,
               "matched_alias": "Bit Zeros",
               "matched_lang": "en",
+              "primary_source": "",
               "slug": null,
+              "sources": null,
               "uuid": "scmdb-faction-f-bit"
             }
           ],
@@ -25100,14 +25462,26 @@
               }
             ],
             "detail": "compact",
+            "docs": [],
             "entity": {
               "canonical_name": "Bit Zeros",
+              "display_zh": "",
               "game_version": "4.10.3-live.13220821",
               "kind": "faction",
+              "primary_source": "",
               "slug": null,
               "uuid": "scmdb-faction-f-bit"
             },
-            "facts": [],
+            "facts": [
+              {
+                "game_version": "4.10.3-live.13220821",
+                "key": "faction_guid",
+                "source": "scmdb",
+                "unit": null,
+                "value_num": null,
+                "value_text": "f-bit"
+              }
+            ],
             "relations": [
               {
                 "from_kind": "mission",
@@ -25308,6 +25682,12 @@
                 "source": "scmdb",
                 "to_kind": "faction",
                 "to_name": "Bit Zeros"
+              }
+            ],
+            "sources": [
+              {
+                "match_rule": "legacy_projection",
+                "source": "scmdb"
               }
             ]
           },
@@ -25630,11 +26010,16 @@
           "data": [
             {
               "canonical_name": "Red Wind Linehaul",
+              "display_zh": "",
               "game_version": "4.10.3-live.13220821",
+              "is_ambiguous": 0,
               "kind": "faction",
+              "match_rank": 0,
               "matched_alias": "Red Wind Linehaul",
               "matched_lang": "en",
+              "primary_source": "",
               "slug": null,
+              "sources": null,
               "uuid": "scmdb-faction-f-red"
             }
           ],
@@ -25657,14 +26042,26 @@
               }
             ],
             "detail": "compact",
+            "docs": [],
             "entity": {
               "canonical_name": "Red Wind Linehaul",
+              "display_zh": "",
               "game_version": "4.10.3-live.13220821",
               "kind": "faction",
+              "primary_source": "",
               "slug": null,
               "uuid": "scmdb-faction-f-red"
             },
-            "facts": [],
+            "facts": [
+              {
+                "game_version": "4.10.3-live.13220821",
+                "key": "faction_guid",
+                "source": "scmdb",
+                "unit": null,
+                "value_num": null,
+                "value_text": "f-red"
+              }
+            ],
             "relations": [
               {
                 "from_kind": "mission",
@@ -25685,6 +26082,16 @@
                 "source": "scmdb",
                 "to_kind": "faction",
                 "to_name": "Red Wind Linehaul"
+              }
+            ],
+            "sources": [
+              {
+                "match_rule": "legacy_projection",
+                "source": "scmdb"
+              },
+              {
+                "match_rule": "legacy_projection",
+                "source": "seed"
               }
             ]
           },
@@ -26837,11 +27244,16 @@
           "data": [
             {
               "canonical_name": "Bit Zeros",
+              "display_zh": "",
               "game_version": "4.10.3-live.13220821",
+              "is_ambiguous": 0,
               "kind": "faction",
+              "match_rank": 0,
               "matched_alias": "Bit Zeros",
               "matched_lang": "en",
+              "primary_source": "",
               "slug": null,
+              "sources": null,
               "uuid": "scmdb-faction-f-bit"
             }
           ],
@@ -26859,14 +27271,26 @@
               }
             ],
             "detail": "compact",
+            "docs": [],
             "entity": {
               "canonical_name": "Bit Zeros",
+              "display_zh": "",
               "game_version": "4.10.3-live.13220821",
               "kind": "faction",
+              "primary_source": "",
               "slug": null,
               "uuid": "scmdb-faction-f-bit"
             },
-            "facts": [],
+            "facts": [
+              {
+                "game_version": "4.10.3-live.13220821",
+                "key": "faction_guid",
+                "source": "scmdb",
+                "unit": null,
+                "value_num": null,
+                "value_text": "f-bit"
+              }
+            ],
             "relations": [
               {
                 "from_kind": "mission",
@@ -27067,6 +27491,12 @@
                 "source": "scmdb",
                 "to_kind": "faction",
                 "to_name": "Bit Zeros"
+              }
+            ],
+            "sources": [
+              {
+                "match_rule": "legacy_projection",
+                "source": "scmdb"
               }
             ]
           },
@@ -29679,12 +30109,28 @@
             "value": "ship"
           },
           {
-            "label": "manufacturer",
-            "value": "Roberts Space Industries"
+            "label": "career",
+            "value": "Combat"
           },
           {
-            "label": "size",
-            "value": "Small"
+            "label": "career_zh",
+            "value": "打击"
+          },
+          {
+            "label": "cargo_scu",
+            "value": "0"
+          },
+          {
+            "label": "foci",
+            "value": "Combat"
+          },
+          {
+            "label": "foci_zh",
+            "value": "战斗"
+          },
+          {
+            "label": "manufacturer",
+            "value": "Roberts Space Industries"
           }
         ],
         "headline": "实体: RSI Meteor",
@@ -29694,7 +30140,7 @@
         ],
         "version": "4.10.3"
       },
-      "answer_draft": "实体: RSI Meteor。\n- 实体: RSI Meteor\n- 类型: ship\n- manufacturer: Roberts Space Industries\n- size: Small\n\n版本对照 Live 4.10.3。\n改装：以下为本地静态/主流对照脚手架；需要 Erkul 计算器时请先确认后再打开。",
+      "answer_draft": "实体: RSI Meteor。\n- 实体: RSI Meteor\n- 类型: ship\n- career: Combat\n- career_zh: 打击\n- cargo_scu: 0\n- foci: Combat\n- foci_zh: 战斗\n- manufacturer: Roberts Space Industries\n\n版本对照 Live 4.10.3。\n改装：以下为本地静态/主流对照脚手架；需要 Erkul 计算器时请先确认后再打开。",
       "browser": {
         "handoff_to_user": true,
         "leave_open": true,
@@ -29709,11 +30155,16 @@
           "data": [
             {
               "canonical_name": "RSI Meteor",
+              "display_zh": "",
               "game_version": "scw-live",
+              "is_ambiguous": 0,
               "kind": "ship",
+              "match_rank": 0,
               "matched_alias": "RSI Meteor",
               "matched_lang": "en",
+              "primary_source": "",
               "slug": "meteor",
+              "sources": null,
               "uuid": "scw-ship-u-meteor"
             }
           ],
@@ -29746,14 +30197,57 @@
               }
             ],
             "detail": "compact",
+            "docs": [],
             "entity": {
               "canonical_name": "RSI Meteor",
+              "display_zh": "",
               "game_version": "scw-live",
               "kind": "ship",
+              "primary_source": "",
               "slug": "meteor",
               "uuid": "scw-ship-u-meteor"
             },
             "facts": [
+              {
+                "game_version": "scw-live",
+                "key": "career",
+                "source": "scw_api",
+                "unit": null,
+                "value_num": null,
+                "value_text": "Combat"
+              },
+              {
+                "game_version": "scw-live",
+                "key": "career_zh",
+                "source": "scw_api",
+                "unit": null,
+                "value_num": null,
+                "value_text": "打击"
+              },
+              {
+                "game_version": "scw-live",
+                "key": "cargo_scu",
+                "source": "scw_api",
+                "unit": "SCU",
+                "value_num": 0,
+                "value_text": null
+              },
+              {
+                "game_version": "scw-live",
+                "key": "foci",
+                "source": "scw_api",
+                "unit": null,
+                "value_num": null,
+                "value_text": "Combat"
+              },
+              {
+                "game_version": "scw-live",
+                "key": "foci_zh",
+                "source": "scw_api",
+                "unit": null,
+                "value_num": null,
+                "value_text": "战斗"
+              },
               {
                 "game_version": "scw-live",
                 "key": "manufacturer",
@@ -29764,14 +30258,56 @@
               },
               {
                 "game_version": "scw-live",
+                "key": "manufacturer_code",
+                "source": "scw_api",
+                "unit": null,
+                "value_num": null,
+                "value_text": "RSI"
+              },
+              {
+                "game_version": "scw-live",
+                "key": "production_status",
+                "source": "scw_api",
+                "unit": null,
+                "value_num": null,
+                "value_text": "Flight Ready"
+              },
+              {
+                "game_version": "scw-live",
                 "key": "size",
                 "source": "scw_api",
                 "unit": null,
                 "value_num": null,
                 "value_text": "Small"
+              },
+              {
+                "game_version": "scw-live",
+                "key": "size_zh",
+                "source": "scw_api",
+                "unit": null,
+                "value_num": null,
+                "value_text": "小"
+              },
+              {
+                "game_version": "scw-live",
+                "key": "type",
+                "source": "scw_api",
+                "unit": null,
+                "value_num": null,
+                "value_text": "Combat"
               }
             ],
-            "relations": []
+            "relations": [],
+            "sources": [
+              {
+                "match_rule": "legacy_projection",
+                "source": "scw_api"
+              },
+              {
+                "match_rule": "legacy_projection",
+                "source": "seed"
+              }
+            ]
           },
           "meta": {
             "as_of": "4.10.3",
@@ -30273,12 +30809,28 @@
             "value": "ship"
           },
           {
-            "label": "manufacturer",
-            "value": "Anvil Aerospace"
+            "label": "career",
+            "value": "Exploration"
           },
           {
-            "label": "size",
-            "value": "Large"
+            "label": "career_zh",
+            "value": "勘探"
+          },
+          {
+            "label": "cargo_scu",
+            "value": "456"
+          },
+          {
+            "label": "foci",
+            "value": "Exploration, Cargo"
+          },
+          {
+            "label": "foci_zh",
+            "value": "勘探, 运输"
+          },
+          {
+            "label": "manufacturer",
+            "value": "Anvil Aerospace"
           }
         ],
         "headline": "实体: Anvil Carrack",
@@ -30292,7 +30844,7 @@
           "部分工具调用失败，结论仅基于可用证据。"
         ]
       },
-      "answer_draft": "实体: Anvil Carrack。\n- 实体: Anvil Carrack\n- 类型: ship\n- manufacturer: Anvil Aerospace\n- size: Large\n\n版本对照 Live 4.10.3。\n注意：部分工具调用失败，结论仅基于可用证据。",
+      "answer_draft": "实体: Anvil Carrack。\n- 实体: Anvil Carrack\n- 类型: ship\n- career: Exploration\n- career_zh: 勘探\n- cargo_scu: 456\n- foci: Exploration, Cargo\n- foci_zh: 勘探, 运输\n- manufacturer: Anvil Aerospace\n\n版本对照 Live 4.10.3。\n注意：部分工具调用失败，结论仅基于可用证据。",
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -30305,11 +30857,16 @@
           "data": [
             {
               "canonical_name": "Anvil Carrack",
+              "display_zh": "",
               "game_version": "scw-live",
+              "is_ambiguous": 0,
               "kind": "ship",
+              "match_rank": 0,
               "matched_alias": "Anvil Carrack",
               "matched_lang": "en",
+              "primary_source": "",
               "slug": "carrack",
+              "sources": null,
               "uuid": "scw-ship-u-carrack"
             }
           ],
@@ -30342,14 +30899,65 @@
               }
             ],
             "detail": "compact",
+            "docs": [
+              {
+                "game_version": "wiki-live",
+                "source": "starcitizen_tools",
+                "summary": "The Anvil Carrack is a multi-crew exploration ship with a 456 SCU cargo hold.",
+                "title": "Anvil Carrack",
+                "url": "https://example.invalid/carrack"
+              }
+            ],
             "entity": {
               "canonical_name": "Anvil Carrack",
+              "display_zh": "",
               "game_version": "scw-live",
               "kind": "ship",
+              "primary_source": "",
               "slug": "carrack",
               "uuid": "scw-ship-u-carrack"
             },
             "facts": [
+              {
+                "game_version": "scw-live",
+                "key": "career",
+                "source": "scw_api",
+                "unit": null,
+                "value_num": null,
+                "value_text": "Exploration"
+              },
+              {
+                "game_version": "scw-live",
+                "key": "career_zh",
+                "source": "scw_api",
+                "unit": null,
+                "value_num": null,
+                "value_text": "勘探"
+              },
+              {
+                "game_version": "scw-live",
+                "key": "cargo_scu",
+                "source": "scw_api",
+                "unit": "SCU",
+                "value_num": 456,
+                "value_text": null
+              },
+              {
+                "game_version": "scw-live",
+                "key": "foci",
+                "source": "scw_api",
+                "unit": null,
+                "value_num": null,
+                "value_text": "Exploration, Cargo"
+              },
+              {
+                "game_version": "scw-live",
+                "key": "foci_zh",
+                "source": "scw_api",
+                "unit": null,
+                "value_num": null,
+                "value_text": "勘探, 运输"
+              },
               {
                 "game_version": "scw-live",
                 "key": "manufacturer",
@@ -30360,14 +30968,60 @@
               },
               {
                 "game_version": "scw-live",
+                "key": "manufacturer_code",
+                "source": "scw_api",
+                "unit": null,
+                "value_num": null,
+                "value_text": "ANVL"
+              },
+              {
+                "game_version": "scw-live",
+                "key": "production_status",
+                "source": "scw_api",
+                "unit": null,
+                "value_num": null,
+                "value_text": "Flight Ready"
+              },
+              {
+                "game_version": "scw-live",
                 "key": "size",
                 "source": "scw_api",
                 "unit": null,
                 "value_num": null,
                 "value_text": "Large"
+              },
+              {
+                "game_version": "scw-live",
+                "key": "size_zh",
+                "source": "scw_api",
+                "unit": null,
+                "value_num": null,
+                "value_text": "大"
+              },
+              {
+                "game_version": "scw-live",
+                "key": "type",
+                "source": "scw_api",
+                "unit": null,
+                "value_num": null,
+                "value_text": "Exploration"
               }
             ],
-            "relations": []
+            "relations": [],
+            "sources": [
+              {
+                "match_rule": "legacy_projection",
+                "source": "scw_api"
+              },
+              {
+                "match_rule": "legacy_projection",
+                "source": "seed"
+              },
+              {
+                "match_rule": "legacy_projection",
+                "source": "starcitizen_tools"
+              }
+            ]
           },
           "meta": {
             "as_of": "4.10.3",
@@ -31703,12 +32357,28 @@
             "value": "ship"
           },
           {
-            "label": "manufacturer",
-            "value": "Roberts Space Industries"
+            "label": "career",
+            "value": "Combat"
           },
           {
-            "label": "size",
-            "value": "Small"
+            "label": "career_zh",
+            "value": "打击"
+          },
+          {
+            "label": "cargo_scu",
+            "value": "0"
+          },
+          {
+            "label": "foci",
+            "value": "Combat"
+          },
+          {
+            "label": "foci_zh",
+            "value": "战斗"
+          },
+          {
+            "label": "manufacturer",
+            "value": "Roberts Space Industries"
           }
         ],
         "headline": "实体: RSI Meteor",
@@ -31718,7 +32388,7 @@
         ],
         "version": "4.10.3"
       },
-      "answer_draft": "实体: RSI Meteor。\n- 实体: RSI Meteor\n- 类型: ship\n- manufacturer: Roberts Space Industries\n- size: Small\n\n版本对照 Live 4.10.3。\n改装：以下为本地静态/主流对照脚手架；需要 Erkul 计算器时请先确认后再打开。",
+      "answer_draft": "实体: RSI Meteor。\n- 实体: RSI Meteor\n- 类型: ship\n- career: Combat\n- career_zh: 打击\n- cargo_scu: 0\n- foci: Combat\n- foci_zh: 战斗\n- manufacturer: Roberts Space Industries\n\n版本对照 Live 4.10.3。\n改装：以下为本地静态/主流对照脚手架；需要 Erkul 计算器时请先确认后再打开。",
       "browser": {
         "handoff_to_user": true,
         "leave_open": true,
@@ -31733,11 +32403,16 @@
           "data": [
             {
               "canonical_name": "RSI Meteor",
+              "display_zh": "",
               "game_version": "scw-live",
+              "is_ambiguous": 0,
               "kind": "ship",
+              "match_rank": 0,
               "matched_alias": "RSI Meteor",
               "matched_lang": "en",
+              "primary_source": "",
               "slug": "meteor",
+              "sources": null,
               "uuid": "scw-ship-u-meteor"
             }
           ],
@@ -31770,14 +32445,57 @@
               }
             ],
             "detail": "compact",
+            "docs": [],
             "entity": {
               "canonical_name": "RSI Meteor",
+              "display_zh": "",
               "game_version": "scw-live",
               "kind": "ship",
+              "primary_source": "",
               "slug": "meteor",
               "uuid": "scw-ship-u-meteor"
             },
             "facts": [
+              {
+                "game_version": "scw-live",
+                "key": "career",
+                "source": "scw_api",
+                "unit": null,
+                "value_num": null,
+                "value_text": "Combat"
+              },
+              {
+                "game_version": "scw-live",
+                "key": "career_zh",
+                "source": "scw_api",
+                "unit": null,
+                "value_num": null,
+                "value_text": "打击"
+              },
+              {
+                "game_version": "scw-live",
+                "key": "cargo_scu",
+                "source": "scw_api",
+                "unit": "SCU",
+                "value_num": 0,
+                "value_text": null
+              },
+              {
+                "game_version": "scw-live",
+                "key": "foci",
+                "source": "scw_api",
+                "unit": null,
+                "value_num": null,
+                "value_text": "Combat"
+              },
+              {
+                "game_version": "scw-live",
+                "key": "foci_zh",
+                "source": "scw_api",
+                "unit": null,
+                "value_num": null,
+                "value_text": "战斗"
+              },
               {
                 "game_version": "scw-live",
                 "key": "manufacturer",
@@ -31788,14 +32506,56 @@
               },
               {
                 "game_version": "scw-live",
+                "key": "manufacturer_code",
+                "source": "scw_api",
+                "unit": null,
+                "value_num": null,
+                "value_text": "RSI"
+              },
+              {
+                "game_version": "scw-live",
+                "key": "production_status",
+                "source": "scw_api",
+                "unit": null,
+                "value_num": null,
+                "value_text": "Flight Ready"
+              },
+              {
+                "game_version": "scw-live",
                 "key": "size",
                 "source": "scw_api",
                 "unit": null,
                 "value_num": null,
                 "value_text": "Small"
+              },
+              {
+                "game_version": "scw-live",
+                "key": "size_zh",
+                "source": "scw_api",
+                "unit": null,
+                "value_num": null,
+                "value_text": "小"
+              },
+              {
+                "game_version": "scw-live",
+                "key": "type",
+                "source": "scw_api",
+                "unit": null,
+                "value_num": null,
+                "value_text": "Combat"
               }
             ],
-            "relations": []
+            "relations": [],
+            "sources": [
+              {
+                "match_rule": "legacy_projection",
+                "source": "scw_api"
+              },
+              {
+                "match_rule": "legacy_projection",
+                "source": "seed"
+              }
+            ]
           },
           "meta": {
             "as_of": "4.10.3",

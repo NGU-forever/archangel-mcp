@@ -8,30 +8,48 @@ import (
 )
 
 var kindRank = map[string]int{
-	"ship":           0,
-	"location":       1,
-	"commodity":      2,
-	"terminal":       3,
-	"item":           4,
-	"faction":        5,
-	"blueprint":      6,
-	"blueprint_pool": 7,
-	"mission":        8,
+	"ship":            0,
+	"location":        1,
+	"commodity":       2,
+	"terminal":        3,
+	"item":            4,
+	"faction":         5,
+	"blueprint":       6,
+	"blueprint_pool":  7,
+	"mission":         8,
+	"dictionary_term": 9,
 }
 
+// ResolveName resolves a name/alias to canonical entities. When nothing matches
+// the canonical tables it falls back to loc_dictionary, so pruning thousands of
+// localization pseudo-entities does not regress Chinese/English term lookup.
 func ResolveName(db Queryer, text string) ([]map[string]any, error) {
+	return ResolveNameByKinds(db, text, nil)
+}
+
+// ResolveNameByKinds is ResolveName restricted to the given entity kinds
+// (empty = all kinds). Callers that know the target type (prices -> commodity,
+// loadout -> ship) avoid unrelated matches.
+func ResolveNameByKinds(db Queryer, text string, kinds []string) ([]map[string]any, error) {
 	q := strings.TrimSpace(text)
 	if q == "" {
 		return []map[string]any{}, nil
 	}
+	kindSQL, kindArgs := kindFilter("e.kind", kinds)
+	base := `
+		SELECT DISTINCT e.id, e.kind, e.canonical_name,
+		       COALESCE(e.display_zh, '') AS display_zh,
+		       e.slug, e.uuid, e.game_version,
+		       COALESCE(e.primary_source, '') AS primary_source,
+		       (SELECT group_concat(DISTINCT es.source) FROM entity_sources es
+		         WHERE es.entity_id = e.id) AS sources
+	`
 
-	rows, err := db.Query(`
-		SELECT DISTINCT e.id, e.kind, e.canonical_name, e.slug, e.uuid, e.game_version,
-		       a.alias AS matched_alias, a.lang AS matched_lang
-		FROM aliases a
-		JOIN entities e ON e.id = a.entity_id
-		WHERE a.alias = ? COLLATE NOCASE
-	`, q)
+	// 1) exact alias
+	rows, err := db.Query(base+`, a.alias AS matched_alias, a.lang AS matched_lang,
+		       a.is_ambiguous AS is_ambiguous, 0 AS match_rank
+		FROM aliases a JOIN entities e ON e.id = a.entity_id
+		WHERE a.alias = ? COLLATE NOCASE`+kindSQL, append([]any{q}, kindArgs...)...)
 	if err != nil {
 		return nil, err
 	}
@@ -41,15 +59,14 @@ func ResolveName(db Queryer, text string) ([]map[string]any, error) {
 		return nil, err
 	}
 	if len(items) > 0 {
-		return rankRows(items), nil
+		return rankResolveRows(items, 50), nil
 	}
 
-	rows, err = db.Query(`
-		SELECT e.id, e.kind, e.canonical_name, e.slug, e.uuid, e.game_version,
-		       e.canonical_name AS matched_alias, 'en' AS matched_lang
+	// 2) exact canonical name
+	rows, err = db.Query(base+`, e.canonical_name AS matched_alias, 'en' AS matched_lang,
+		       0 AS is_ambiguous, 1 AS match_rank
 		FROM entities e
-		WHERE e.canonical_name = ? COLLATE NOCASE
-	`, q)
+		WHERE e.canonical_name = ? COLLATE NOCASE`+kindSQL, append([]any{q}, kindArgs...)...)
 	if err != nil {
 		return nil, err
 	}
@@ -59,18 +76,18 @@ func ResolveName(db Queryer, text string) ([]map[string]any, error) {
 		return nil, err
 	}
 	if len(items) > 0 {
-		return rankRows(items), nil
+		return rankResolveRows(items, 50), nil
 	}
 
 	like := "%" + q + "%"
-	rows, err = db.Query(`
-		SELECT DISTINCT e.id, e.kind, e.canonical_name, e.slug, e.uuid, e.game_version,
-		       a.alias AS matched_alias, a.lang AS matched_lang
-		FROM aliases a
-		JOIN entities e ON e.id = a.entity_id
-		WHERE a.alias LIKE ? COLLATE NOCASE
-		LIMIT 50
-	`, like)
+	kindArgs2 := append([]any{like}, kindArgs...)
+
+	// 3) fuzzy alias
+	rows, err = db.Query(base+`, a.alias AS matched_alias, a.lang AS matched_lang,
+		       a.is_ambiguous AS is_ambiguous, 2 AS match_rank
+		FROM aliases a JOIN entities e ON e.id = a.entity_id
+		WHERE a.alias LIKE ? COLLATE NOCASE`+kindSQL+`
+		LIMIT 50`, kindArgs2...)
 	if err != nil {
 		return nil, err
 	}
@@ -80,20 +97,15 @@ func ResolveName(db Queryer, text string) ([]map[string]any, error) {
 		return nil, err
 	}
 	if len(items) > 0 {
-		ranked := rankRows(items)
-		if len(ranked) > 25 {
-			ranked = ranked[:25]
-		}
-		return ranked, nil
+		return rankResolveRows(items, 25), nil
 	}
 
-	rows, err = db.Query(`
-		SELECT e.id, e.kind, e.canonical_name, e.slug, e.uuid, e.game_version,
-		       e.canonical_name AS matched_alias, 'en' AS matched_lang
+	// 4) fuzzy canonical name
+	rows, err = db.Query(base+`, e.canonical_name AS matched_alias, 'en' AS matched_lang,
+		       0 AS is_ambiguous, 3 AS match_rank
 		FROM entities e
-		WHERE e.canonical_name LIKE ? COLLATE NOCASE
-		LIMIT 50
-	`, like)
+		WHERE e.canonical_name LIKE ? COLLATE NOCASE`+kindSQL+`
+		LIMIT 50`, kindArgs2...)
 	if err != nil {
 		return nil, err
 	}
@@ -102,27 +114,138 @@ func ResolveName(db Queryer, text string) ([]map[string]any, error) {
 	if err != nil {
 		return nil, err
 	}
-	ranked := rankRows(items)
-	if len(ranked) > 25 {
-		ranked = ranked[:25]
+	if len(items) > 0 {
+		return rankResolveRows(items, 25), nil
 	}
-	return ranked, nil
+
+	// 5) bilingual dictionary fallback (equipment not in the canonical graph).
+	if dict, err := resolveDictionary(db, q); err == nil && len(dict) > 0 {
+		return dict, nil
+	}
+	return []map[string]any{}, nil
 }
 
+func kindFilter(column string, kinds []string) (string, []any) {
+	clean := []string{}
+	for _, k := range kinds {
+		k = strings.TrimSpace(k)
+		if k != "" {
+			clean = append(clean, k)
+		}
+	}
+	if len(clean) == 0 {
+		return "", nil
+	}
+	placeholders := make([]string, len(clean))
+	args := make([]any, len(clean))
+	for i, k := range clean {
+		placeholders[i] = "?"
+		args[i] = k
+	}
+	return " AND " + column + " IN (" + strings.Join(placeholders, ", ") + ")", args
+}
+
+func resolveDictionary(db Queryer, q string) ([]map[string]any, error) {
+	lookup := func(where string) ([]map[string]any, error) {
+		rows, err := db.Query(`
+			SELECT en_name, zh_name, kind_hint FROM loc_dictionary
+			WHERE `+where+` COLLATE NOCASE
+			ORDER BY length(en_name) ASC, en_name ASC
+			LIMIT 25
+		`, q)
+		if err != nil {
+			return nil, err
+		}
+		defer rows.Close()
+		return scanMaps(rows)
+	}
+	rows, err := lookup("en_name = ?")
+	if err != nil {
+		return nil, err
+	}
+	if len(rows) == 0 {
+		rows, err = lookup("zh_name = ?")
+		if err != nil {
+			return nil, err
+		}
+	}
+	if len(rows) == 0 {
+		like := "%" + q + "%"
+		rs, err := db.Query(`
+			SELECT en_name, zh_name, kind_hint FROM loc_dictionary
+			WHERE en_name LIKE ? COLLATE NOCASE OR zh_name LIKE ? COLLATE NOCASE
+			ORDER BY length(en_name) ASC, en_name ASC
+			LIMIT 25
+		`, like, like)
+		if err != nil {
+			return nil, err
+		}
+		defer rs.Close()
+		rows, err = scanMaps(rs)
+		if err != nil {
+			return nil, err
+		}
+	}
+	out := make([]map[string]any, 0, len(rows))
+	for _, r := range rows {
+		en := anyx.String(r["en_name"])
+		zh := anyx.String(r["zh_name"])
+		matched := en
+		lang := "en"
+		if strings.EqualFold(zh, q) {
+			matched = zh
+			lang = "zh"
+		}
+		out = append(out, map[string]any{
+			"id":             nil,
+			"kind":           "dictionary_term",
+			"kind_hint":      r["kind_hint"],
+			"canonical_name": en,
+			"display_zh":     zh,
+			"matched_alias":  matched,
+			"matched_lang":   lang,
+			"match_rank":     4,
+			"is_ambiguous":   0,
+			"dictionary":     true,
+			"game_version":   "localization",
+			"sources":        "localization",
+		})
+	}
+	return out, nil
+}
+
+// rankRows keeps the legacy ordering helper used by entity_context.go.
 func rankRows(items []map[string]any) []map[string]any {
-	rankOf := func(kind string) int {
+	return rankResolveRows(items, 0)
+}
+
+func rankResolveRows(items []map[string]any, limit int) []map[string]any {
+	kindOf := func(kind string) int {
 		if r, ok := kindRank[kind]; ok {
 			return r
 		}
 		return 99
 	}
 	sort.SliceStable(items, func(i, j int) bool {
-		ki := rankOf(anyx.String(items[i]["kind"]))
-		kj := rankOf(anyx.String(items[j]["kind"]))
+		ri := anyx.Int64(items[i]["match_rank"])
+		rj := anyx.Int64(items[j]["match_rank"])
+		if ri != rj {
+			return ri < rj
+		}
+		ai := anyx.Int64(items[i]["is_ambiguous"])
+		aj := anyx.Int64(items[j]["is_ambiguous"])
+		if ai != aj {
+			return ai < aj
+		}
+		ki := kindOf(anyx.String(items[i]["kind"]))
+		kj := kindOf(anyx.String(items[j]["kind"]))
 		if ki != kj {
 			return ki < kj
 		}
 		return anyx.String(items[i]["canonical_name"]) < anyx.String(items[j]["canonical_name"])
 	})
+	if limit > 0 && len(items) > limit {
+		items = items[:limit]
+	}
 	return items
 }

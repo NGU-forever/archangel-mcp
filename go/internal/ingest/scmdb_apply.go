@@ -4,13 +4,16 @@ import "github.com/frankxiong/sc-search/internal/anyx"
 
 // scmdbApply carries the cross-phase state of one SCMDB payload apply.
 type scmdbApply struct {
-	conn        DBTX
-	runID       int64
-	version     string
-	factionIDs  map[string]int64
-	poolIDs     map[string]int64
-	locationIDs map[string]int64
-	count       int
+	conn          DBTX
+	runID         int64
+	version       string
+	factionIDs    map[string]int64
+	poolIDs       map[string]int64
+	locationIDs   map[string]int64
+	resourceNames map[string]string
+	shipPools     map[string][]string
+	cargoPools    map[string][]string
+	count         int
 }
 
 // ApplyScmdbPayload mirrors Python apply_scmdb_payload.
@@ -19,17 +22,21 @@ func ApplyScmdbPayload(conn DBTX, payload map[string]any, runID int64, gameVersi
 		return 0, err
 	}
 	a := &scmdbApply{
-		conn:        conn,
-		runID:       runID,
-		version:     gameVersion,
-		factionIDs:  map[string]int64{},
-		poolIDs:     map[string]int64{},
-		locationIDs: map[string]int64{},
+		conn:          conn,
+		runID:         runID,
+		version:       gameVersion,
+		factionIDs:    map[string]int64{},
+		poolIDs:       map[string]int64{},
+		locationIDs:   map[string]int64{},
+		resourceNames: map[string]string{},
+		shipPools:     map[string][]string{},
+		cargoPools:    map[string][]string{},
 	}
 	phases := []func(map[string]any) error{
 		a.factions,
 		a.blueprintPools,
 		a.locations,
+		a.referencePools,
 		a.missions,
 	}
 	for _, phase := range phases {

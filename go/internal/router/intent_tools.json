@@ -26,7 +26,10 @@
     ],
     "path": "mcp_only",
     "plan_intent": "facts",
-    "notes": "静态度量（货舱/厂家等）；命中实体后可只留 entity_facts"
+    "notes": "静态度量（货舱/厂家等）；命中实体后可只留 entity_facts",
+    "extra_tools": [
+      "sc_filter_entities"
+    ]
   },
   "ship_buy": {
     "slots": [
@@ -40,7 +43,10 @@
     ],
     "path": "mcp_then_browser",
     "plan_intent": "ship_shop",
-    "notes": "本地 aUEC/购点来自 UEX 时走 sc_answer；店址/租借以外链 guide 为准，确认后再开浏览器"
+    "notes": "本地 aUEC/购点来自 UEX 时走 sc_answer；店址/租借以外链 guide 为准，确认后再开浏览器",
+    "extra_tools": [
+      "sc_filter_entities"
+    ]
   },
   "mission_rep": {
     "slots": [
@@ -56,7 +62,10 @@
     ],
     "path": "mcp_only",
     "plan_intent": "mission_list",
-    "notes": "先 resolve 势力英文名；list_missions(faction, rank_keyword)；不编造声望点数/时薪"
+    "notes": "先 resolve 势力英文名；list_missions(faction, rank_keyword)；不编造声望点数/时薪",
+    "extra_tools": [
+      "sc_query_relations"
+    ]
   },
   "mission_money": {
     "slots": [
@@ -72,7 +81,10 @@
     ],
     "path": "mcp_only",
     "plan_intent": "mission_list",
-    "notes": "刷钱任务列表；机制字段看 cost_uec/cooldown(min)/lifetime(hr)/site_pool_by_region；同名看 region_tag/difficulty_band"
+    "notes": "刷钱任务列表；机制字段看 cost_uec/cooldown(min)/lifetime(hr)/site_pool_by_region；同名看 region_tag/difficulty_band",
+    "extra_tools": [
+      "sc_query_relations"
+    ]
   },
   "blueprint": {
     "slots": [
@@ -86,7 +98,11 @@
     ],
     "path": "mcp_only",
     "plan_intent": "facts",
-    "notes": "短码/俗称先 resolve(kind 偏 blueprint)；获取通道看 acquisition；材料配方来自 SCW/SCMDB 证据"
+    "notes": "短码/俗称先 resolve(kind 偏 blueprint)；获取通道看 acquisition；材料配方来自 SCW/SCMDB 证据",
+    "extra_tools": [
+      "sc_blueprint_chain",
+      "sc_query_relations"
+    ]
   },
   "crafting": {
     "slots": [
@@ -101,7 +117,10 @@
     ],
     "path": "mcp_only",
     "plan_intent": "facts",
-    "notes": "同 blueprint；矿点未收录则明说，禁止编造刷新点"
+    "notes": "同 blueprint；矿点未收录则明说，禁止编造刷新点",
+    "extra_tools": [
+      "sc_blueprint_chain"
+    ]
   },
   "loadout": {
     "slots": [

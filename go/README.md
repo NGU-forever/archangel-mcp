@@ -3,10 +3,27 @@
 Go-only MCP server + ingest CLI for the Star Citizen local knowledge base.
 
 **MCP tools:** resolve, prices, freshness, entity facts, missions, locations, docs,
-intents, route, worker, query_plan, and full `sc_answer`.
+relation graph (`sc_query_relations`), attribute filter (`sc_filter_entities`),
+blueprint chain (`sc_blueprint_chain`), intents, route, worker, query_plan,
+and full `sc_answer`.
 
-**Ingest:** `sc-search ingest init|status|sync` for
-`aliases|wiki|localization|uex|scmdb|scw|scw-blueprints` (`zh` is an alias of `localization`).
+**Ingest:** `sc-search ingest init|status|sync|consolidate`.
+
+- `sync aliases|wiki|localization|uex|scmdb|scw|scw-blueprints` writes one source
+  (`zh` is an alias of `localization`).
+- `consolidate [--report]` stages every source into `src_*`, merges duplicates
+  into one canonical entity (kind + normalized key, no game_version), cleans
+  placeholders/localization pseudo-entities, rebuilds facts/relations/prices/
+  docs, and materializes the serving tables. It is local, idempotent and takes
+  a few seconds on the full DB. The report defaults to
+  `data/consolidate_report.json`.
+
+```bash
+./go/sc-search ingest consolidate --report
+```
+
+Source staging is build-time only: `scripts/package_release.sh` drops the
+`src_*` tables (and VACUUMs) before shipping the SQLite file.
 
 ## Build
 

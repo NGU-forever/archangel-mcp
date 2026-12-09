@@ -133,6 +133,13 @@ func ListMissionsOpts(db *sql.DB, faction, rankKeyword, system string, limit int
 	if limit <= 0 {
 		limit = DefaultMissionLimit
 	}
+	if hasRows(db, "mission_profiles") && strings.TrimSpace(rankKeyword) == "" {
+		if list, ok, err := listMissionsFromProfiles(db, faction, system, limit, preferFee); err != nil {
+			return MissionList{}, err
+		} else if ok {
+			return list, nil
+		}
+	}
 	where, args, err := missionFilters(db, faction, system)
 	if err != nil {
 		return MissionList{}, err
@@ -231,6 +238,66 @@ func ListMissionsOpts(db *sql.DB, faction, rankKeyword, system string, limit int
 		Truncated: matchTotal > len(out),
 		Limit:     limit,
 	}, nil
+}
+
+// listMissionsFromProfiles serves the common "list by faction/system" path from
+// the materialized read model (single indexed scan instead of 13 fact joins).
+// It returns ok=false when a faction cannot be resolved, so the legacy path can
+// still apply fuzzy matching.
+func listMissionsFromProfiles(db *sql.DB, faction, system string, limit int, preferFee bool) (MissionList, bool, error) {
+	where := ""
+	args := []any{}
+	if strings.TrimSpace(faction) != "" {
+		pattern, err := contractorPattern(db, faction)
+		if err != nil {
+			return MissionList{}, false, err
+		}
+		where += " AND mp.contractor LIKE ? COLLATE NOCASE"
+		args = append(args, "%"+pattern+"%")
+	}
+	if strings.TrimSpace(system) != "" {
+		where += " AND COALESCE(mp.systems, '') LIKE ? COLLATE NOCASE"
+		args = append(args, "%"+strings.TrimSpace(system)+"%")
+	}
+	orderBy := " ORDER BY mp.reward_uec DESC NULLS LAST"
+	if preferFee {
+		orderBy = " ORDER BY CASE WHEN mp.cost_uec IS NOT NULL THEN 0 ELSE 1 END, COALESCE(mp.cost_uec, 0) DESC, mp.reward_uec DESC NULLS LAST"
+	}
+	var total int
+	if err := db.QueryRow("SELECT COUNT(*) FROM mission_profiles mp WHERE 1 = 1"+where, args...).Scan(&total); err != nil {
+		return MissionList{}, false, err
+	}
+	if total == 0 {
+		return MissionList{}, false, nil
+	}
+	sqlText := `
+		SELECT mp.entity_id, mp.debug_name AS canonical_name, mp.title, mp.title_zh,
+		       mp.contractor, mp.reward_uec, mp.cost_uec,
+		       mp.cooldown_min AS cooldown, mp.lifetime_hr AS lifetime,
+		       mp.reputation_min, mp.reputation_rank, mp.pyro_regions, mp.site_pool,
+		       mp.site_pool_by_region, mp.enemy_min, mp.enemy_max, mp.mission_type,
+		       mp.systems, mp.region_tag, mp.difficulty_band,
+		       mp.can_be_shared, mp.once_only, e.game_version
+		FROM mission_profiles mp
+		JOIN entities e ON e.id = mp.entity_id
+		WHERE 1 = 1` + where + orderBy + " LIMIT ?"
+	queryArgs := append(append([]any{}, args...), limit)
+	rows, err := db.Query(sqlText, queryArgs...)
+	if err != nil {
+		return MissionList{}, false, err
+	}
+	items, err := scanMaps(rows)
+	rows.Close()
+	if err != nil {
+		return MissionList{}, false, err
+	}
+	out := dropEntityID(items)
+	return MissionList{
+		Rows:      out,
+		Total:     total,
+		Truncated: total > len(out),
+		Limit:     limit,
+	}, true, nil
 }
 
 func countMissions(db *sql.DB, where string, args []any) (int, error) {

@@ -1,0 +1,12 @@
+{
+  "merges": [
+    { "kind": "ship", "from": "600i Exec. Edition", "to": "Origin 600i Executive Edition" },
+    { "kind": "ship", "from": "600i Touring", "to": "Origin 600i Touring" },
+    { "kind": "ship", "from": "A2 Hercules", "to": "Crusader A2 Hercules" },
+    { "kind": "ship", "from": "M2 Hercules", "to": "Crusader M2 Hercules" },
+    { "kind": "ship", "from": "C2 Hercules", "to": "Crusader C2 Hercules" },
+    { "kind": "commodity", "from": "Aluminium", "to": "Aluminum" },
+    { "kind": "commodity", "from": "Aluminium Ore", "to": "Aluminum Ore" }
+  ],
+  "keep_separate_short": ["hornet"]
+}

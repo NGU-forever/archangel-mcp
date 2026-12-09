@@ -29,8 +29,12 @@ func Open(dbPath string) (*sql.DB, error) {
 	return conn, nil
 }
 
-// InitDB applies the embedded schema (tables + indexes; idempotent, upgrades existing DBs).
+// InitDB migrates legacy layouts in place, then applies the embedded schema
+// (tables + indexes; idempotent, upgrades existing DBs).
 func InitDB(conn *sql.DB) error {
+	if err := MigrateSchema(conn); err != nil {
+		return fmt.Errorf("migrate schema: %w", err)
+	}
 	if _, err := conn.Exec(schemaSQL); err != nil {
 		return fmt.Errorf("init schema: %w", err)
 	}

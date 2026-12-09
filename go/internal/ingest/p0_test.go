@@ -84,14 +84,15 @@ func TestInitDBCreatesP0IndexesIdempotent(t *testing.T) {
 func TestHotPathQueriesUseIndexes(t *testing.T) {
 	conn := openTestDB(t)
 	cases := []struct {
-		name, sql, index string
-		args             []any
+		name, sql string
+		indexes   []string
+		args      []any
 	}{
-		{"facts by entity", `SELECT key FROM facts WHERE entity_id = ?`, "idx_facts_entity_key", []any{1}},
-		{"relations from", `SELECT to_id FROM relations WHERE from_id = ? AND rel_type = 'x'`, "idx_relations_from_type_to", []any{1}},
-		{"relations to", `SELECT from_id FROM relations WHERE to_id = ? AND rel_type = 'x'`, "idx_relations_to_type_from", []any{1}},
-		{"alias nocase", `SELECT entity_id FROM aliases WHERE alias = ? COLLATE NOCASE`, "idx_aliases_alias_nocase", []any{"x"}},
-		{"canonical nocase", `SELECT id FROM entities WHERE canonical_name = ? COLLATE NOCASE`, "idx_entities_canonical_nocase", []any{"x"}},
+		{"facts by entity", `SELECT key FROM facts WHERE entity_id = ?`, []string{"idx_facts_entity_key"}, []any{1}},
+		{"relations from", `SELECT to_id FROM relations WHERE from_id = ? AND rel_type = 'x'`, []string{"idx_relations_from_type_to", "idx_relations_type_from"}, []any{1}},
+		{"relations to", `SELECT from_id FROM relations WHERE to_id = ? AND rel_type = 'x'`, []string{"idx_relations_to_type_from", "idx_relations_type_to"}, []any{1}},
+		{"alias nocase", `SELECT entity_id FROM aliases WHERE alias = ? COLLATE NOCASE`, []string{"idx_aliases_alias_nocase"}, []any{"x"}},
+		{"canonical nocase", `SELECT id FROM entities WHERE canonical_name = ? COLLATE NOCASE`, []string{"idx_entities_canonical_nocase"}, []any{"x"}},
 	}
 	for _, tc := range cases {
 		rows, err := conn.Query(`EXPLAIN QUERY PLAN `+tc.sql, tc.args...)
@@ -109,8 +110,15 @@ func TestHotPathQueriesUseIndexes(t *testing.T) {
 			plan += detail + "\n"
 		}
 		rows.Close()
-		if !strings.Contains(plan, tc.index) {
-			t.Errorf("%s: plan does not use %s:\n%s", tc.name, tc.index, plan)
+		hit := false
+		for _, idx := range tc.indexes {
+			if strings.Contains(plan, idx) {
+				hit = true
+				break
+			}
+		}
+		if !hit {
+			t.Errorf("%s: plan does not use %v:\n%s", tc.name, tc.indexes, plan)
 		}
 	}
 }
@@ -259,5 +267,77 @@ func TestSyncScmdbFailureKeepsPreviousFacts(t *testing.T) {
 	var v string
 	if err := conn.QueryRow(`SELECT value_text FROM facts WHERE key = 'marker'`).Scan(&v); err != nil || v != "keep-me" {
 		t.Fatalf("clear leaked despite rollback: v=%q err=%v", v, err)
+	}
+}
+func TestMigrateLegacyEntitiesTable(t *testing.T) {
+	conn := openTestDB(t)
+	// Simulate a pre-canonical database: entities without canonical_key, and the
+	// legacy unique name index that encoded game_version.
+	if _, err := conn.Exec("DROP INDEX IF EXISTS idx_entities_name"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := conn.Exec("DROP INDEX IF EXISTS idx_entities_canonical_key"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := conn.Exec("ALTER TABLE entities DROP COLUMN canonical_key"); err != nil {
+		t.Skipf("sqlite cannot drop column here: %v", err)
+	}
+	if _, err := conn.Exec("ALTER TABLE entities DROP COLUMN display_zh"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := conn.Exec("ALTER TABLE entities DROP COLUMN primary_source"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := conn.Exec("CREATE UNIQUE INDEX idx_entities_name ON entities(kind, canonical_name, game_version)"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := conn.Exec("INSERT INTO entities (kind, canonical_name, game_version, updated_at) VALUES ('ship', 'Legacy Ship', '3.24.2', 'x')"); err != nil {
+		t.Fatal(err)
+	}
+	if err := InitDB(conn); err != nil {
+		t.Fatal(err)
+	}
+	var key string
+	if err := conn.QueryRow("SELECT canonical_key FROM entities WHERE canonical_name = 'Legacy Ship'").Scan(&key); err != nil {
+		t.Fatal(err)
+	}
+	if key != "legacyship" {
+		t.Fatalf("canonical_key=%q", key)
+	}
+	var idx string
+	err := conn.QueryRow("SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'idx_entities_name'").Scan(&idx)
+	if err == nil {
+		t.Fatal("legacy idx_entities_name must be dropped")
+	}
+}
+
+func TestNewIndexesUsed(t *testing.T) {
+	conn := openTestDB(t)
+	cases := []struct{ name, sql, index string }{
+		{"facts text", "SELECT entity_id FROM facts WHERE key = 'x' AND value_text = 'y' COLLATE NOCASE", "idx_facts_key_text"},
+		{"facts num", "SELECT entity_id FROM facts WHERE key = 'x' AND value_num >= 1", "idx_facts_key_num"},
+		{"documents entity", "SELECT title FROM documents WHERE entity_id = 1", "idx_documents_entity"},
+		{"relations type to", "SELECT from_id FROM relations WHERE rel_type = 'x' AND to_id = 1", "idx_relations_type_to"},
+		{"relations type from", "SELECT to_id FROM relations WHERE rel_type = 'x' AND from_id = 1", "idx_relations_type_from"},
+	}
+	for _, tc := range cases {
+		rows, err := conn.Query("EXPLAIN QUERY PLAN " + tc.sql)
+		if err != nil {
+			t.Fatalf("%s: %v", tc.name, err)
+		}
+		plan := ""
+		for rows.Next() {
+			var id, parent, notused int
+			var detail string
+			if err := rows.Scan(&id, &parent, &notused, &detail); err != nil {
+				rows.Close()
+				t.Fatal(err)
+			}
+			plan += detail + "\n"
+		}
+		rows.Close()
+		if !strings.Contains(plan, tc.index) {
+			t.Errorf("%s: plan does not use %s:\n%s", tc.name, tc.index, plan)
+		}
 	}
 }

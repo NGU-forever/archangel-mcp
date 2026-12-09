@@ -80,3 +80,26 @@ type AskIn struct {
 	DetailLevel string         `json:"detail_level,omitempty" jsonschema:"brief (default) or full"`
 	TraceLevel  string         `json:"trace_level,omitempty" jsonschema:"none, compact (default), or full"`
 }
+type QueryRelationsIn struct {
+	Entity    string `json:"entity" jsonschema:"Entity name/alias/id"`
+	RelType   string `json:"rel_type,omitempty" jsonschema:"Optional relation type filter"`
+	Direction string `json:"direction,omitempty" jsonschema:"outbound | inbound | both (default both)"`
+	System    string `json:"system,omitempty" jsonschema:"Optional star system filter"`
+	Limit     int    `json:"limit,omitempty" jsonschema:"Max rows; default 25"`
+}
+
+type FilterEntitiesIn struct {
+	Kind         string   `json:"kind" jsonschema:"ship | mission | blueprint | location"`
+	Manufacturer string   `json:"manufacturer,omitempty" jsonschema:"Manufacturer filter (ships)"`
+	System       string   `json:"system,omitempty" jsonschema:"Star system filter"`
+	Career       string   `json:"career,omitempty" jsonschema:"Career/role filter"`
+	MinCargoSCU  *float64 `json:"min_cargo_scu,omitempty" jsonschema:"Min cargo SCU (ships)"`
+	MaxPrice     *float64 `json:"max_price,omitempty" jsonschema:"Max in-game aUEC buy price / max craft seconds"`
+	BuyableOnly  bool     `json:"buyable_only,omitempty" jsonschema:"Only in-game buyable ships"`
+	SortBy       string   `json:"sort_by,omitempty" jsonschema:"cargo_scu | min_buy_price | reward_uec | craft_time"`
+	Limit        int      `json:"limit,omitempty" jsonschema:"Max rows; default 20"`
+}
+
+type BlueprintChainIn struct {
+	Blueprint string `json:"blueprint" jsonschema:"Blueprint or crafted item name"`
+}

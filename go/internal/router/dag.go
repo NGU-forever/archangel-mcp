@@ -243,6 +243,41 @@ func argsFor(tool string, slots map[string]any, question, resolveID string) map[
 			q = docsQuery("", question)
 		}
 		return map[string]any{"query": q}
+	case "sc_query_relations":
+		args := map[string]any{"entity": resolveText(slots, question)}
+		if resolveID != "" {
+			args["entity"] = "$" + resolveID + ".canonical"
+		}
+		if v := anyx.String(slots["rel_type"]); v != "" {
+			args["rel_type"] = v
+		}
+		if v := anyx.String(slots["direction"]); v != "" {
+			args["direction"] = v
+		}
+		if slots["system"] != nil {
+			args["system"] = slots["system"]
+		}
+		return args
+	case "sc_filter_entities":
+		args := map[string]any{"kind": "ship"}
+		if anyx.String(slots["kind"]) != "" {
+			args["kind"] = slots["kind"]
+		}
+		for _, key := range []string{"manufacturer", "career", "system"} {
+			if v := anyx.String(slots[key]); v != "" {
+				args[key] = v
+			}
+		}
+		return args
+	case "sc_blueprint_chain":
+		name := anyx.FirstField(slots, "blueprint", "item")
+		if name == "" {
+			name = resolveText(slots, question)
+		}
+		if resolveID != "" {
+			name = "$" + resolveID + ".canonical"
+		}
+		return map[string]any{"blueprint": name}
 	case "sc_data_freshness":
 		return map[string]any{}
 	case "sc_query_plan":

@@ -20,6 +20,7 @@ func (a *scmdbApply) factions(payload map[string]any) error {
 			return err
 		}
 		_ = UpsertAlias(a.conn, entityID, name, "en", scmdbSource)
+		_ = UpsertFact(a.conn, entityID, "faction_guid", scmdbSource, a.version, &a.runID, guid, nil, "")
 		a.factionIDs[guid] = entityID
 		a.count++
 	}
@@ -124,6 +125,7 @@ func (a *scmdbApply) applyContract(contract map[string]any, locationPools map[st
 	}
 	a.missionFacts(contract, entityID, debugName, canonical)
 	a.missionSiteFacts(contract, entityID, locationPools)
+	a.missionExtra(contract, entityID)
 	return a.missionRelations(contract, entityID)
 }
 

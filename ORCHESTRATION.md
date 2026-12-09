@@ -22,7 +22,7 @@ question → Classify
 
 ## 调试细粒度工具
 
-仅在调试或显式覆盖时手调：`sc_route` → `sc_worker_run`，或直接 `sc_answer`。合法 `primary` 以 `sc_intents` / `intent_tools.json` 为准，勿在 Markdown 里维护第二份剧本表。
+仅在调试或显式覆盖时手调：`sc_route` → `sc_worker_run`，或直接 `sc_answer`。细粒度证据工具：`sc_query_relations` / `sc_filter_entities` / `sc_blueprint_chain`（已注册到 worker 原生分发器；DAG 以 `extra_tools` 形式暴露，不默认加入每次问答）。合法 `primary` 以 `sc_intents` / `intent_tools.json` 为准，勿在 Markdown 里维护第二份剧本表。
 
 回退信号：`replan_suggested`（改 primary/slots）；`slot_retry_suggested`（改检索词）。`sc_ask` 已自动各最多执行 1 次。
 

@@ -50,10 +50,12 @@ func BestPrices(db *sql.DB, commodity, side string, system string, limit int) ([
 		  p.scu_available,
 		  p.reported_at,
 		  p.source,
-		  p.game_version
+		  p.game_version,
+		  COALESCE(ld.system, '') AS terminal_system
 		FROM prices p
 		JOIN entities c ON c.id = p.commodity_entity_id
 		JOIN entities t ON t.id = p.terminal_entity_id
+		LEFT JOIN location_directory ld ON ld.entity_id = p.terminal_entity_id
 		WHERE p.commodity_entity_id = ?
 		  AND p.side = ?
 	`
@@ -71,8 +73,13 @@ func BestPrices(db *sql.DB, commodity, side string, system string, limit int) ([
 		}
 		if sys != "" {
 			filtered := make([]map[string]any, 0, limit)
+			lowerSys := strings.ToLower(sys)
 			for _, row := range items {
-				if TerminalMatchesSystem(anyx.String(row["terminal"]), sys) {
+				terminalSystem := strings.ToLower(anyx.String(row["terminal_system"]))
+				inSystem := (terminalSystem != "" && strings.Contains(terminalSystem, lowerSys)) ||
+					TerminalMatchesSystem(anyx.String(row["terminal"]), sys)
+				if inSystem {
+					delete(row, "terminal_system")
 					filtered = append(filtered, row)
 					if len(filtered) >= limit {
 						break
@@ -80,6 +87,10 @@ func BestPrices(db *sql.DB, commodity, side string, system string, limit int) ([
 				}
 			}
 			items = filtered
+		} else {
+			for _, row := range items {
+				delete(row, "terminal_system")
+			}
 		}
 		if len(items) > 0 {
 			if len(items) > limit {

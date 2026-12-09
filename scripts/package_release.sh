@@ -103,8 +103,24 @@ printf 'sc-search release %s (%s/%s)\n' "$VERSION" "$GOOS_T" "$GOARCH_T" >"$STAG
 cp "$ROOT/go/go.mod" "$STAGE/go/go.mod"
 
 cp "$DB_SRC" "$STAGE/data/sc_knowledge.sqlite"
+# Source staging is build-time only (~40MB): strip it from the shipped DB.
+if command -v sqlite3 >/dev/null 2>&1; then
+  sqlite3 "$STAGE/data/sc_knowledge.sqlite" <<'SQL'
+DROP TABLE IF EXISTS src_entities;
+DROP TABLE IF EXISTS src_aliases;
+DROP TABLE IF EXISTS src_facts;
+DROP TABLE IF EXISTS src_relations;
+DROP TABLE IF EXISTS src_prices;
+DROP TABLE IF EXISTS src_documents;
+DROP TABLE IF EXISTS src_snapshots;
+VACUUM;
+SQL
+else
+  echo "warning: sqlite3 not found; release DB keeps src_* staging tables" >&2
+fi
 [[ -f "$ROOT/data/community_guides.json" ]] && cp "$ROOT/data/community_guides.json" "$STAGE/data/"
 [[ -f "$ROOT/data/seed_aliases.json" ]] && cp "$ROOT/data/seed_aliases.json" "$STAGE/data/"
+[[ -f "$ROOT/data/entity_merge_overrides.json" ]] && cp "$ROOT/data/entity_merge_overrides.json" "$STAGE/data/"
 [[ -f "$ROOT/data/.gitkeep" ]] && cp "$ROOT/data/.gitkeep" "$STAGE/data/"
 
 cp "$ROOT/config/mcp_config.example.json" "$STAGE/config/"

@@ -26,6 +26,9 @@ var allToolNames = []string{
 	"sc_worker_run",
 	"sc_answer",
 	"sc_query_plan",
+	"sc_query_relations",
+	"sc_filter_entities",
+	"sc_blueprint_chain",
 }
 
 // dbToolNames are the tools that require a database handle.
@@ -42,6 +45,9 @@ var dbToolNames = []string{
 	"sc_worker_run",
 	"sc_answer",
 	"sc_query_plan",
+	"sc_query_relations",
+	"sc_filter_entities",
+	"sc_blueprint_chain",
 }
 
 func connectServer(t *testing.T, db *sql.DB) *sdk.ClientSession {
@@ -103,6 +109,9 @@ func toolArgs(t *testing.T, session *sdk.ClientSession) map[string]any {
 		"sc_worker_run":      map[string]any{"plan": plan},
 		"sc_answer":          map[string]any{"question": "卡拉克货舱多大"},
 		"sc_query_plan":      map[string]any{"question": "卡拉克货舱多大"},
+		"sc_query_relations": map[string]any{"entity": "Test BP", "rel_type": "blueprint_requires", "direction": "outbound"},
+		"sc_filter_entities": map[string]any{"kind": "ship", "min_cargo_scu": 100},
+		"sc_blueprint_chain": map[string]any{"blueprint": "Test BP"},
 	}
 }
 
@@ -193,6 +202,9 @@ func TestServerNilDB(t *testing.T) {
 		"sc_worker_run":      map[string]any{"plan": map[string]any{"primary": "other", "question": "x", "calls": []any{}}},
 		"sc_answer":          map[string]any{"question": "卡拉克货舱多大"},
 		"sc_query_plan":      map[string]any{"question": "卡拉克货舱多大"},
+		"sc_query_relations": map[string]any{"entity": "Test BP"},
+		"sc_filter_entities": map[string]any{"kind": "ship"},
+		"sc_blueprint_chain": map[string]any{"blueprint": "Test BP"},
 	}
 	for _, name := range dbToolNames {
 		name := name

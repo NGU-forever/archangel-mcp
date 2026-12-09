@@ -57,6 +57,7 @@ func usage() {
 	fmt.Fprintf(os.Stderr, "  ingest init            create/apply schema\n")
 	fmt.Fprintf(os.Stderr, "  ingest status          show recent ingest_runs\n")
 	fmt.Fprintf(os.Stderr, "  ingest sync aliases|wiki|localization|uex|scmdb|scw|scw-blueprints\n")
+	fmt.Fprintf(os.Stderr, "  ingest consolidate [--report]  rebuild canonical entities + serving tables\n")
 }
 
 func runMCP() error {
@@ -121,6 +122,34 @@ func runIngest(args []string) error {
 			return err
 		}
 		payload, _ := json.MarshalIndent(map[string]any{"ok": true, "db": path, "runs": runs}, "", "  ")
+		fmt.Println(string(payload))
+		return nil
+	case "consolidate":
+		report := false
+		for _, a := range args[1:] {
+			if a == "--report" || a == "-report" {
+				report = true
+			}
+		}
+		conn, err := ingest.Open(path)
+		if err != nil {
+			return err
+		}
+		defer conn.Close()
+		if err := ingest.InitDB(conn); err != nil {
+			return err
+		}
+		opts := ingest.ConsolidateOptions{RepoRoot: root}
+		if !report {
+			opts.ReportPath = os.DevNull
+		}
+		res, err := ingest.Consolidate(conn, opts)
+		if err != nil {
+			return err
+		}
+		payload, _ := json.Marshal(map[string]any{
+			"ok": true, "source": "consolidate", "db": path, "result": res,
+		})
 		fmt.Println(string(payload))
 		return nil
 	case "sync":
