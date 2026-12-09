@@ -81,7 +81,7 @@
         "sc_entity_facts"
       ],
       "path": "mcp_only",
-      "notes": "先 resolve 势力英文名；list_missions(faction, rank_keyword)；不编造声望点数/时薪",
+      "notes": "先 resolve 势力英文名；list_missions(faction, rank_keyword)；声望点数取 rep_reward_total/mission_rep_reward、交付量取 hauling_orders_json、等级阶梯取 ranks_json；不编造时薪/效率",
       "extra_tools": [
         "sc_query_relations"
       ]
