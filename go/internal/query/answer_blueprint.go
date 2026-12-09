@@ -23,16 +23,47 @@ func answerBlueprintObtain(c *answerContext) (map[string]any, error) {
 	}
 	allFacts := anyx.Maps(bundle["facts"])
 	pool := poolNameFromFacts(allFacts)
-	missions, err := missionsForPool(c.DB, pool)
+	entityRow, _ := bundle["entity"].(map[string]any)
+
+	// Prefer the shared BlueprintChain query so sc_answer and the MCP tool always
+	// agree on materials, market prices and drop missions.
+	bpID := int64(0)
+	if entityRow != nil {
+		bpID = asInt64(entityRow["id"])
+		if anyx.String(entityRow["kind"]) != "blueprint" {
+			if matches, rerr := ResolveNameByKinds(c.DB, c.Primary, []string{"blueprint"}); rerr == nil && len(matches) > 0 {
+				bpID = asInt64(matches[0]["id"])
+			} else {
+				bpID = 0
+			}
+		}
+	}
+	materials := []map[string]any{}
+	missions := []map[string]any{}
+	chain, err := BlueprintChainByID(c.DB, bpID)
 	if err != nil {
 		return nil, err
 	}
-	entityRow, _ := bundle["entity"].(map[string]any)
-	materials := []map[string]any{}
-	if entityRow != nil && entityRow["id"] != nil {
-		materials, err = recipeMaterials(c.DB, asInt64(entityRow["id"]))
+	if chain != nil {
+		if bp, ok := chain["blueprint"].(map[string]any); ok {
+			if p := anyx.String(bp["pool_name"]); p != "" {
+				pool = p
+			}
+		}
+		materials = anyx.Maps(chain["materials"])
+		if obtain := anyx.StringMap(chain["obtain"]); obtain != nil {
+			missions = anyx.Maps(obtain["missions"])
+		}
+	} else {
+		missions, err = missionsForPool(c.DB, pool)
 		if err != nil {
 			return nil, err
+		}
+		if entityRow != nil && entityRow["id"] != nil {
+			materials, err = recipeMaterials(c.DB, asInt64(entityRow["id"]))
+			if err != nil {
+				return nil, err
+			}
 		}
 	}
 	wantsMaterials := craftMaterialsRE.MatchString(c.Question)
@@ -50,6 +81,17 @@ func answerBlueprintObtain(c *answerContext) (map[string]any, error) {
 	}
 	ev["facts"] = facts
 	ev["missing"] = acqMissing
+	priceMissing := []string{}
+	for _, mat := range materials {
+		if mat["missing_price"] == true {
+			if name := anyx.String(mat["name"]); name != "" {
+				priceMissing = append(priceMissing, name)
+			}
+		}
+	}
+	if len(priceMissing) > 0 {
+		ev["material_price_missing"] = priceMissing
+	}
 	rels := []map[string]any{}
 	for i, m := range missions {
 		if i >= relationLimit {
@@ -268,20 +310,34 @@ func draftBlueprintScaffold(label, pool, live string, missions, materials []map[
 
 func formatMaterialLine(m map[string]any) string {
 	name := anyx.String(m["name"])
-	if m["qty"] == nil {
-		return name
-	}
-	qty := m["qty"]
-	unit := anyx.String(m["unit"])
-	switch unit {
-	case "SCU":
-		return fmt.Sprintf("%s %v SCU", name, qty)
-	case "count":
-		return fmt.Sprintf("%s ×%v", name, qty)
-	default:
-		if unit != "" {
-			return fmt.Sprintf("%s %v %s", name, qty, unit)
+	line := name
+	if m["qty"] != nil {
+		qty := m["qty"]
+		unit := anyx.String(m["unit"])
+		switch unit {
+		case "SCU":
+			line = fmt.Sprintf("%s %v SCU", name, qty)
+		case "count":
+			line = fmt.Sprintf("%s ×%v", name, qty)
+		default:
+			if unit != "" {
+				line = fmt.Sprintf("%s %v %s", name, qty, unit)
+			} else {
+				line = fmt.Sprintf("%s %v", name, qty)
+			}
 		}
-		return fmt.Sprintf("%s %v", name, qty)
 	}
+	if price, ok := m["best_buy_price"].(float64); ok {
+		line += fmt.Sprintf("（约 %.0f aUEC", price)
+		if terminal := anyx.String(m["best_buy_terminal"]); terminal != "" {
+			line += " @" + terminal
+		}
+		if m["price_stale"] == true {
+			line += "，旧版本快照"
+		}
+		line += "）"
+	} else if m["missing_price"] == true {
+		line += "（本地无市场报价）"
+	}
+	return line
 }

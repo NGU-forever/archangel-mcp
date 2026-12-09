@@ -140,9 +140,12 @@ func Consolidate(conn *sql.DB, opts ConsolidateOptions) (ConsolidateResult, erro
 		}
 	}
 	err := WithTx(conn, func(tx *sql.Tx) error {
-		data, err := stageAll(tx)
+		if _, err := ensureStaging(tx); err != nil {
+			return fmt.Errorf("ensure staging: %w", err)
+		}
+		data, err := loadStagedData(tx)
 		if err != nil {
-			return fmt.Errorf("stage sources: %w", err)
+			return fmt.Errorf("load staging: %w", err)
 		}
 		stage("stage")
 		if err := clearCanonical(tx); err != nil {
@@ -168,8 +171,14 @@ func Consolidate(conn *sql.DB, opts ConsolidateOptions) (ConsolidateResult, erro
 			return fmt.Errorf("materialize serving: %w", err)
 		}
 		stage("serving")
+		// SQLite silently skips CREATE UNIQUE INDEX IF NOT EXISTS when a
+		// same-named non-unique index already exists (schema.sql creates one for
+		// legacy DBs), so drop it first and create the real unique constraint.
+		if _, err := tx.Exec("DROP INDEX IF EXISTS idx_entities_canonical_key"); err != nil {
+			return fmt.Errorf("drop canonical index: %w", err)
+		}
 		if _, err := tx.Exec(`
-			CREATE UNIQUE INDEX IF NOT EXISTS idx_entities_canonical_key
+			CREATE UNIQUE INDEX idx_entities_canonical_key
 			ON entities(kind, canonical_key)
 		`); err != nil {
 			return fmt.Errorf("unique canonical index: %w", err)
@@ -208,16 +217,176 @@ func reportPath(opts ConsolidateOptions) string {
 	return filepath.Join(root, "data", "consolidate_report.json")
 }
 
-// stageAll exports the current canonical state into src_* tables. Each row keeps
-// its original source, source uid, version and provenance so consolidate can
-// rebuild without losing traceability. Existing entity_sources lineage is
-// reused so repeated consolidations do not re-split merged entities.
-func stageAll(tx *sql.Tx) (stagedData, error) {
+// loadStagedData reads the write-time source staging layer. Unlike the legacy
+// export path it never rewrites staging from canonical, so facts/relations that
+// lose per-source arbitration remain available for future re-consolidation.
+func loadStagedData(tx *sql.Tx) (stagedData, error) {
+	var data stagedData
+	rows, err := tx.Query("SELECT source, source_uid, kind, raw_name, COALESCE(slug, ''), game_version, COALESCE(extra_json, '') FROM src_entities")
+	if err != nil {
+		return data, err
+	}
+	for rows.Next() {
+		var e stagedEntity
+		if err := rows.Scan(&e.Source, &e.UID, &e.Kind, &e.RawName, &e.Slug, &e.GameVersion, &e.Extra); err != nil {
+			rows.Close()
+			return data, err
+		}
+		data.Entities = append(data.Entities, e)
+	}
+	rows.Close()
+	data.Aliases = loadStagedAliases(tx)
+	data.Facts = loadStagedFacts(tx)
+	if data.Relations, err = loadStagedRelations(tx); err != nil {
+		return data, err
+	}
+	if data.Prices, err = loadStagedPrices(tx); err != nil {
+		return data, err
+	}
+	data.Docs = loadStagedDocs(tx)
+	if err := stageSnapshots(tx); err != nil {
+		return data, err
+	}
+	return data, nil
+}
+
+func loadStagedRelations(tx *sql.Tx) ([]stagedRelation, error) {
+	var out []stagedRelation
+	rows, err := tx.Query("SELECT source, from_kind, from_uid, rel_type, to_kind, to_uid, qty, COALESCE(meta_json, ''), game_version FROM src_relations")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var r stagedRelation
+		var qty sql.NullFloat64
+		if err := rows.Scan(&r.Source, &r.FromKind, &r.FromUID, &r.RelType, &r.ToKind, &r.ToUID, &qty, &r.Meta, &r.GameVersion); err != nil {
+			return nil, err
+		}
+		if qty.Valid {
+			v := qty.Float64
+			r.Qty = &v
+		}
+		out = append(out, r)
+	}
+	return out, rows.Err()
+}
+
+func loadStagedPrices(tx *sql.Tx) ([]stagedPrice, error) {
+	var out []stagedPrice
+	rows, err := tx.Query("SELECT source, item_kind, item_uid, terminal_uid, side, price, scu_available, COALESCE(reported_at, ''), game_version FROM src_prices")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var p stagedPrice
+		var scu sql.NullFloat64
+		if err := rows.Scan(&p.Source, &p.ItemKind, &p.ItemUID, &p.TerminalUID, &p.Side, &p.Price, &scu, &p.ReportedAt, &p.GameVersion); err != nil {
+			return nil, err
+		}
+		if scu.Valid {
+			v := scu.Float64
+			p.SCU = &v
+		}
+		out = append(out, p)
+	}
+	return out, rows.Err()
+}
+
+func loadStagedDocs(tx *sql.Tx) []stagedDoc {
+	var out []stagedDoc
+	rows, err := tx.Query("SELECT source, source_uid, COALESCE(target_kind, ''), COALESCE(target_hint, ''), title, COALESCE(url, ''), body, game_version FROM src_documents")
+	if err != nil {
+		return out
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var d stagedDoc
+		if err := rows.Scan(&d.Source, &d.SourceUID, &d.TargetKind, &d.TargetHint, &d.Title, &d.URL, &d.Body, &d.GameVersion); err == nil {
+			out = append(out, d)
+		}
+	}
+	return out
+}
+
+// ensureStaging exports only the sources that canonical data knows about but
+// staging does not (legacy databases, or a source synced before this build).
+// Existing staged sources are left untouched, so raw per-source losers survive.
+func ensureStaging(tx *sql.Tx) (bool, error) {
+	canonical := map[string]struct{}{}
+	rows, err := tx.Query(`
+		SELECT source FROM facts
+		UNION SELECT source FROM aliases
+		UNION SELECT source FROM relations
+		UNION SELECT source FROM prices
+		UNION SELECT source FROM documents
+		UNION SELECT source FROM entity_sources
+	`)
+	if err != nil {
+		return false, err
+	}
+	for rows.Next() {
+		var source string
+		if err := rows.Scan(&source); err != nil {
+			rows.Close()
+			return false, err
+		}
+		if source != "" {
+			canonical[source] = struct{}{}
+		}
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return false, err
+	}
+	staged := map[string]struct{}{}
+	rows, err = tx.Query("SELECT source FROM src_entities UNION SELECT source FROM src_documents")
+	if err != nil {
+		return false, err
+	}
+	for rows.Next() {
+		var source string
+		if err := rows.Scan(&source); err != nil {
+			rows.Close()
+			return false, err
+		}
+		staged[source] = struct{}{}
+	}
+	rows.Close()
+	missing := make([]string, 0)
+	for source := range canonical {
+		if _, ok := staged[source]; !ok {
+			missing = append(missing, source)
+		}
+	}
+	if len(missing) == 0 {
+		return false, nil
+	}
+	sort.Strings(missing)
+	for _, source := range missing {
+		if _, err := stageAllFiltered(tx, source); err != nil {
+			return false, err
+		}
+	}
+	return true, nil
+}
+
+// stageAllFiltered exports canonical rows for one source (empty = all sources)
+// into src_* tables. Each row keeps its original source, source uid, version and
+// provenance so consolidate can rebuild without losing traceability.
+func stageAllFiltered(tx *sql.Tx, only string) (stagedData, error) {
 	for _, table := range []string{
 		"src_snapshots", "src_entities", "src_aliases", "src_facts",
 		"src_relations", "src_prices", "src_documents",
 	} {
-		if _, err := tx.Exec("DELETE FROM " + table); err != nil {
+		if only == "" {
+			if _, err := tx.Exec("DELETE FROM " + table); err != nil {
+				return stagedData{}, err
+			}
+			continue
+		}
+		if _, err := tx.Exec("DELETE FROM "+table+" WHERE source = ?", only); err != nil {
 			return stagedData{}, err
 		}
 	}
@@ -265,6 +434,9 @@ func stageAll(tx *sql.Tx) (stagedData, error) {
 	srcOf := map[int64]map[string]struct{}{}
 	add := func(id int64, source string) {
 		if id == 0 || source == "" {
+			return
+		}
+		if only != "" && source != only {
 			return
 		}
 		if srcOf[id] == nil {
@@ -353,6 +525,9 @@ func stageAll(tx *sql.Tx) (stagedData, error) {
 		}
 		sort.Strings(srcList)
 		for _, source := range srcList {
+			if only != "" && source != only {
+				continue
+			}
 			uid := e.UIDFallback(source, lineage, entityUID)
 			if uid == "" {
 				continue
@@ -417,6 +592,9 @@ func stageAll(tx *sql.Tx) (stagedData, error) {
 		if !ok {
 			continue
 		}
+		if only != "" && source != only {
+			continue
+		}
 		uid := uidOf(eid, source)
 		if uid == "" {
 			continue
@@ -456,6 +634,9 @@ func stageAll(tx *sql.Tx) (stagedData, error) {
 			rows.Close()
 			return stagedData{}, err
 		}
+		if only != "" && source != only {
+			continue
+		}
 		uid := uidOf(eid, source)
 		if uid == "" {
 			continue
@@ -471,15 +652,15 @@ func stageAll(tx *sql.Tx) (stagedData, error) {
 
 	data.Aliases = loadStagedAliases(tx)
 	data.Facts = loadStagedFacts(tx)
-	data.Relations, err = stageRelations(tx, uidOf)
+	data.Relations, err = stageRelations(tx, uidOf, only)
 	if err != nil {
 		return stagedData{}, err
 	}
-	data.Prices, err = stagePrices(tx, uidOf)
+	data.Prices, err = stagePrices(tx, uidOf, only)
 	if err != nil {
 		return stagedData{}, err
 	}
-	data.Docs = stageDocuments(tx, uidOf)
+	data.Docs = stageDocuments(tx, uidOf, only)
 	if err := stageSnapshots(tx); err != nil {
 		return stagedData{}, err
 	}
@@ -532,7 +713,7 @@ func loadStagedFacts(tx *sql.Tx) []stagedFact {
 	return out
 }
 
-func stageRelations(tx *sql.Tx, uidOf func(int64, string) string) ([]stagedRelation, error) {
+func stageRelations(tx *sql.Tx, uidOf func(int64, string) string, only string) ([]stagedRelation, error) {
 	var out []stagedRelation
 	rows, err := tx.Query(`
 		SELECT r.source, fe.kind, r.from_id, r.rel_type, te.kind, r.to_id, r.qty, COALESCE(r.meta_json, ''), r.game_version
@@ -556,6 +737,9 @@ func stageRelations(tx *sql.Tx, uidOf func(int64, string) string) ([]stagedRelat
 		if err := rows.Scan(&r.Source, &r.FromKind, &fromID, &r.RelType, &r.ToKind, &toID, &qty, &r.Meta, &r.GameVersion); err != nil {
 			rows.Close()
 			return nil, err
+		}
+		if only != "" && r.Source != only {
+			continue
 		}
 		r.FromUID = uidOf(fromID, r.Source)
 		r.ToUID = uidOf(toID, r.Source)
@@ -591,7 +775,7 @@ func stageRelations(tx *sql.Tx, uidOf func(int64, string) string) ([]stagedRelat
 	return out, load.Err()
 }
 
-func stagePrices(tx *sql.Tx, uidOf func(int64, string) string) ([]stagedPrice, error) {
+func stagePrices(tx *sql.Tx, uidOf func(int64, string) string, only string) ([]stagedPrice, error) {
 	var out []stagedPrice
 	rows, err := tx.Query(`
 		SELECT p.source, c.kind, p.commodity_entity_id, p.terminal_entity_id, p.side, p.price,
@@ -616,6 +800,9 @@ func stagePrices(tx *sql.Tx, uidOf func(int64, string) string) ([]stagedPrice, e
 		if err := rows.Scan(&p.Source, &p.ItemKind, &itemID, &terminalID, &p.Side, &p.Price, &scu, &p.ReportedAt, &p.GameVersion); err != nil {
 			rows.Close()
 			return nil, err
+		}
+		if only != "" && p.Source != only {
+			continue
 		}
 		p.ItemUID = uidOf(itemID, p.Source)
 		p.TerminalUID = uidOf(terminalID, p.Source)
@@ -651,7 +838,7 @@ func stagePrices(tx *sql.Tx, uidOf func(int64, string) string) ([]stagedPrice, e
 	return out, load.Err()
 }
 
-func stageDocuments(tx *sql.Tx, uidOf func(int64, string) string) []stagedDoc {
+func stageDocuments(tx *sql.Tx, uidOf func(int64, string) string, only string) []stagedDoc {
 	var out []stagedDoc
 	rows, err := tx.Query(`
 		SELECT d.source, d.entity_id, d.title, COALESCE(d.url, ''), d.body, d.game_version,
@@ -672,6 +859,9 @@ func stageDocuments(tx *sql.Tx, uidOf func(int64, string) string) []stagedDoc {
 		var eid sql.NullInt64
 		var kind, hint string
 		if err := rows.Scan(&d.Source, &eid, &d.Title, &d.URL, &d.Body, &d.GameVersion, &kind, &hint); err != nil {
+			continue
+		}
+		if only != "" && d.Source != only {
 			continue
 		}
 		if eid.Valid {

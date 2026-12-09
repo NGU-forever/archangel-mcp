@@ -17,7 +17,10 @@ func materializeServing(tx *sql.Tx) error {
 	if err := materializeBlueprintProfiles(tx); err != nil {
 		return err
 	}
-	return materializeLocationDirectory(tx)
+	if err := materializeLocationDirectory(tx); err != nil {
+		return err
+	}
+	return materializeCraftRelations(tx)
 }
 
 func materializeShipProfiles(tx *sql.Tx) error {
@@ -197,6 +200,24 @@ func materializeLocationDirectory(tx *sql.Tx) error {
 		LEFT JOIN facts fp ON fp.entity_id = e.id AND fp.key = 'planet'
 		LEFT JOIN facts fm ON fm.entity_id = e.id AND fm.key = 'moon'
 		WHERE e.kind IN ('location', 'terminal')
+	`)
+	return err
+}
+
+// materializeCraftRelations materializes blueprint --(crafts)--> item/ship so the
+// output object is one hop away instead of being recomputed per query.
+func materializeCraftRelations(tx *sql.Tx) error {
+	_, err := tx.Exec(`
+		INSERT INTO relations (from_id, to_id, rel_type, source, game_version)
+		SELECT bp.entity_id, bp.output_entity_id, 'crafts', 'consolidate', ''
+		FROM blueprint_profiles bp
+		WHERE bp.output_entity_id IS NOT NULL
+		  AND NOT EXISTS (
+		    SELECT 1 FROM relations r
+		    WHERE r.from_id = bp.entity_id
+		      AND r.to_id = bp.output_entity_id
+		      AND r.rel_type = 'crafts'
+		  )
 	`)
 	return err
 }

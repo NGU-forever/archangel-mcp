@@ -433,11 +433,15 @@ func hasManufacturerPrefix(name string) bool {
 }
 
 func entityExtraUUID(e stagedEntity) string {
-	if e.Extra == "" {
+	text := strings.TrimSpace(e.Extra)
+	if text == "" {
 		return ""
 	}
+	if !strings.HasPrefix(text, "{") {
+		return text // write-time staging stores the raw uuid directly
+	}
 	var extra map[string]any
-	if err := json.Unmarshal([]byte(e.Extra), &extra); err != nil {
+	if err := json.Unmarshal([]byte(text), &extra); err != nil {
 		return ""
 	}
 	return strings.TrimSpace(anyString(extra["uuid"]))

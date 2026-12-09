@@ -54,6 +54,7 @@ func (a *scmdbApply) referencePools(payload map[string]any) error {
 		_ = UpsertAlias(a.conn, entityID, name, "en", scmdbSource)
 		ranks, _ := json.Marshal(anyx.Slice(scope["ranks"]))
 		_ = UpsertFact(a.conn, entityID, "ranks_json", scmdbSource, a.version, &a.runID, string(ranks), nil, "")
+		a.scopeIDs[guid] = entityID
 		a.count++
 	}
 	for systemKey, raw := range anyx.StringMap(payload["regions"]) {
@@ -86,6 +87,55 @@ func (a *scmdbApply) referencePools(payload map[string]any) error {
 				starID = locID
 			} else if starID != 0 && locID != starID {
 				meta, _ := json.Marshal(map[string]any{"nav_icon": nav})
+				_ = InsertRelation(a.conn, locID, starID, "located_in", scmdbSource, a.version, nil, string(meta))
+			}
+			a.count++
+		}
+	}
+	// Reputation reward ladders: an array of pools referenced by
+	// contracts[*].factionRewardsIndex.
+	for _, poolRaw := range anyx.Slice(payload["factionRewardsPools"]) {
+		pool := []map[string]any{}
+		for _, entryRaw := range anyx.Slice(poolRaw) {
+			if entry := anyx.StringMap(entryRaw); entry != nil {
+				pool = append(pool, entry)
+			}
+		}
+		a.repPools = append(a.repPools, pool)
+	}
+	// pyroRegions is keyed A..D rather than by system name; everything belongs to
+	// the Pyro system and reuses the same location entities as regions.
+	for regionKey, raw := range anyx.StringMap(payload["pyroRegions"]) {
+		region := anyx.StringMap(raw)
+		if region == nil {
+			continue
+		}
+		var starID int64
+		_ = a.conn.QueryRow("SELECT id FROM entities WHERE kind = 'location' AND canonical_name = 'Pyro' ORDER BY id LIMIT 1").Scan(&starID)
+		for _, locRaw := range anyx.Slice(region["locations"]) {
+			loc := anyx.StringMap(locRaw)
+			if loc == nil {
+				continue
+			}
+			name := strings.TrimSpace(anyx.String(loc["name"]))
+			if name == "" || strings.HasPrefix(name, "@") {
+				continue
+			}
+			nav := anyx.String(loc["navIcon"])
+			locID, err := UpsertEntity(a.conn, "location", name, a.version, "", "scmdb-loc-"+strings.TrimSpace(anyx.String(loc["guid"])))
+			if err != nil {
+				return err
+			}
+			_ = UpsertAlias(a.conn, locID, name, "en", scmdbSource)
+			_ = UpsertFact(a.conn, locID, "system", scmdbSource, a.version, &a.runID, "Pyro", nil, "")
+			_ = UpsertFact(a.conn, locID, "pyro_region", scmdbSource, a.version, &a.runID, regionKey, nil, "")
+			if nav != "" && nav != "Default" {
+				_ = UpsertFact(a.conn, locID, "location_type", scmdbSource, a.version, &a.runID, nav, nil, "")
+			}
+			if nav == "Star" {
+				starID = locID
+			} else if starID != 0 && locID != starID {
+				meta, _ := json.Marshal(map[string]any{"nav_icon": nav, "pyro_region": regionKey})
 				_ = InsertRelation(a.conn, locID, starID, "located_in", scmdbSource, a.version, nil, string(meta))
 			}
 			a.count++
@@ -161,7 +211,43 @@ func (a *scmdbApply) missionExtra(contract map[string]any, entityID int64) {
 		}
 	}
 
+	a.missionRepRewards(contract, entityID)
 	a.missionSpawns(contract, entityID)
+}
+
+// missionRepRewards decodes factionRewardsIndex through factionRewardsPools and
+// links the mission to the reputation scope with the awarded points.
+func (a *scmdbApply) missionRepRewards(contract map[string]any, entityID int64) {
+	idx, ok := asIntID(contract["factionRewardsIndex"])
+	if !ok || idx < 0 || idx >= len(a.repPools) {
+		return
+	}
+	entries := a.repPools[idx]
+	if len(entries) == 0 {
+		return
+	}
+	total := 0.0
+	for _, entry := range entries {
+		amount := anyx.Float(entry["amount"])
+		total += amount
+		scopeGuid := anyx.String(entry["scopeGuid"])
+		scopeID, hasScope := a.scopeIDs[scopeGuid]
+		if !hasScope {
+			continue
+		}
+		meta, _ := json.Marshal(map[string]any{
+			"faction_guid": entry["factionGuid"],
+			"scope_guid":   scopeGuid,
+			"amount":       amount,
+		})
+		_ = InsertRelation(a.conn, entityID, scopeID, "mission_rep_reward", scmdbSource, a.version, &amount, string(meta))
+	}
+	if raw, err := json.Marshal(entries); err == nil {
+		a.factText(entityID, "rep_reward_json", string(raw))
+	}
+	if total > 0 {
+		_ = UpsertFact(a.conn, entityID, "rep_reward_total", scmdbSource, a.version, &a.runID, "", &total, "rep")
+	}
 }
 
 func (a *scmdbApply) missionSpawns(contract map[string]any, entityID int64) {

@@ -203,3 +203,118 @@ func TestConsolidateEmptyDB(t *testing.T) {
 		t.Fatalf("report not written: %v", err)
 	}
 }
+func TestConsolidateCreatesUniqueCanonicalIndex(t *testing.T) {
+	conn := buildConsolidateFixture(t)
+	if _, err := Consolidate(conn, ConsolidateOptions{ReportPath: filepath.Join(t.TempDir(), "r.json")}); err != nil {
+		t.Fatal(err)
+	}
+	rows, err := conn.Query("PRAGMA index_list(entities)")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rows.Close()
+	seen := false
+	for rows.Next() {
+		var seq int
+		var name string
+		var unique, partial int
+		var origin string
+		if err := rows.Scan(&seq, &name, &unique, &origin, &partial); err != nil {
+			t.Fatal(err)
+		}
+		if name == "idx_entities_canonical_key" {
+			seen = true
+			if unique != 1 {
+				t.Fatalf("canonical index is not UNIQUE (unique=%d)", unique)
+			}
+		}
+	}
+	if !seen {
+		t.Fatal("idx_entities_canonical_key missing")
+	}
+	if _, err := conn.Exec("INSERT INTO entities (kind, canonical_key, canonical_name, game_version, updated_at) VALUES ('ship', 'dupkey', 'Dup A', 'x', 'x'), ('ship', 'dupkey', 'Dup B', 'x', 'x')"); err == nil {
+		t.Fatal("duplicate canonical key insert must fail")
+	}
+}
+
+func TestConsolidateKeepsRawLoserFacts(t *testing.T) {
+	conn := buildConsolidateFixture(t)
+	var shipID int64
+	if err := conn.QueryRow("SELECT id FROM entities WHERE kind = 'ship' AND canonical_name = 'Aegis Gladius'").Scan(&shipID); err != nil {
+		t.Fatal(err)
+	}
+	winner, loser := 100.0, 200.0
+	if err := UpsertFact(conn, shipID, "mass", scwAPISource, scwAPIGameVersion, nil, "", &winner, "kg"); err != nil {
+		t.Fatal(err)
+	}
+	if err := UpsertFact(conn, shipID, "mass", locSource, locGameVersion, nil, "", &loser, "kg"); err != nil {
+		t.Fatal(err)
+	}
+	if n := scalarInt(t, conn, "SELECT COUNT(*) FROM src_facts WHERE key = 'mass'"); n != 2 {
+		t.Fatalf("staged mass rows=%d want 2 (raw losers must be kept)", n)
+	}
+	opts := ConsolidateOptions{ReportPath: filepath.Join(t.TempDir(), "r.json")}
+	if _, err := Consolidate(conn, opts); err != nil {
+		t.Fatal(err)
+	}
+	if err := conn.QueryRow("SELECT id FROM entities WHERE kind = 'ship' AND canonical_name = 'Aegis Gladius'").Scan(&shipID); err != nil {
+		t.Fatal(err)
+	}
+	var source string
+	var num float64
+	if err := conn.QueryRow("SELECT source, value_num FROM facts WHERE entity_id = ? AND key = 'mass'", shipID).Scan(&source, &num); err != nil {
+		t.Fatal(err)
+	}
+	if source != scwAPISource || num != winner {
+		t.Fatalf("canonical winner=%s/%v want scw_api/%v", source, num, winner)
+	}
+	if n := scalarInt(t, conn, "SELECT COUNT(*) FROM src_facts WHERE key = 'mass'"); n != 2 {
+		t.Fatalf("second pass wiped staged raw rows: %d", n)
+	}
+}
+func TestConsolidateLinksBlueprintOutput(t *testing.T) {
+	conn := buildConsolidateFixture(t)
+	// A crafted item that shares the blueprint's output name.
+	itemID, err := UpsertEntity(conn, "item", "Gold Ingot", "4.10.3", "", "item-gold-ingot")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := UpsertFact(conn, itemID, "item_class", "uex", "4.10.3", nil, "weapon", nil, ""); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Consolidate(conn, ConsolidateOptions{ReportPath: filepath.Join(t.TempDir(), "r.json")}); err != nil {
+		t.Fatal(err)
+	}
+	var bpID, outID int64
+	if err := conn.QueryRow("SELECT entity_id, output_entity_id FROM blueprint_profiles WHERE canonical_name = 'Gold Ingot'").Scan(&bpID, &outID); err != nil {
+		t.Fatal(err)
+	}
+	if outID == 0 {
+		t.Fatal("blueprint output_entity_id not linked")
+	}
+	if n := scalarInt(t, conn, "SELECT COUNT(*) FROM relations WHERE from_id = ? AND to_id = ? AND rel_type = 'crafts'", bpID, outID); n != 1 {
+		t.Fatalf("crafts relation rows=%d", n)
+	}
+}
+func TestConsolidateBootstrapsMissingStagingSource(t *testing.T) {
+	conn := buildConsolidateFixture(t)
+	// Simulate a source synced before the staging layer existed: canonical rows
+	// exist, staging rows do not.
+	for _, table := range []string{"src_entities", "src_aliases", "src_facts", "src_relations", "src_prices", "src_documents"} {
+		if _, err := conn.Exec("DELETE FROM " + table + " WHERE source IN ('scw_api', 'uex')"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := Consolidate(conn, ConsolidateOptions{ReportPath: filepath.Join(t.TempDir(), "r.json")}); err != nil {
+		t.Fatal(err)
+	}
+	if n := scalarInt(t, conn, "SELECT COUNT(*) FROM entities WHERE kind = 'ship' AND canonical_name = 'Aegis Gladius'"); n != 1 {
+		t.Fatalf("ship lost after missing-source bootstrap: %d", n)
+	}
+	if n := scalarInt(t, conn, "SELECT COUNT(*) FROM prices"); n != 2 {
+		t.Fatalf("prices lost after missing-source bootstrap: %d", n)
+	}
+	if n := scalarInt(t, conn, "SELECT COUNT(*) FROM src_entities WHERE source = 'uex'"); n == 0 {
+		t.Fatal("uex staging was not rebuilt")
+	}
+}

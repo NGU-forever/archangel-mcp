@@ -27986,7 +27986,7 @@
         "headline": "craft_time_seconds: 60",
         "version": "4.10.3"
       },
-      "answer_draft": "【供 Agent 深度整理】蓝图获取/制造：按 evidence.acquisition 组织成文；shop_buyable=unknown 时说明无商店报价、勿断言绝对买不到；有 missions/materials 则引用；刷点/掉率/矿点库无则明说，勿编造。\n实体：Test BP。\n商店报价：本地未找到（shop_buyable=unknown）。\n制造材料：Agricium 1.5 SCU、Bexalite 2 SCU。\n资源类刷点/矿点：库未收录。\n版本参考 Live 4.10.3。",
+      "answer_draft": "【供 Agent 深度整理】蓝图获取/制造：按 evidence.acquisition 组织成文；shop_buyable=unknown 时说明无商店报价、勿断言绝对买不到；有 missions/materials 则引用；刷点/掉率/矿点库无则明说，勿编造。\n实体：Test BP。\n商店报价：本地未找到（shop_buyable=unknown）。\n制造材料：Agricium 1.5 SCU（本地无市场报价）、Bexalite 2 SCU（本地无市场报价）。\n资源类刷点/矿点：库未收录。\n版本参考 Live 4.10.3。",
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -28087,7 +28087,7 @@
       "stop_if": "facts 已够答则不要开浏览器"
     },
     "answer": {
-      "answer_draft": "【供 Agent 深度整理】蓝图获取/制造：按 evidence.acquisition 组织成文；shop_buyable=unknown 时说明无商店报价、勿断言绝对买不到；有 missions/materials 则引用；刷点/掉率/矿点库无则明说，勿编造。\n实体：Test BP。\n商店报价：本地未找到（shop_buyable=unknown）。\n制造材料：Agricium 1.5 SCU、Bexalite 2 SCU。\n资源类刷点/矿点：库未收录。\n版本参考 Live 4.10.3。",
+      "answer_draft": "【供 Agent 深度整理】蓝图获取/制造：按 evidence.acquisition 组织成文；shop_buyable=unknown 时说明无商店报价、勿断言绝对买不到；有 missions/materials 则引用；刷点/掉率/矿点库无则明说，勿编造。\n实体：Test BP。\n商店报价：本地未找到（shop_buyable=unknown）。\n制造材料：Agricium 1.5 SCU（本地无市场报价）、Bexalite 2 SCU（本地无市场报价）。\n资源类刷点/矿点：库未收录。\n版本参考 Live 4.10.3。",
       "browser": {
         "needed": false
       },
@@ -28099,12 +28099,14 @@
           "materials": [
             {
               "ingredient_kind": "resource",
+              "missing_price": true,
               "name": "Agricium",
               "qty": 1.5,
               "unit": "SCU"
             },
             {
               "ingredient_kind": "resource",
+              "missing_price": true,
               "name": "Bexalite",
               "qty": 2,
               "unit": "SCU"
@@ -28133,6 +28135,10 @@
             "value_num": 60,
             "value_text": null
           }
+        ],
+        "material_price_missing": [
+          "Agricium",
+          "Bexalite"
         ],
         "missing": [],
         "prices": [],
@@ -28211,7 +28217,7 @@
         "headline": "craft_time_seconds: 60",
         "version": "4.10.3"
       },
-      "answer_draft": "【供 Agent 深度整理】蓝图获取/制造：按 evidence.acquisition 组织成文；shop_buyable=unknown 时说明无商店报价、勿断言绝对买不到；有 missions/materials 则引用；刷点/掉率/矿点库无则明说，勿编造。\n实体：Test BP。\n商店报价：本地未找到（shop_buyable=unknown）。\n制造材料：Agricium 1.5 SCU、Bexalite 2 SCU。\n资源类刷点/矿点：库未收录。\n版本参考 Live 4.10.3。",
+      "answer_draft": "【供 Agent 深度整理】蓝图获取/制造：按 evidence.acquisition 组织成文；shop_buyable=unknown 时说明无商店报价、勿断言绝对买不到；有 missions/materials 则引用；刷点/掉率/矿点库无则明说，勿编造。\n实体：Test BP。\n商店报价：本地未找到（shop_buyable=unknown）。\n制造材料：Agricium 1.5 SCU（本地无市场报价）、Bexalite 2 SCU（本地无市场报价）。\n资源类刷点/矿点：库未收录。\n版本参考 Live 4.10.3。",
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -28312,7 +28318,7 @@
       "stop_if": "facts 已够答则不要开浏览器"
     },
     "answer": {
-      "answer_draft": "【供 Agent 深度整理】蓝图获取/制造：按 evidence.acquisition 组织成文；shop_buyable=unknown 时说明无商店报价、勿断言绝对买不到；有 missions/materials 则引用；刷点/掉率/矿点库无则明说，勿编造。\n实体：Test BP。\n商店报价：本地未找到（shop_buyable=unknown）。\n制造材料：Agricium 1.5 SCU、Bexalite 2 SCU。\n资源类刷点/矿点：库未收录。\n版本参考 Live 4.10.3。",
+      "answer_draft": "【供 Agent 深度整理】蓝图获取/制造：按 evidence.acquisition 组织成文；shop_buyable=unknown 时说明无商店报价、勿断言绝对买不到；有 missions/materials 则引用；刷点/掉率/矿点库无则明说，勿编造。\n实体：Test BP。\n商店报价：本地未找到（shop_buyable=unknown）。\n制造材料：Agricium 1.5 SCU（本地无市场报价）、Bexalite 2 SCU（本地无市场报价）。\n资源类刷点/矿点：库未收录。\n版本参考 Live 4.10.3。",
       "browser": {
         "needed": false
       },
@@ -28324,12 +28330,14 @@
           "materials": [
             {
               "ingredient_kind": "resource",
+              "missing_price": true,
               "name": "Agricium",
               "qty": 1.5,
               "unit": "SCU"
             },
             {
               "ingredient_kind": "resource",
+              "missing_price": true,
               "name": "Bexalite",
               "qty": 2,
               "unit": "SCU"
@@ -28358,6 +28366,10 @@
             "value_num": 60,
             "value_text": null
           }
+        ],
+        "material_price_missing": [
+          "Agricium",
+          "Bexalite"
         ],
         "missing": [],
         "prices": [],
@@ -28436,7 +28448,7 @@
         "headline": "craft_time_seconds: 120",
         "version": "4.10.3"
       },
-      "answer_draft": "【供 Agent 深度整理】蓝图获取/制造：按 evidence.acquisition 组织成文；shop_buyable=unknown 时说明无商店报价、勿断言绝对买不到；有 missions/materials 则引用；刷点/掉率/矿点库无则明说，勿编造。\n实体：Salvage Rig Blueprint。\n商店报价：本地未找到（shop_buyable=unknown）。\n制造材料：Bexalite 0.5 SCU、Titanium ×4。\n资源类刷点/矿点：库未收录。\n版本参考 Live 4.10.3。",
+      "answer_draft": "【供 Agent 深度整理】蓝图获取/制造：按 evidence.acquisition 组织成文；shop_buyable=unknown 时说明无商店报价、勿断言绝对买不到；有 missions/materials 则引用；刷点/掉率/矿点库无则明说，勿编造。\n实体：Salvage Rig Blueprint。\n商店报价：本地未找到（shop_buyable=unknown）。\n制造材料：Bexalite 0.5 SCU（本地无市场报价）、Titanium ×4（本地无市场报价）。\n资源类刷点/矿点：库未收录。\n版本参考 Live 4.10.3。",
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -28537,7 +28549,7 @@
       "stop_if": "facts 已够答则不要开浏览器"
     },
     "answer": {
-      "answer_draft": "【供 Agent 深度整理】蓝图获取/制造：按 evidence.acquisition 组织成文；shop_buyable=unknown 时说明无商店报价、勿断言绝对买不到；有 missions/materials 则引用；刷点/掉率/矿点库无则明说，勿编造。\n实体：Salvage Rig Blueprint。\n商店报价：本地未找到（shop_buyable=unknown）。\n制造材料：Bexalite 0.5 SCU、Titanium ×4。\n资源类刷点/矿点：库未收录。\n版本参考 Live 4.10.3。",
+      "answer_draft": "【供 Agent 深度整理】蓝图获取/制造：按 evidence.acquisition 组织成文；shop_buyable=unknown 时说明无商店报价、勿断言绝对买不到；有 missions/materials 则引用；刷点/掉率/矿点库无则明说，勿编造。\n实体：Salvage Rig Blueprint。\n商店报价：本地未找到（shop_buyable=unknown）。\n制造材料：Bexalite 0.5 SCU（本地无市场报价）、Titanium ×4（本地无市场报价）。\n资源类刷点/矿点：库未收录。\n版本参考 Live 4.10.3。",
       "browser": {
         "needed": false
       },
@@ -28549,12 +28561,14 @@
           "materials": [
             {
               "ingredient_kind": "resource",
+              "missing_price": true,
               "name": "Bexalite",
               "qty": 0.5,
               "unit": "SCU"
             },
             {
               "ingredient_kind": "item",
+              "missing_price": true,
               "name": "Titanium",
               "qty": 4,
               "unit": "count"
@@ -28583,6 +28597,10 @@
             "value_num": 120,
             "value_text": null
           }
+        ],
+        "material_price_missing": [
+          "Bexalite",
+          "Titanium"
         ],
         "missing": [],
         "prices": [],
@@ -28661,7 +28679,7 @@
         "headline": "craft_time_seconds: 120",
         "version": "4.10.3"
       },
-      "answer_draft": "【供 Agent 深度整理】蓝图获取/制造：按 evidence.acquisition 组织成文；shop_buyable=unknown 时说明无商店报价、勿断言绝对买不到；有 missions/materials 则引用；刷点/掉率/矿点库无则明说，勿编造。\n实体：Salvage Rig Blueprint。\n商店报价：本地未找到（shop_buyable=unknown）。\n制造材料：Bexalite 0.5 SCU、Titanium ×4。\n资源类刷点/矿点：库未收录。\n版本参考 Live 4.10.3。",
+      "answer_draft": "【供 Agent 深度整理】蓝图获取/制造：按 evidence.acquisition 组织成文；shop_buyable=unknown 时说明无商店报价、勿断言绝对买不到；有 missions/materials 则引用；刷点/掉率/矿点库无则明说，勿编造。\n实体：Salvage Rig Blueprint。\n商店报价：本地未找到（shop_buyable=unknown）。\n制造材料：Bexalite 0.5 SCU（本地无市场报价）、Titanium ×4（本地无市场报价）。\n资源类刷点/矿点：库未收录。\n版本参考 Live 4.10.3。",
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -28762,7 +28780,7 @@
       "stop_if": "facts 已够答则不要开浏览器"
     },
     "answer": {
-      "answer_draft": "【供 Agent 深度整理】蓝图获取/制造：按 evidence.acquisition 组织成文；shop_buyable=unknown 时说明无商店报价、勿断言绝对买不到；有 missions/materials 则引用；刷点/掉率/矿点库无则明说，勿编造。\n实体：Salvage Rig Blueprint。\n商店报价：本地未找到（shop_buyable=unknown）。\n制造材料：Bexalite 0.5 SCU、Titanium ×4。\n资源类刷点/矿点：库未收录。\n版本参考 Live 4.10.3。",
+      "answer_draft": "【供 Agent 深度整理】蓝图获取/制造：按 evidence.acquisition 组织成文；shop_buyable=unknown 时说明无商店报价、勿断言绝对买不到；有 missions/materials 则引用；刷点/掉率/矿点库无则明说，勿编造。\n实体：Salvage Rig Blueprint。\n商店报价：本地未找到（shop_buyable=unknown）。\n制造材料：Bexalite 0.5 SCU（本地无市场报价）、Titanium ×4（本地无市场报价）。\n资源类刷点/矿点：库未收录。\n版本参考 Live 4.10.3。",
       "browser": {
         "needed": false
       },
@@ -28774,12 +28792,14 @@
           "materials": [
             {
               "ingredient_kind": "resource",
+              "missing_price": true,
               "name": "Bexalite",
               "qty": 0.5,
               "unit": "SCU"
             },
             {
               "ingredient_kind": "item",
+              "missing_price": true,
               "name": "Titanium",
               "qty": 4,
               "unit": "count"
@@ -28808,6 +28828,10 @@
             "value_num": 120,
             "value_text": null
           }
+        ],
+        "material_price_missing": [
+          "Bexalite",
+          "Titanium"
         ],
         "missing": [],
         "prices": [],
@@ -28886,7 +28910,7 @@
         "headline": "craft_time_seconds: 60",
         "version": "4.10.3"
       },
-      "answer_draft": "【供 Agent 深度整理】蓝图获取/制造：按 evidence.acquisition 组织成文；shop_buyable=unknown 时说明无商店报价、勿断言绝对买不到；有 missions/materials 则引用；刷点/掉率/矿点库无则明说，勿编造。\n实体：Test BP。\n商店报价：本地未找到（shop_buyable=unknown）。\n制造材料：Agricium 1.5 SCU、Bexalite 2 SCU。\n资源类刷点/矿点：库未收录。\n版本参考 Live 4.10.3。",
+      "answer_draft": "【供 Agent 深度整理】蓝图获取/制造：按 evidence.acquisition 组织成文；shop_buyable=unknown 时说明无商店报价、勿断言绝对买不到；有 missions/materials 则引用；刷点/掉率/矿点库无则明说，勿编造。\n实体：Test BP。\n商店报价：本地未找到（shop_buyable=unknown）。\n制造材料：Agricium 1.5 SCU（本地无市场报价）、Bexalite 2 SCU（本地无市场报价）。\n资源类刷点/矿点：库未收录。\n版本参考 Live 4.10.3。",
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -28987,7 +29011,7 @@
       "stop_if": "facts 已够答则不要开浏览器"
     },
     "answer": {
-      "answer_draft": "【供 Agent 深度整理】蓝图获取/制造：按 evidence.acquisition 组织成文；shop_buyable=unknown 时说明无商店报价、勿断言绝对买不到；有 missions/materials 则引用；刷点/掉率/矿点库无则明说，勿编造。\n实体：Test BP。\n商店报价：本地未找到（shop_buyable=unknown）。\n制造材料：Agricium 1.5 SCU、Bexalite 2 SCU。\n资源类刷点/矿点：库未收录。\n版本参考 Live 4.10.3。",
+      "answer_draft": "【供 Agent 深度整理】蓝图获取/制造：按 evidence.acquisition 组织成文；shop_buyable=unknown 时说明无商店报价、勿断言绝对买不到；有 missions/materials 则引用；刷点/掉率/矿点库无则明说，勿编造。\n实体：Test BP。\n商店报价：本地未找到（shop_buyable=unknown）。\n制造材料：Agricium 1.5 SCU（本地无市场报价）、Bexalite 2 SCU（本地无市场报价）。\n资源类刷点/矿点：库未收录。\n版本参考 Live 4.10.3。",
       "browser": {
         "needed": false
       },
@@ -28999,12 +29023,14 @@
           "materials": [
             {
               "ingredient_kind": "resource",
+              "missing_price": true,
               "name": "Agricium",
               "qty": 1.5,
               "unit": "SCU"
             },
             {
               "ingredient_kind": "resource",
+              "missing_price": true,
               "name": "Bexalite",
               "qty": 2,
               "unit": "SCU"
@@ -29033,6 +29059,10 @@
             "value_num": 60,
             "value_text": null
           }
+        ],
+        "material_price_missing": [
+          "Agricium",
+          "Bexalite"
         ],
         "missing": [],
         "prices": [],
@@ -29111,7 +29141,7 @@
         "headline": "craft_time_seconds: 60",
         "version": "4.10.3"
       },
-      "answer_draft": "【供 Agent 深度整理】蓝图获取/制造：按 evidence.acquisition 组织成文；shop_buyable=unknown 时说明无商店报价、勿断言绝对买不到；有 missions/materials 则引用；刷点/掉率/矿点库无则明说，勿编造。\n实体：Test BP。\n商店报价：本地未找到（shop_buyable=unknown）。\n制造材料：Agricium 1.5 SCU、Bexalite 2 SCU。\n资源类刷点/矿点：库未收录。\n版本参考 Live 4.10.3。",
+      "answer_draft": "【供 Agent 深度整理】蓝图获取/制造：按 evidence.acquisition 组织成文；shop_buyable=unknown 时说明无商店报价、勿断言绝对买不到；有 missions/materials 则引用；刷点/掉率/矿点库无则明说，勿编造。\n实体：Test BP。\n商店报价：本地未找到（shop_buyable=unknown）。\n制造材料：Agricium 1.5 SCU（本地无市场报价）、Bexalite 2 SCU（本地无市场报价）。\n资源类刷点/矿点：库未收录。\n版本参考 Live 4.10.3。",
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -29212,7 +29242,7 @@
       "stop_if": "facts 已够答则不要开浏览器"
     },
     "answer": {
-      "answer_draft": "【供 Agent 深度整理】蓝图获取/制造：按 evidence.acquisition 组织成文；shop_buyable=unknown 时说明无商店报价、勿断言绝对买不到；有 missions/materials 则引用；刷点/掉率/矿点库无则明说，勿编造。\n实体：Test BP。\n商店报价：本地未找到（shop_buyable=unknown）。\n制造材料：Agricium 1.5 SCU、Bexalite 2 SCU。\n资源类刷点/矿点：库未收录。\n版本参考 Live 4.10.3。",
+      "answer_draft": "【供 Agent 深度整理】蓝图获取/制造：按 evidence.acquisition 组织成文；shop_buyable=unknown 时说明无商店报价、勿断言绝对买不到；有 missions/materials 则引用；刷点/掉率/矿点库无则明说，勿编造。\n实体：Test BP。\n商店报价：本地未找到（shop_buyable=unknown）。\n制造材料：Agricium 1.5 SCU（本地无市场报价）、Bexalite 2 SCU（本地无市场报价）。\n资源类刷点/矿点：库未收录。\n版本参考 Live 4.10.3。",
       "browser": {
         "needed": false
       },
@@ -29224,12 +29254,14 @@
           "materials": [
             {
               "ingredient_kind": "resource",
+              "missing_price": true,
               "name": "Agricium",
               "qty": 1.5,
               "unit": "SCU"
             },
             {
               "ingredient_kind": "resource",
+              "missing_price": true,
               "name": "Bexalite",
               "qty": 2,
               "unit": "SCU"
@@ -29258,6 +29290,10 @@
             "value_num": 60,
             "value_text": null
           }
+        ],
+        "material_price_missing": [
+          "Agricium",
+          "Bexalite"
         ],
         "missing": [],
         "prices": [],
@@ -29336,7 +29372,7 @@
         "headline": "craft_time_seconds: 60",
         "version": "4.10.3"
       },
-      "answer_draft": "【供 Agent 深度整理】蓝图获取/制造：按 evidence.acquisition 组织成文；shop_buyable=unknown 时说明无商店报价、勿断言绝对买不到；有 missions/materials 则引用；刷点/掉率/矿点库无则明说，勿编造。\n实体：Test BP。\n商店报价：本地未找到（shop_buyable=unknown）。\n制造材料：Agricium 1.5 SCU、Bexalite 2 SCU。\n资源类刷点/矿点：库未收录。\n版本参考 Live 4.10.3。",
+      "answer_draft": "【供 Agent 深度整理】蓝图获取/制造：按 evidence.acquisition 组织成文；shop_buyable=unknown 时说明无商店报价、勿断言绝对买不到；有 missions/materials 则引用；刷点/掉率/矿点库无则明说，勿编造。\n实体：Test BP。\n商店报价：本地未找到（shop_buyable=unknown）。\n制造材料：Agricium 1.5 SCU（本地无市场报价）、Bexalite 2 SCU（本地无市场报价）。\n资源类刷点/矿点：库未收录。\n版本参考 Live 4.10.3。",
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -29437,7 +29473,7 @@
       "stop_if": "facts 已够答则不要开浏览器"
     },
     "answer": {
-      "answer_draft": "【供 Agent 深度整理】蓝图获取/制造：按 evidence.acquisition 组织成文；shop_buyable=unknown 时说明无商店报价、勿断言绝对买不到；有 missions/materials 则引用；刷点/掉率/矿点库无则明说，勿编造。\n实体：Test BP。\n商店报价：本地未找到（shop_buyable=unknown）。\n制造材料：Agricium 1.5 SCU、Bexalite 2 SCU。\n资源类刷点/矿点：库未收录。\n版本参考 Live 4.10.3。",
+      "answer_draft": "【供 Agent 深度整理】蓝图获取/制造：按 evidence.acquisition 组织成文；shop_buyable=unknown 时说明无商店报价、勿断言绝对买不到；有 missions/materials 则引用；刷点/掉率/矿点库无则明说，勿编造。\n实体：Test BP。\n商店报价：本地未找到（shop_buyable=unknown）。\n制造材料：Agricium 1.5 SCU（本地无市场报价）、Bexalite 2 SCU（本地无市场报价）。\n资源类刷点/矿点：库未收录。\n版本参考 Live 4.10.3。",
       "browser": {
         "needed": false
       },
@@ -29449,12 +29485,14 @@
           "materials": [
             {
               "ingredient_kind": "resource",
+              "missing_price": true,
               "name": "Agricium",
               "qty": 1.5,
               "unit": "SCU"
             },
             {
               "ingredient_kind": "resource",
+              "missing_price": true,
               "name": "Bexalite",
               "qty": 2,
               "unit": "SCU"
@@ -29483,6 +29521,10 @@
             "value_num": 60,
             "value_text": null
           }
+        ],
+        "material_price_missing": [
+          "Agricium",
+          "Bexalite"
         ],
         "missing": [],
         "prices": [],

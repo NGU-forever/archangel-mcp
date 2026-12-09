@@ -28,7 +28,7 @@ var compactFactKeys = map[string]struct{}{
 }
 
 var relationPriority = map[string]int{
-	"blueprint_requires": 0, "mission_reward_blueprint_pool": 1,
+	"blueprint_requires": 0, "crafts": 0, "mission_reward_blueprint_pool": 1,
 	"pool_contains_blueprint": 2, "blueprint_used_in": 3,
 	"mission_spawns_ship": 4, "mission_cargo": 5, "mission_rep_reward": 6,
 	"mission_faction": 7, "mission_requires_mission": 8,

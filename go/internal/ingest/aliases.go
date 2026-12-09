@@ -34,6 +34,9 @@ func ApplySeedAliases(conn DBTX, entries []seedAlias, gameVersion string) (int, 
 	if gameVersion == "" {
 		gameVersion = "aliases"
 	}
+	if err := ClearStagedSource(conn, "seed"); err != nil {
+		return 0, err
+	}
 	count := 0
 	for _, entry := range entries {
 		alias := strings.TrimSpace(entry.Alias)

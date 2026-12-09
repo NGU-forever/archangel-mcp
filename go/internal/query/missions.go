@@ -133,8 +133,8 @@ func ListMissionsOpts(db *sql.DB, faction, rankKeyword, system string, limit int
 	if limit <= 0 {
 		limit = DefaultMissionLimit
 	}
-	if hasRows(db, "mission_profiles") && strings.TrimSpace(rankKeyword) == "" {
-		if list, ok, err := listMissionsFromProfiles(db, faction, system, limit, preferFee); err != nil {
+	if hasRows(db, "mission_profiles") {
+		if list, ok, err := listMissionsFromProfiles(db, faction, system, rankKeyword, limit, preferFee); err != nil {
 			return MissionList{}, err
 		} else if ok {
 			return list, nil
@@ -244,7 +244,7 @@ func ListMissionsOpts(db *sql.DB, faction, rankKeyword, system string, limit int
 // the materialized read model (single indexed scan instead of 13 fact joins).
 // It returns ok=false when a faction cannot be resolved, so the legacy path can
 // still apply fuzzy matching.
-func listMissionsFromProfiles(db *sql.DB, faction, system string, limit int, preferFee bool) (MissionList, bool, error) {
+func listMissionsFromProfiles(db *sql.DB, faction, system, rankKeyword string, limit int, preferFee bool) (MissionList, bool, error) {
 	where := ""
 	args := []any{}
 	if strings.TrimSpace(faction) != "" {
@@ -263,14 +263,7 @@ func listMissionsFromProfiles(db *sql.DB, faction, system string, limit int, pre
 	if preferFee {
 		orderBy = " ORDER BY CASE WHEN mp.cost_uec IS NOT NULL THEN 0 ELSE 1 END, COALESCE(mp.cost_uec, 0) DESC, mp.reward_uec DESC NULLS LAST"
 	}
-	var total int
-	if err := db.QueryRow("SELECT COUNT(*) FROM mission_profiles mp WHERE 1 = 1"+where, args...).Scan(&total); err != nil {
-		return MissionList{}, false, err
-	}
-	if total == 0 {
-		return MissionList{}, false, nil
-	}
-	sqlText := `
+	selectSQL := `
 		SELECT mp.entity_id, mp.debug_name AS canonical_name, mp.title, mp.title_zh,
 		       mp.contractor, mp.reward_uec, mp.cost_uec,
 		       mp.cooldown_min AS cooldown, mp.lifetime_hr AS lifetime,
@@ -280,9 +273,34 @@ func listMissionsFromProfiles(db *sql.DB, faction, system string, limit int, pre
 		       mp.can_be_shared, mp.once_only, e.game_version
 		FROM mission_profiles mp
 		JOIN entities e ON e.id = mp.entity_id
-		WHERE 1 = 1` + where + orderBy + " LIMIT ?"
-	queryArgs := append(append([]any{}, args...), limit)
-	rows, err := db.Query(sqlText, queryArgs...)
+		WHERE 1 = 1` + where
+
+	tokens := []string{}
+	if strings.TrimSpace(rankKeyword) != "" {
+		tokens = RankKeywordTokens(rankKeyword, faction)
+	}
+	if len(tokens) == 0 {
+		var total int
+		if err := db.QueryRow("SELECT COUNT(*) FROM mission_profiles mp WHERE 1 = 1"+where, args...).Scan(&total); err != nil {
+			return MissionList{}, false, err
+		}
+		if total == 0 {
+			return MissionList{}, false, nil
+		}
+		rows, err := db.Query(selectSQL+orderBy+" LIMIT ?", append(append([]any{}, args...), limit)...)
+		if err != nil {
+			return MissionList{}, false, err
+		}
+		items, err := scanMaps(rows)
+		rows.Close()
+		if err != nil {
+			return MissionList{}, false, err
+		}
+		out := dropEntityID(items)
+		return MissionList{Rows: out, Total: total, Truncated: total > len(out), Limit: limit}, true, nil
+	}
+
+	rows, err := db.Query(selectSQL+orderBy, args...)
 	if err != nil {
 		return MissionList{}, false, err
 	}
@@ -291,13 +309,39 @@ func listMissionsFromProfiles(db *sql.DB, faction, system string, limit int, pre
 	if err != nil {
 		return MissionList{}, false, err
 	}
-	out := dropEntityID(items)
-	return MissionList{
-		Rows:      out,
-		Total:     total,
-		Truncated: total > len(out),
-		Limit:     limit,
-	}, true, nil
+	type scored struct {
+		score float64
+		row   map[string]any
+	}
+	var scoredRows []scored
+	for _, row := range items {
+		haystacks := []string{
+			NormalizeMissionText(anyx.String(row["canonical_name"])),
+			NormalizeMissionText(anyx.String(row["title"])),
+			NormalizeMissionText(anyx.String(row["title_zh"])),
+			NormalizeMissionText(anyx.String(row["contractor"])),
+			NormalizeMissionText(anyx.String(row["mission_type"])),
+		}
+		if !tokensMatch(haystacks, tokens) {
+			continue
+		}
+		scoredRows = append(scoredRows, scored{score: scoreMatch(haystacks, tokens, nil), row: row})
+	}
+	sort.SliceStable(scoredRows, func(i, j int) bool {
+		if scoredRows[i].score != scoredRows[j].score {
+			return scoredRows[i].score > scoredRows[j].score
+		}
+		return anyx.Float(scoredRows[i].row["reward_uec"]) > anyx.Float(scoredRows[j].row["reward_uec"])
+	})
+	total := len(scoredRows)
+	out := make([]map[string]any, 0, limit)
+	for _, s := range scoredRows {
+		if len(out) >= limit {
+			break
+		}
+		out = append(out, cloneWithout(s.row, "entity_id"))
+	}
+	return MissionList{Rows: out, Total: total, Truncated: total > len(out), Limit: limit}, true, nil
 }
 
 func countMissions(db *sql.DB, where string, args []any) (int, error) {

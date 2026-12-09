@@ -128,6 +128,15 @@ func TestConsolidatedQueryLayer(t *testing.T) {
 		t.Fatalf("profile mission list rows=%d total=%d truncated=%v", len(list.Rows), list.Total, list.Truncated)
 	}
 
+	// Rank/keyword filtering also runs on the profile table (no fact joins).
+	ranked, err := query.ListMissions(db, "Bit Zeros", "Mercenary", "", 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(ranked.Rows) != 10 || ranked.Total < 48 {
+		t.Fatalf("ranked missions rows=%d total=%d", len(ranked.Rows), ranked.Total)
+	}
+
 	// Attribute filter through ship_profiles.
 	ships, err := query.FilterEntities(db, query.FilterEntitiesParams{Kind: "ship", MinCargoSCU: floatPtr(100)})
 	if err != nil {
@@ -146,7 +155,21 @@ func TestConsolidatedQueryLayer(t *testing.T) {
 		t.Fatalf("Bexalite inbound=%d want 2", len(rels))
 	}
 
-	// Blueprint chain returns materials and flags missing market prices.
+	// Give one blueprint material a UEX quote, then verify the chain joins it and
+	// returns numeric prices plus the materialized output name.
+	var bexID, terminalID int64
+	if err := db.QueryRow("SELECT id FROM entities WHERE canonical_name = 'Bexalite'").Scan(&bexID); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.QueryRow("SELECT id FROM entities WHERE kind = 'terminal' ORDER BY id LIMIT 1").Scan(&terminalID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`
+		INSERT INTO prices (commodity_entity_id, terminal_entity_id, side, price, source, game_version)
+		VALUES (?, ?, 'buy', 123.5, 'uex', '4.10.3')
+	`, bexID, terminalID); err != nil {
+		t.Fatal(err)
+	}
 	chain, err := query.BlueprintChain(db, "Test BP")
 	if err != nil {
 		t.Fatal(err)
@@ -158,8 +181,25 @@ func TestConsolidatedQueryLayer(t *testing.T) {
 	if len(mats) != 2 {
 		t.Fatalf("materials=%d want 2", len(mats))
 	}
-	if len(chain["missing"].([]string)) != 2 {
-		t.Fatalf("missing=%v want both materials", chain["missing"])
+	priced := false
+	for _, m := range mats {
+		if m["name"] == "Bexalite" {
+			price, ok := m["best_buy_price"].(float64)
+			if !ok || price != 123.5 {
+				t.Fatalf("best_buy_price=%#v want float64 123.5", m["best_buy_price"])
+			}
+			priced = true
+		}
+	}
+	if !priced {
+		t.Fatal("Bexalite material missing")
+	}
+	if len(chain["missing"].([]string)) != 1 {
+		t.Fatalf("missing=%v want only Agricium", chain["missing"])
+	}
+	blueprint := chain["blueprint"].(map[string]any)
+	if blueprint["output_name"] != "Test BP" {
+		t.Fatalf("output_name=%v", blueprint["output_name"])
 	}
 }
 

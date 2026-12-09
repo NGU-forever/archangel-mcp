@@ -8,6 +8,9 @@ import (
 )
 
 func ApplyUex(conn DBTX, runID int64, p UexPayload) (int, error) {
+	if err := ClearStagedSource(conn, uexSource); err != nil {
+		return 0, err
+	}
 	gv := p.GameVersion
 	if gv == "" {
 		gv = pickGameVersion(p.Terminals, p.Commodities, p.Prices, p.Vehicles, p.VehiclePurchases)

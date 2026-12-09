@@ -60,6 +60,9 @@ func SyncWikiDocuments(conn *sql.DB, documents []WikiDoc) (int, error) {
 		return 0, err
 	}
 	count, err := applyInTx(conn, func(tx *sql.Tx) (int, error) {
+		if err := ClearStagedSource(tx, wikiSource); err != nil {
+			return 0, err
+		}
 		if err := ClearSourceDocuments(tx, wikiSource, wikiGameVersion); err != nil {
 			return 0, err
 		}
@@ -148,6 +151,9 @@ func SyncWikiLive(conn *sql.DB, shipNames []string, client *http.Client, delay t
 		return 0, err
 	}
 	count, err := applyInTx(conn, func(tx *sql.Tx) (int, error) {
+		if err := ClearStagedSource(tx, wikiSource); err != nil {
+			return 0, err
+		}
 		if err := ClearSourceDocuments(tx, wikiSource, wikiGameVersion); err != nil {
 			return 0, err
 		}

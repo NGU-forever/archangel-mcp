@@ -174,8 +174,8 @@ cp config/.env.example config/.env
 
 `sync_all` 末尾会自动执行一次本地整合（`sc-search ingest consolidate --report`）：
 
-1. 六个来源先写入 `src_*` 原始保留层（保留原始 ID、版本、拉取时间）；
-2. 整合器做确定性清洗（占位符 / 本地化描述伪实体 / 英美拼写 / 厂家前缀）与跨源对齐；
+1. 六个来源的每次同步都直接写入 `src_*` 原始保留层（保留原始 ID、版本、拉取时间，冲突落败的字段也保留）；
+2. 整合器只读暂存层，做确定性清洗（占位符 / 本地化描述伪实体 / 英美拼写 / 厂家前缀）与跨源对齐；
 3. 重建唯一规范实体，并物化 `ship_profiles` / `mission_profiles` / `blueprint_profiles` / `location_directory` 宽表；
 4. 生成 `data/consolidate_report.json`，列出未合并飞船、模块豁免、无报价商品与别名碰撞。
 

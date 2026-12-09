@@ -10,13 +10,18 @@ and full `sc_answer`.
 **Ingest:** `sc-search ingest init|status|sync|consolidate`.
 
 - `sync aliases|wiki|localization|uex|scmdb|scw|scw-blueprints` writes one source
-  (`zh` is an alias of `localization`).
-- `consolidate [--report]` stages every source into `src_*`, merges duplicates
-  into one canonical entity (kind + normalized key, no game_version), cleans
+  (`zh` is an alias of `localization`). Every write is mirrored into the
+  `src_*` staging layer and the previous snapshot for that source is reset, so
+  the raw per-source rows (including facts/relations that later lose
+  arbitration) stay available.
+- `consolidate [--report]` reads `src_*` only, merges duplicates into one
+  canonical entity (kind + normalized key, no game_version), cleans
   placeholders/localization pseudo-entities, rebuilds facts/relations/prices/
-  docs, and materializes the serving tables. It is local, idempotent and takes
-  a few seconds on the full DB. The report defaults to
-  `data/consolidate_report.json`.
+  docs, creates the unique `(kind, canonical_key)` index, and materializes the
+  serving tables + `blueprint --crafts--> item/ship` edges. It is local,
+  idempotent and takes a few seconds on the full DB. The report defaults to
+  `data/consolidate_report.json`. If a source has canonical rows but no
+  staging yet (legacy DB), only that source is bootstrapped.
 
 ```bash
 ./go/sc-search ingest consolidate --report

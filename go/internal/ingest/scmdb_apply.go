@@ -13,11 +13,16 @@ type scmdbApply struct {
 	resourceNames map[string]string
 	shipPools     map[string][]string
 	cargoPools    map[string][]string
+	scopeIDs      map[string]int64
+	repPools      [][]map[string]any
 	count         int
 }
 
 // ApplyScmdbPayload mirrors Python apply_scmdb_payload.
 func ApplyScmdbPayload(conn DBTX, payload map[string]any, runID int64, gameVersion string) (int, error) {
+	if err := ClearStagedSource(conn, scmdbSource); err != nil {
+		return 0, err
+	}
 	if err := ClearSourceFactsRelations(conn, scmdbSource, gameVersion); err != nil {
 		return 0, err
 	}
@@ -31,6 +36,7 @@ func ApplyScmdbPayload(conn DBTX, payload map[string]any, runID int64, gameVersi
 		resourceNames: map[string]string{},
 		shipPools:     map[string][]string{},
 		cargoPools:    map[string][]string{},
+		scopeIDs:      map[string]int64{},
 	}
 	phases := []func(map[string]any) error{
 		a.factions,

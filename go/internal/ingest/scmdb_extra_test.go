@@ -27,6 +27,17 @@ func TestScmdbExtraFieldsIngested(t *testing.T) {
 				},
 			},
 		},
+		"factionRewardsPools": []any{
+			[]any{map[string]any{"amount": 50.0, "factionGuid": "f1", "scopeGuid": "sg1"}},
+		},
+		"pyroRegions": map[string]any{
+			"A": map[string]any{
+				"locations": []any{
+					map[string]any{"guid": "p1", "name": "Pyro", "navIcon": "Star"},
+					map[string]any{"guid": "p2", "name": "Pyro I", "navIcon": "Planet"},
+				},
+			},
+		},
 		"regions": map[string]any{
 			"Stanton": map[string]any{
 				"name": "Stanton",
@@ -40,8 +51,9 @@ func TestScmdbExtraFieldsIngested(t *testing.T) {
 			map[string]any{
 				"id": "m-extra", "debugName": "Extra_Mission", "title": "Extra Mission",
 				"contractorName": "Testers", "rewardUEC": 5000.0,
-				"description": "Deliver the thing.",
-				"canBeShared": true, "onceOnly": false,
+				"description":         "Deliver the thing.",
+				"factionRewardsIndex": 0.0,
+				"canBeShared":         true, "onceOnly": false,
 				"canReacceptAfterAbandoning": true, "canReacceptAfterFailing": false,
 				"haulingOrders": []any{
 					map[string]any{"resource": "r1", "minSCU": 1.0, "maxSCU": 4.0},
@@ -116,6 +128,23 @@ func TestScmdbExtraFieldsIngested(t *testing.T) {
 	var ranks string
 	if err := conn.QueryRow("SELECT value_text FROM facts WHERE key = 'ranks_json'").Scan(&ranks); err != nil || !strings.Contains(ranks, "Junior") {
 		t.Fatalf("ranks=%q err=%v", ranks, err)
+	}
+	if n := scalarInt(t, conn, `
+		SELECT COUNT(*) FROM relations r JOIN entities t ON t.id = r.to_id
+		WHERE r.rel_type = 'mission_rep_reward' AND t.canonical_name = 'Standing' AND r.qty = 50
+	`); n != 1 {
+		t.Fatalf("mission_rep_reward rows=%d", n)
+	}
+	var total float64
+	if err := conn.QueryRow("SELECT value_num FROM facts WHERE key = 'rep_reward_total'").Scan(&total); err != nil || total != 50 {
+		t.Fatalf("rep_reward_total=%v err=%v", total, err)
+	}
+	var pyroI int64
+	if err := conn.QueryRow("SELECT id FROM entities WHERE kind = 'location' AND canonical_name = 'Pyro I'").Scan(&pyroI); err != nil {
+		t.Fatal(err)
+	}
+	if n := scalarInt(t, conn, "SELECT COUNT(*) FROM relations WHERE from_id = ? AND rel_type = 'located_in'", pyroI); n != 1 {
+		t.Fatalf("pyro located_in rows=%d", n)
 	}
 	var hurstonID int64
 	if err := conn.QueryRow("SELECT id FROM entities WHERE kind = 'location' AND canonical_name = 'Hurston'").Scan(&hurstonID); err != nil {

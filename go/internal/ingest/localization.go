@@ -243,6 +243,9 @@ func ApplyLocalizationMaps(conn DBTX, enMap, zhMap map[string]string, runID int6
 	if gameVersion == "" {
 		gameVersion = locGameVersion
 	}
+	if err := ClearStagedSource(conn, locSource); err != nil {
+		return 0, err
+	}
 	index, err := buildNameIndex(conn)
 	if err != nil {
 		return 0, err

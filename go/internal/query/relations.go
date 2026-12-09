@@ -3,6 +3,7 @@ package query
 import (
 	"database/sql"
 	"encoding/json"
+	"strconv"
 	"strings"
 
 	"github.com/frankxiong/sc-search/internal/anyx"
@@ -355,27 +356,40 @@ func filterLocations(db *sql.DB, p FilterEntitiesParams) ([]map[string]any, erro
 	return listLocationsLegacy(db, "", p.System, "", p.Limit)
 }
 
-// BlueprintChain returns blueprint -> materials (with market prices) ->
-// obtainable pools/missions in one call.
+// BlueprintChain resolves a blueprint name then delegates to BlueprintChainByID.
 func BlueprintChain(db *sql.DB, name string) (map[string]any, error) {
 	matches, err := ResolveNameByKinds(db, name, []string{"blueprint"})
 	if err != nil {
 		return nil, err
 	}
-	var bp map[string]any
 	for _, m := range matches {
 		if anyx.String(m["kind"]) == "blueprint" {
-			bp = m
-			break
+			return BlueprintChainByID(db, asInt64(m["id"]))
 		}
 	}
-	if bp == nil {
+	return nil, nil
+}
+
+// BlueprintChainByID returns blueprint -> materials (with market prices) ->
+// obtainable pools/missions in one call. Resolving by ID avoids picking a ship
+// or item when a crafted object shares the blueprint's display name.
+func BlueprintChainByID(db *sql.DB, bpID int64) (map[string]any, error) {
+	if bpID == 0 {
 		return nil, nil
 	}
-	bpID := asInt64(bp["id"])
-	bundle, err := EntityFacts(db, bp["canonical_name"].(string), "full")
+	bundle, err := EntityFacts(db, strconv.FormatInt(bpID, 10), "full")
 	if err != nil {
 		return nil, err
+	}
+	if bundle == nil {
+		return nil, nil
+	}
+	entityRow, _ := bundle["entity"].(map[string]any)
+	bpName := ""
+	bpZh := ""
+	if entityRow != nil {
+		bpName = anyx.String(entityRow["canonical_name"])
+		bpZh = anyx.String(entityRow["display_zh"])
 	}
 	facts := anyx.Maps(bundle["facts"])
 	craftTime := anyx.Float(lookupFactValue(facts, "craft_time_seconds"))
@@ -391,7 +405,7 @@ func BlueprintChain(db *sql.DB, name string) (map[string]any, error) {
 	}
 	var materials []material
 	rows, err := db.Query(`
-		SELECT te.id, te.canonical_name, rel.qty, COALESCE(rel.meta_json, '')
+		SELECT te.id, te.canonical_name, rel.qty, COALESCE(rel.meta_json, '') AS meta_json
 		FROM relations rel JOIN entities te ON te.id = rel.to_id
 		WHERE rel.from_id = ? AND rel.rel_type = 'blueprint_requires'
 		ORDER BY te.canonical_name
@@ -427,11 +441,16 @@ func BlueprintChain(db *sql.DB, name string) (map[string]any, error) {
 	mats := make([]map[string]any, 0, len(materials))
 	missing := []string{}
 	for _, m := range materials {
+		var qty any
+		if m.Qty != nil {
+			qty = *m.Qty
+		}
 		entry := map[string]any{
-			"name": m.Name, "qty": m.Qty, "unit": m.Unit, "ingredient_kind": m.IngredientKind,
+			"name": m.Name, "qty": qty, "unit": m.Unit, "ingredient_kind": m.IngredientKind,
 			"entity_id": m.EntityID,
 		}
-		var price, terminal, gv, reported string
+		var price float64
+		var terminal, gv, reported string
 		err := db.QueryRow(`
 			SELECT p.price, t.canonical_name, p.game_version, COALESCE(p.reported_at, '')
 			FROM prices p JOIN entities t ON t.id = p.terminal_entity_id
@@ -455,11 +474,30 @@ func BlueprintChain(db *sql.DB, name string) (map[string]any, error) {
 	if err != nil {
 		return nil, err
 	}
+	var outID sql.NullInt64
+	var outName, outZh string
+	_ = db.QueryRow(`
+		SELECT output_entity_id, COALESCE(output_name, ''), COALESCE(output_zh, '')
+		FROM blueprint_profiles WHERE entity_id = ?
+	`, bpID).Scan(&outID, &outName, &outZh)
+	if outName == "" {
+		outName = bpName
+	}
+	if outZh == "" {
+		outZh = bpZh
+	}
+	var outputEntity any
+	if outID.Valid {
+		outputEntity = outID.Int64
+	}
 	return map[string]any{
 		"blueprint": map[string]any{
 			"entity_id":          bpID,
-			"name":               bp["canonical_name"],
-			"display_zh":         bp["display_zh"],
+			"name":               bpName,
+			"display_zh":         bpZh,
+			"output_entity_id":   outputEntity,
+			"output_name":        outName,
+			"output_zh":          outZh,
 			"craft_time_seconds": craftTime,
 			"craft_time_label":   craftLabel,
 			"pool_name":          poolName,

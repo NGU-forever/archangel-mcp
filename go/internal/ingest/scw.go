@@ -54,6 +54,9 @@ func ApplyScwVehicles(conn DBTX, vehicles []map[string]any, runID int64, gameVer
 	if gameVersion == "" {
 		gameVersion = scwAPIGameVersion
 	}
+	if err := ClearStagedSource(conn, scwAPISource); err != nil {
+		return 0, err
+	}
 	if err := ClearSourceFactsRelations(conn, scwAPISource, gameVersion); err != nil {
 		return 0, err
 	}
