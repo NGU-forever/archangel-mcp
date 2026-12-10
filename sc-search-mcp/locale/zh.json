@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "星际公民资料检索",
-    "description": "通过 stdio 启动本机的 sc-search 命令行，把《星际公民》资料库的检索工具交给 Agent，工具名形如 mcp__sc-search__<tool>：sc_ask 负责一句话问答，另有 sc_answer、sc_best_prices、sc_data_freshness 以及飞船、商品、任务、蓝图、地点的查询。先决条件：系统能执行 sc-search（或用环境变量 SC_SEARCH_BIN 指定绝对路径），且数据快照 data/sc_knowledge.sqlite 已就位（或用 SC_SEARCH_DB 指定）；二进制默认按自身目录查找 <root>/data/sc_knowledge.sqlite。所有回答都只读本机 SQLite，不发起网络请求，数据不出本机。数据更新需要在 Harness 之外运行同步脚本，然后重连或重启会话。二进制或快照缺失时插件仍会启用，只是不出现这些工具。关闭插件会移除这些工具，重新启用即可恢复。"
+    "description": "通过 stdio 启动本机的 sc-search 命令行，把《星际公民》资料库的检索工具交给 Agent，工具名形如 mcp__sc-search__<tool>：sc_ask 负责一句话问答，另有 sc_answer、sc_best_prices、sc_query_relations、sc_filter_entities、sc_blueprint_chain、sc_locations、sc_data_freshness 等飞船、商品、任务、蓝图、地点查询工具。先决条件：系统能执行 sc-search（或用环境变量 SC_SEARCH_BIN 指定绝对路径），且数据快照 data/sc_knowledge.sqlite 已就位（或用 SC_SEARCH_DB 指定）；二进制默认按自身目录查找 <root>/data/sc_knowledge.sqlite。所有回答都只读本机 SQLite，不发起网络请求，数据不出本机。数据更新需要在 Harness 之外运行同步脚本，然后重连或重启会话。二进制或快照缺失时插件仍会启用，只是不出现这些工具。关闭插件会移除这些工具，重新启用即可恢复。"
   }
 }
