@@ -242,17 +242,40 @@ func tipMatchKeys(question string, terms []string) []tipKey {
 			}
 			continue
 		}
+		if isAllDigits(run) {
+			continue
+		}
+		if _, stop := tipStopTokens[run]; stop {
+			continue
+		}
 		add(run, 8)
 	}
 	return keys
 }
 
+var tipStopTokens = map[string]struct{}{
+	"sc": {}, "scu": {}, "auec": {}, "uec": {}, "star": {}, "citizen": {},
+	"live": {}, "game": {}, "ship": {}, "ships": {}, "price": {}, "prices": {},
+}
+
+func isAllDigits(s string) bool {
+	for _, r := range s {
+		if r < '0' || r > '9' {
+			return false
+		}
+	}
+	return s != ""
+}
+
 var tipStopBigrams = map[string]struct{}{
-	"怎么": {}, "什么": {}, "多少": {}, "哪里": {}, "哪个": {}, "可以": {},
+	"怎么": {}, "什么": {}, "多少": {}, "哪里": {}, "哪些": {}, "哪个": {}, "可以": {},
 	"现在": {}, "一个": {}, "这个": {}, "那个": {}, "是不": {}, "不是": {},
 	"有没": {}, "为什": {}, "如何": {}, "推荐": {}, "请问": {}, "一下": {},
 	"的话": {}, "还是": {}, "就是": {}, "我们": {}, "你们": {}, "他们": {},
 	"知道": {}, "告诉": {}, "想要": {}, "需要": {}, "有什": {}, "么样": {},
+	"以上": {}, "以下": {}, "游戏": {}, "运输": {}, "货舱": {}, "飞船": {},
+	"价格": {}, "买到": {}, "能买": {}, "卖贵": {}, "便宜": {},
+	"时候": {}, "材料": {}, "任务": {}, "蓝图": {},
 }
 
 func letterRuns(s string) []string {

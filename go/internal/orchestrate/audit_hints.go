@@ -144,7 +144,7 @@ func buildVerifySources(db *sql.DB, st *State) []VerifySourceHint {
 	for _, row := range rows {
 		out = append(out, VerifySourceHint{
 			SiteName: row["site_name"], URL: row["url"],
-			SearchTerm: term, Note: row["usage_note"],
+			SearchTerm: term,
 		})
 	}
 	sort.SliceStable(out, func(i, j int) bool {

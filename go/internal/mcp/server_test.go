@@ -270,6 +270,30 @@ func TestAskToolReturnsAudit(t *testing.T) {
 	}
 }
 
+func TestAskToolBriefSlimsRedundantPayload(t *testing.T) {
+	query.SetGuidesRoot(testfixture.Root(t))
+	session := connectServer(t, testfixture.New(t))
+	_, briefEnv := callTool(t, session, "sc_ask", map[string]any{
+		"question": "货舱 100 SCU 以上且游戏内能买到的运输船",
+	})
+	briefData, _ := briefEnv["data"].(map[string]any)
+	if _, hasTrace := briefData["trace"]; hasTrace {
+		t.Fatalf("default brief sc_ask must omit trace: %v", briefData)
+	}
+	if _, hasBrowser := briefData["browser"]; hasBrowser {
+		t.Fatalf("mcp_only brief sc_ask must omit browser: %v", briefData)
+	}
+	_, fullEnv := callTool(t, session, "sc_ask", map[string]any{
+		"question":     "货舱 100 SCU 以上且游戏内能买到的运输船",
+		"detail_level": "full",
+		"trace_level":  "compact",
+	})
+	fullData, _ := fullEnv["data"].(map[string]any)
+	if _, hasTrace := fullData["trace"]; !hasTrace {
+		t.Fatalf("full sc_ask with trace_level=compact must keep trace: %v", fullData)
+	}
+}
+
 func assertEnvelope(t *testing.T, env map[string]any) {
 	t.Helper()
 	if _, ok := env["ok"]; !ok {

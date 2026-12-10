@@ -121,6 +121,10 @@ func TestMatchUserTipsChineseAndTerms(t *testing.T) {
 	if snippet := hits[0].Snippet; snippet == "" {
 		t.Fatal("expected non-empty snippet")
 	}
+	// Generic ship/cargo/number queries must not false-match unrelated mission tips.
+	if falseHits := query.MatchUserTips("货舱 100 SCU 以上且游戏内能买到的运输船", []string{"Argo RAFT"}, 3); len(falseHits) != 0 {
+		t.Fatalf("unexpected false-positive tip match: %#v", falseHits)
+	}
 }
 
 func TestLoadUserTipsMissingFileIsSafe(t *testing.T) {

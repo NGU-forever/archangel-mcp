@@ -64,7 +64,7 @@ question
    - `claim_gaps`：缺失字段 / 未收录项；对应内容禁止补数字。
    - `next_calls`：`tool` + `args` 可直接执行，用于 1–2 次本地补查。
    - `verify_sources`：需要外校的站点与英文 `search_term`。
-3. **补查 / 外校**：优先按 `next_calls` 用英文标准名或明确 `slots` 本地复查；仍需实时价格、配装、版本或 `stale=true` 时，按 `verify_sources` 的 URL + `search_term` 定向核对，并遵守 BrowserGate。
+3. **补查 / 外校**：优先按 `next_calls` 用英文标准名或明确 `slots` 本地复查；仅当存在 `claim_gaps`、`loadout`/`mining` 或用户明确要求最新实时数据时，按 `verify_sources` 的 URL + `search_term` 定向核对并遵守 BrowserGate。仅 `stale=true` 且本地已有数据时先 1 轮快答并提示快照版本，避免无谓拉长首轮耗时。
 4. **分层标注成文**：`已核实` / `快照滞后`（注明快照版本）/ `待 Live 确认`，不要把推测写成硬事实。
 
 | `audit` 字段 | 主要含义 | 宿主动作 |

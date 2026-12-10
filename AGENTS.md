@@ -22,7 +22,7 @@ browser.wait_confirm=true 时先征得用户确认。
    - `claim_gaps`：缺失字段 / 未收录项；对应内容禁止补数字。
    - `next_calls`：可直接照抄参数做 1–2 次本地补查。
    - `verify_sources`：需要外校时的站点与英文 `search_term`。
-3. **按需补查 / 外校**：先按 `next_calls` 用英文标准名或明确 `slots` 本地复查；仍需实时价格、配装、版本或 `stale=true` 时，按 `verify_sources` 的 URL + `search_term` 定向核对（遵守 BrowserGate；外搜 query 含 `星际公民` / `Star Citizen` / `SC`）。
+3. **按需补查 / 外校**：先按 `next_calls` 用英文标准名或明确 `slots` 本地复查；当有 `claim_gaps`、`loadout`/`mining` 或用户明确要求「最新/实时价」时，按 `verify_sources` 的 URL + `search_term` 定向核对（遵守 BrowserGate；外搜 query 含 `星际公民` / `Star Citizen` / `SC`）。若仅是 `stale=true` 且本地已有完整报价（无 `claim_gaps`），**先 1 轮直接基于快照快速作答**并标注快照版本，再附一句可选外校入口，不必每问必开外搜。
 4. **分层标注成文**：`已核实`（本地证据 + audit 无未处理项）、`快照滞后`（`stale=true`，注明快照版本）、`待 Live 确认`（外校未完成 / 源不可达）。三者可并存，不要把推测写成硬事实。
 
 ### 三层证据仲裁
