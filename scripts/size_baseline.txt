@@ -29,7 +29,5 @@ func go/internal/ingest/consolidate_align.go alignEntities 280
 func go/internal/ingest/consolidate_write.go rebuildCanonical 264
 # Per-node argument binding across conditional DAG steps
 func go/internal/router/dag.go argsFor 217
-# Full blueprint material + market price + drop mission chain query
-func go/internal/query/relations.go BlueprintChainByID 137
 # SCMDB reference pool normalization across mission/blueprint schemas
 func go/internal/ingest/scmdb_extra.go (ascmdbApply).referencePools 132

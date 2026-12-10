@@ -31,6 +31,7 @@ func classify(db *sql.DB, st *State) (Phase, string, error) {
 	st.Primary = decision.Primary
 	st.Slots = cloneSlots(decision.Slots)
 	st.Bypass = decision.Bypass
+	recordRequestedConstraints(st)
 
 	if st.Bypass {
 		st.Mode = "answer_bypass"

@@ -56,7 +56,7 @@ func usage() {
 	fmt.Fprintf(os.Stderr, "usage: sc-search <mcp|ingest|mcp-config|help>\n")
 	fmt.Fprintf(os.Stderr, "  ingest init            create/apply schema\n")
 	fmt.Fprintf(os.Stderr, "  ingest status          show recent ingest_runs\n")
-	fmt.Fprintf(os.Stderr, "  ingest sync aliases|wiki|localization|uex|scmdb|scw|scw-blueprints\n")
+	fmt.Fprintf(os.Stderr, "  ingest sync aliases|wiki|localization|uex|scmdb|scw|scw-blueprints|sources\n")
 	fmt.Fprintf(os.Stderr, "  ingest consolidate [--report]  rebuild canonical entities + serving tables\n")
 }
 
@@ -154,7 +154,7 @@ func runIngest(args []string) error {
 		return nil
 	case "sync":
 		if len(args) < 2 {
-			return fmt.Errorf("usage: sc-search ingest sync <aliases|wiki|localization|uex|scmdb|scw|scw-blueprints>")
+			return fmt.Errorf("usage: sc-search ingest sync <aliases|wiki|localization|uex|scmdb|scw|scw-blueprints|sources>")
 		}
 		conn, err := ingest.Open(path)
 		if err != nil {
@@ -230,6 +230,16 @@ func runIngest(args []string) error {
 			}
 			payload, _ := json.Marshal(map[string]any{
 				"ok": true, "source": "scw_api", "row_count": n, "db": path,
+			})
+			fmt.Println(string(payload))
+			return nil
+		case "sources":
+			n, err := ingest.SyncSources(conn, root)
+			if err != nil {
+				return err
+			}
+			payload, _ := json.Marshal(map[string]any{
+				"ok": true, "source": "sources", "row_count": n, "db": path,
 			})
 			fmt.Println(string(payload))
 			return nil

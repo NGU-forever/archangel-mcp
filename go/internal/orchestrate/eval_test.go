@@ -26,6 +26,16 @@ type goldCase struct {
 	MustNotBrowse      bool     `json:"must_not_browse"`
 	MustWaitConfirm    bool     `json:"must_wait_confirm"`
 	Tags               []string `json:"tags"`
+
+	// Audit assertions. Each MustHaveClaimGaps string must be a substring of
+	// at least one audit.claim_gaps entry; MustRelaxFilter values are exact slot
+	// names in audit.filter_audit.relaxed_or_dropped; MustNeedLiveVerify is
+	// tri-state (nil = unchecked); MustHaveVerifySources also requires every
+	// recommended source to carry a non-empty English (ASCII) search_term.
+	MustHaveClaimGaps     []string `json:"must_have_claim_gaps"`
+	MustRelaxFilter       []string `json:"must_relax_filter"`
+	MustNeedLiveVerify    *bool    `json:"must_need_live_verify"`
+	MustHaveVerifySources bool     `json:"must_have_verify_sources"`
 }
 
 // TestAskGoldQuestionsStrict is the live-database eval (local only). It skips
@@ -192,6 +202,7 @@ func runGoldQuestions(t *testing.T, path string, engineFor func(goldCase) *Engin
 			if c.MustWaitConfirm && (!res.Browser.Needed || !res.Browser.WaitConfirm) {
 				reasons = append(reasons, "want wait_confirm")
 			}
+			reasons = append(reasons, auditEvalReasons(c, res.Audit)...)
 			if res.Status == StatusFailed && res.Error == nil {
 				reasons = append(reasons, "failed without error")
 			}
@@ -205,6 +216,72 @@ func runGoldQuestions(t *testing.T, path string, engineFor func(goldCase) *Engin
 			}
 		})
 	}
+}
+
+// auditEvalReasons checks the optional audit assertions. A requested audit
+// assertion without an audit is a failure instead of a silent pass.
+func auditEvalReasons(c goldCase, audit *AuditReport) []string {
+	needsAudit := len(c.MustHaveClaimGaps) > 0 || len(c.MustRelaxFilter) > 0 ||
+		c.MustNeedLiveVerify != nil || c.MustHaveVerifySources
+	if !needsAudit {
+		return nil
+	}
+	if audit == nil {
+		return []string{"audit is nil but audit assertions were requested"}
+	}
+	var reasons []string
+	for _, want := range c.MustHaveClaimGaps {
+		if !anyContains(audit.ClaimGaps, want) {
+			reasons = append(reasons, "audit.claim_gaps missing "+want)
+		}
+	}
+	for _, want := range c.MustRelaxFilter {
+		if !containsString(audit.FilterAudit.RelaxedOrDropped, want) {
+			reasons = append(reasons, "audit.filter_audit.relaxed_or_dropped missing "+want)
+		}
+	}
+	if c.MustNeedLiveVerify != nil && audit.FreshnessGate.NeedsLiveVerify != *c.MustNeedLiveVerify {
+		reasons = append(reasons, fmt.Sprintf("audit.freshness_gate.needs_live_verify got=%t want=%t",
+			audit.FreshnessGate.NeedsLiveVerify, *c.MustNeedLiveVerify))
+	}
+	if c.MustHaveVerifySources {
+		if len(audit.VerifySources) == 0 {
+			reasons = append(reasons, "audit.verify_sources empty")
+		}
+		for _, src := range audit.VerifySources {
+			if src.SearchTerm == "" || !isASCII(src.SearchTerm) {
+				reasons = append(reasons, fmt.Sprintf("audit.verify_sources search_term is not an English canonical name: %q", src.SearchTerm))
+			}
+		}
+	}
+	return reasons
+}
+
+func anyContains(haystack []string, want string) bool {
+	for _, s := range haystack {
+		if strings.Contains(s, want) {
+			return true
+		}
+	}
+	return false
+}
+
+func containsString(haystack []string, want string) bool {
+	for _, s := range haystack {
+		if s == want {
+			return true
+		}
+	}
+	return false
+}
+
+func isASCII(s string) bool {
+	for _, r := range s {
+		if r > 127 {
+			return false
+		}
+	}
+	return true
 }
 
 func answerText(res AskResult) string {

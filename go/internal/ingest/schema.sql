@@ -385,3 +385,19 @@ CREATE TABLE IF NOT EXISTS location_directory (
 );
 CREATE INDEX IF NOT EXISTS idx_location_dir_sys_kind
   ON location_directory(system COLLATE NOCASE, entity_kind);
+
+-- ---------------------------------------------------------------------------
+-- Public verification navigation (parsed from SOURCES.md by SyncSources).
+-- Public read-only reference data: never holds user-private TIPS.md content.
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS verify_sources (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  domain TEXT NOT NULL,
+  site_name TEXT NOT NULL,
+  url TEXT NOT NULL,
+  usage_note TEXT NOT NULL DEFAULT '',
+  requires_live_check INTEGER NOT NULL DEFAULT 0,
+  priority INTEGER NOT NULL DEFAULT 100
+);
+
+CREATE INDEX IF NOT EXISTS idx_verify_sources_domain ON verify_sources(domain, priority);

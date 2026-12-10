@@ -27,3 +27,7 @@
 {"question":"P8-AR 蓝图怎么刷，制作要什么材料和多少钱","expected_primary":"other","must_contain":["P8-AR Rifle","制造材料","Hephaestanite","Iron","Stileron","快照可能过时"],"must_not_browse":true}
 {"question":"ADO-5 激光地雷是什么","expected_primary":"other","expected_status":"partial","must_contain":["ADO-5 Laser Mine","ADO-5 激光地雷","dictionary_term","静态属性未入库"],"must_not_browse":true}
 {"question":"Area18 有哪些地点和交易终端","expected_primary":"other","must_contain":["Area18","TDD - Trade and Development Division - Area 18","Stanton"],"must_not_browse":true}
+{"question":"7CA 'Nargun' 蓝图总成本","expected_primary":"other","expected_status":"completed","must_contain":["7CA 'Nargun'","缺价"],"must_have_claim_gaps":["blueprint material Beradom","blueprint material Borase"],"must_not_browse":true}
+{"question":"Stanton 有哪些 5000 SCU 以上的运输船","expected_primary":"ship_stats","expected_status":"partial","must_contain":["filter_relaxed","放宽 system"],"must_relax_filter":["system"],"must_have_claim_gaps":["no_match"],"must_not_browse":true}
+{"question":"ADO-5 激光地雷的伤害是多少","expected_primary":"other","expected_status":"partial","must_contain":["ADO-5 Laser Mine","dictionary_term","静态属性未入库"],"must_have_claim_gaps":["dictionary_term"],"must_not_browse":true}
+{"question":"Quantanium 在 Checkmate 什么价","expected_primary":"trade","expected_status":"completed","must_contain":["9200","Checkmate","落后 Live"],"must_need_live_verify":true,"must_have_verify_sources":true,"must_not_contain":["当前最佳","现行市价"],"must_not_browse":true}

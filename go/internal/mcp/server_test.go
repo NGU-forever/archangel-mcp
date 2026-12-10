@@ -3,6 +3,7 @@ package mcp
 import (
 	"context"
 	"database/sql"
+	"reflect"
 	"testing"
 
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
@@ -186,6 +187,29 @@ func TestServerPriceStaleMeta(t *testing.T) {
 	}
 }
 
+func TestServerBestPricesTradeProfitMeta(t *testing.T) {
+	query.SetGuidesRoot(testfixture.Root(t))
+	session := connectServer(t, testfixture.New(t))
+	res, env := callTool(t, session, "sc_best_prices", map[string]any{
+		"commodity": "黄金", "side": "sell", "cargo_scu": 10, "max_budget": 35000,
+	})
+	if res.IsError {
+		t.Fatalf("IsError=true env=%v", env)
+	}
+	assertEnvelope(t, env)
+	if kind := reflect.TypeOf(env["data"]).Kind(); kind != reflect.Slice {
+		t.Fatalf("data must stay an array, got %s (%T)", kind, env["data"])
+	}
+	meta, _ := env["meta"].(map[string]any)
+	profit, ok := meta["trade_profit"].(map[string]any)
+	if !ok {
+		t.Fatalf("meta.trade_profit=%#v", meta["trade_profit"])
+	}
+	if profit["status"] != "ok" || profit["units_scu"] != 5.0 {
+		t.Fatalf("trade_profit=%#v", profit)
+	}
+}
+
 func TestServerNilDB(t *testing.T) {
 	query.SetGuidesRoot(testfixture.Root(t))
 	session := connectServer(t, nil)
@@ -221,6 +245,28 @@ func TestServerNilDB(t *testing.T) {
 				t.Fatalf("missing error message: %v", env)
 			}
 		})
+	}
+}
+
+func TestAskToolReturnsAudit(t *testing.T) {
+	query.SetGuidesRoot(testfixture.Root(t))
+	session := connectServer(t, testfixture.New(t))
+	_, env := callTool(t, session, "sc_ask", map[string]any{"question": "卡拉克货舱多大"})
+	data, _ := env["data"].(map[string]any)
+	audit, ok := data["audit"].(map[string]any)
+	if !ok {
+		t.Fatalf("sc_ask body missing audit: %v", data)
+	}
+	if _, ok := audit["verification_ok"]; !ok {
+		t.Fatalf("audit missing verification_ok: %v", audit)
+	}
+	_, env = callTool(t, session, "sc_ask", map[string]any{"question": "你好"})
+	data, _ = env["data"].(map[string]any)
+	if data["status"] != "not_fact" {
+		t.Fatalf("status=%v want not_fact", data["status"])
+	}
+	if _, ok := data["audit"]; ok {
+		t.Fatalf("not_fact must omit audit: %v", data)
 	}
 }
 

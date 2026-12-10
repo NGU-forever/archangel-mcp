@@ -27,7 +27,7 @@ func present(st *State) Phase {
 }
 
 func buildBlocks(st *State) {
-	blocks := newAnswerBlocks(st)
+	blocks := answerBlocksWithTips(st)
 	facts, hasProj := projectedFacts(st, &blocks)
 	if !hasProj {
 		facts = append(facts, evidenceFacts(st)...)

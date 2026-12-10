@@ -41,6 +41,23 @@
         "version": "4.10.3"
       },
       "answer_draft": "【供 Agent 深度整理】有本地证据时：结合 answer_draft 与 evidence 做深度整理，写成更详细的玩家可读说明（结论、分点/小表、版本来源、操作含义）；数值与店名等只能来自证据，勿编造未收录字段。\n卡拉克（Anvil Carrack） 的 货舱 为 456 SCU（Live 4.10.3）。需要更细的硬点/部件可以说一声。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Anvil Carrack",
+            "kind": "ship",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Anvil Carrack"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -333,6 +350,23 @@
         "version": "4.10.3"
       },
       "answer_draft": "【供 Agent 深度整理】有本地证据时：结合 answer_draft 与 evidence 做深度整理，写成更详细的玩家可读说明（结论、分点/小表、版本来源、操作含义）；数值与店名等只能来自证据，勿编造未收录字段。\nAnvil Carrack 的 货舱 为 456 SCU（Live 4.10.3）。需要更细的硬点/部件可以说一声。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Anvil Carrack",
+            "kind": "ship",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Anvil Carrack"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -621,6 +655,23 @@
         "version": "4.10.3"
       },
       "answer_draft": "【供 Agent 深度整理】有本地证据时：结合 answer_draft 与 evidence 做深度整理，写成更详细的玩家可读说明（结论、分点/小表、版本来源、操作含义）；数值与店名等只能来自证据，勿编造未收录字段。\n短剑（Aegis Gladius） 的 货舱 为 0 SCU（Live 4.10.3）。需要更细的硬点/部件可以说一声。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Aegis Gladius",
+            "kind": "ship",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Aegis Gladius"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -913,6 +964,23 @@
         "version": "4.10.3"
       },
       "answer_draft": "【供 Agent 深度整理】有本地证据时：结合 answer_draft 与 evidence 做深度整理，写成更详细的玩家可读说明（结论、分点/小表、版本来源、操作含义）；数值与店名等只能来自证据，勿编造未收录字段。\n流星（RSI Meteor） 的 货舱 为 0 SCU（Live 4.10.3）。需要更细的硬点/部件可以说一声。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "RSI Meteor",
+            "kind": "ship",
+            "match_source": "sc_resolve_name",
+            "raw_term": "RSI Meteor"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -1205,6 +1273,23 @@
         "version": "4.10.3"
       },
       "answer_draft": "【供 Agent 深度整理】有本地证据时：结合 answer_draft 与 evidence 做深度整理，写成更详细的玩家可读说明（结论、分点/小表、版本来源、操作含义）；数值与店名等只能来自证据，勿编造未收录字段。\nAnvil Carrack 的 制造商 为 Anvil Aerospace（Live 4.10.3）。需要更细的硬点/部件可以说一声。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Anvil Carrack",
+            "kind": "ship",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Anvil Carrack"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -1493,6 +1578,23 @@
         "version": "4.10.3"
       },
       "answer_draft": "【供 Agent 深度整理】有本地证据时：结合 answer_draft 与 evidence 做深度整理，写成更详细的玩家可读说明（结论、分点/小表、版本来源、操作含义）；数值与店名等只能来自证据，勿编造未收录字段。\n短剑（Aegis Gladius） 的 制造商 为 Aegis Dynamics（Live 4.10.3）。需要更细的硬点/部件可以说一声。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Aegis Gladius",
+            "kind": "ship",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Aegis Gladius"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -1785,6 +1887,23 @@
         "version": "4.10.3"
       },
       "answer_draft": "【供 Agent 深度整理】有本地证据时：结合 answer_draft 与 evidence 做深度整理，写成更详细的玩家可读说明（结论、分点/小表、版本来源、操作含义）；数值与店名等只能来自证据，勿编造未收录字段。\n卡拉克（Anvil Carrack） 的 货舱 为 456 SCU（Live 4.10.3）。需要更细的硬点/部件可以说一声。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Anvil Carrack",
+            "kind": "ship",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Anvil Carrack"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -2077,6 +2196,30 @@
         "version": "4.10.3"
       },
       "answer_draft": "【供 Agent 深度整理】有本地证据时：结合 answer_draft 与 evidence 做深度整理，写成更详细的玩家可读说明（结论、分点/小表、版本来源、操作含义）；数值与店名等只能来自证据，勿编造未收录字段。\nAnvil Carrack 的 货舱 为 456 SCU（Live 4.10.3）。需要更细的硬点/部件可以说一声。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Anvil Carrack",
+            "kind": "ship",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Anvil Carrack"
+          }
+        ],
+        "filter_audit": {
+          "applied_constraints": {
+            "manufacturer": "Anvil"
+          },
+          "requested_constraints": {
+            "manufacturer": "Anvil"
+          }
+        },
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -2366,6 +2509,23 @@
         "version": "4.10.3"
       },
       "answer_draft": "【供 Agent 深度整理】有本地证据时：结合 answer_draft 与 evidence 做深度整理，写成更详细的玩家可读说明（结论、分点/小表、版本来源、操作含义）；数值与店名等只能来自证据，勿编造未收录字段。\nAnvil Carrack 的 货舱 为 456 SCU（Live 4.10.3）。需要更细的硬点/部件可以说一声。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Anvil Carrack",
+            "kind": "ship",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Anvil Carrack"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -2638,6 +2798,23 @@
         "version": "4.10.3"
       },
       "answer_draft": "【供 Agent 深度整理】有本地证据时：结合 answer_draft 与 evidence 做深度整理，写成更详细的玩家可读说明（结论、分点/小表、版本来源、操作含义）；数值与店名等只能来自证据，勿编造未收录字段。\nGold sell 较优：Area 18 TDD 约 9500 aUEC（Live 4.10.3）。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Gold",
+            "kind": "commodity",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Gold"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -2854,6 +3031,23 @@
         "version": "4.10.3"
       },
       "answer_draft": "【供 Agent 深度整理】有本地证据时：结合 answer_draft 与 evidence 做深度整理，写成更详细的玩家可读说明（结论、分点/小表、版本来源、操作含义）；数值与店名等只能来自证据，勿编造未收录字段。\nGold buy 较优：Area 18 TDD 约 7000 aUEC（Live 4.10.3）。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Gold",
+            "kind": "commodity",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Gold"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -3092,6 +3286,29 @@
         "version": "4.10.3"
       },
       "answer_draft": "实体: Gold。\n- 实体: Gold\n- 类型: commodity\n- 实体: Area 18 TDD\n- 类型: terminal\n- 报价: Area 18 TDD 9500\n- 报价: Checkmate 8800\n- 报价: Area 18 TDD 9500\n- 报价: Area 18 TDD 8800\n\n版本对照 Live 4.10.3。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Gold",
+            "kind": "commodity",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Gold"
+          },
+          {
+            "canonical_name": "Area 18 TDD",
+            "kind": "terminal",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Area 18 TDD"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -3570,6 +3787,23 @@
         "version": "4.10.3"
       },
       "answer_draft": "【供 Agent 深度整理】有本地证据时：结合 answer_draft 与 evidence 做深度整理，写成更详细的玩家可读说明（结论、分点/小表、版本来源、操作含义）；数值与店名等只能来自证据，勿编造未收录字段。\nQuantanium sell 较优：Checkmate 约 9100 aUEC（Live 4.10.3）。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Quantanium",
+            "kind": "commodity",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Quantanium"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -3782,6 +4016,23 @@
         "version": "4.10.3"
       },
       "answer_draft": "【供 Agent 深度整理】有本地证据时：结合 answer_draft 与 evidence 做深度整理，写成更详细的玩家可读说明（结论、分点/小表、版本来源、操作含义）；数值与店名等只能来自证据，勿编造未收录字段。\nQuantanium buy 较优：Checkmate 约 6400 aUEC（Live 4.10.3）。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Quantanium",
+            "kind": "commodity",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Quantanium"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -3994,6 +4245,23 @@
         "version": "4.10.3"
       },
       "answer_draft": "【供 Agent 深度整理】有本地证据时：结合 answer_draft 与 evidence 做深度整理，写成更详细的玩家可读说明（结论、分点/小表、版本来源、操作含义）；数值与店名等只能来自证据，勿编造未收录字段。\nGold buy 较优：Area 18 TDD 约 7000 aUEC（Live 4.10.3）。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Gold",
+            "kind": "commodity",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Gold"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -4210,6 +4478,23 @@
         "version": "4.10.3"
       },
       "answer_draft": "【供 Agent 深度整理】有本地证据时：结合 answer_draft 与 evidence 做深度整理，写成更详细的玩家可读说明（结论、分点/小表、版本来源、操作含义）；数值与店名等只能来自证据，勿编造未收录字段。\nQuantanium sell 较优：Checkmate 约 9100 aUEC（Live 4.10.3）。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Quantanium",
+            "kind": "commodity",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Quantanium"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -4444,6 +4729,29 @@
         "version": "4.10.3"
       },
       "answer_draft": "实体: Quantanium。\n- 实体: Quantanium\n- 类型: commodity\n- 实体: Area 18 TDD\n- 类型: terminal\n- 报价: Checkmate 9100\n- 报价: Area 18 TDD 8800\n- 报价: Area 18 TDD 9500\n- 报价: Area 18 TDD 8800\n\n版本对照 Live 4.10.3。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Quantanium",
+            "kind": "commodity",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Quantanium"
+          },
+          {
+            "canonical_name": "Area 18 TDD",
+            "kind": "terminal",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Area 18 TDD"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -4941,6 +5249,35 @@
         "version": "4.10.3"
       },
       "answer_draft": "实体: Gold。\n- 实体: Gold\n- 类型: commodity\n- 实体: Checkmate\n- 类型: terminal\n- 报价: Area 18 TDD 9500\n- 报价: Checkmate 8800\n- 报价: Checkmate 8800\n- 报价: Checkmate 9100\n\n版本对照 Live 4.10.3。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Gold",
+            "kind": "commodity",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Gold"
+          },
+          {
+            "canonical_name": "Checkmate",
+            "kind": "location",
+            "match_source": "route.entities_by_kind",
+            "raw_term": "Checkmate"
+          },
+          {
+            "canonical_name": "Checkmate",
+            "kind": "terminal",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Checkmate"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -5412,6 +5749,23 @@
         "version": "4.10.3"
       },
       "answer_draft": "【供 Agent 深度整理】有本地证据时：结合 answer_draft 与 evidence 做深度整理，写成更详细的玩家可读说明（结论、分点/小表、版本来源、操作含义）；数值与店名等只能来自证据，勿编造未收录字段。\nGold sell 较优：Area 18 TDD 约 9500 aUEC（Live 4.10.3）。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Gold",
+            "kind": "commodity",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Gold"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -5628,6 +5982,23 @@
         "version": "4.10.3"
       },
       "answer_draft": "【供 Agent 深度整理】有本地证据时：结合 answer_draft 与 evidence 做深度整理，写成更详细的玩家可读说明（结论、分点/小表、版本来源、操作含义）；数值与店名等只能来自证据，勿编造未收录字段。\nQuantanium sell 较优：Checkmate 约 9100 aUEC（Live 4.10.3）。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Quantanium",
+            "kind": "commodity",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Quantanium"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -5862,6 +6233,29 @@
         "version": "4.10.3"
       },
       "answer_draft": "实体: Gold。\n- 实体: Gold\n- 类型: commodity\n- 实体: Area 18 TDD\n- 类型: terminal\n- 报价: Area 18 TDD 9500\n- 报价: Checkmate 8800\n- 报价: Area 18 TDD 9500\n- 报价: Area 18 TDD 8800\n\n版本对照 Live 4.10.3。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Gold",
+            "kind": "commodity",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Gold"
+          },
+          {
+            "canonical_name": "Area 18 TDD",
+            "kind": "terminal",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Area 18 TDD"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -6340,6 +6734,23 @@
         "version": "4.10.3"
       },
       "answer_draft": "【供 Agent 深度整理】有本地证据时：结合 answer_draft 与 evidence 做深度整理，写成更详细的玩家可读说明（结论、分点/小表、版本来源、操作含义）；数值与店名等只能来自证据，勿编造未收录字段。\nQuantanium buy 较优：Checkmate 约 6400 aUEC（Live 4.10.3）。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Quantanium",
+            "kind": "commodity",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Quantanium"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -6573,6 +6984,29 @@
         "version": "4.10.3"
       },
       "answer_draft": "手续费: 5000–13500 aUEC。\nCargo Escort（Pyro）；手续费 5000 aUEC；冷却 30 分钟。\n- Bounty（Pyro）；手续费 8000 aUEC；冷却 60 分钟\n- Ship Heist（Pyro）；手续费 13500 aUEC；冷却 45 分钟\n版本对照 Live 4.10.3。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Bit Zeros",
+            "kind": "faction",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Bit Zeros"
+          },
+          {
+            "canonical_name": "Bit Zeros Ship Heist",
+            "kind": "mission",
+            "match_source": "route.entities_by_kind",
+            "raw_term": "Bit Zeros Ship Heist"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -7986,6 +8420,23 @@
         "version": "4.10.3"
       },
       "answer_draft": "手续费: 5000–13500 aUEC。\nCargo Escort（Pyro）；手续费 5000 aUEC。\n- Bounty（Pyro）；手续费 8000 aUEC\n- Ship Heist（Pyro）；手续费 13500 aUEC\n版本对照 Live 4.10.3。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Bit Zeros",
+            "kind": "faction",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Bit Zeros"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -9390,6 +9841,23 @@
         "version": "4.10.3"
       },
       "answer_draft": "Ship Heist（Pyro）；冷却 45 分钟。\n- Bounty（Pyro）；冷却 60 分钟\n- Cargo Escort（Pyro）；冷却 30 分钟\n版本对照 Live 4.10.3。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Bit Zeros",
+            "kind": "faction",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Bit Zeros"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -10786,6 +11254,29 @@
         "version": "4.10.3"
       },
       "answer_draft": "Ship Heist（Pyro）；站点 站点池 [\"Checkmate\",\"Area 18 TDD\"]。\n- Bounty（Pyro）\n- Cargo Escort（Pyro）\n版本对照 Live 4.10.3。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Bit Zeros",
+            "kind": "faction",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Bit Zeros"
+          },
+          {
+            "canonical_name": "Bit Zeros Ship Heist",
+            "kind": "mission",
+            "match_source": "route.entities_by_kind",
+            "raw_term": "Bit Zeros Ship Heist"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -12199,6 +12690,23 @@
         "version": "4.10.3"
       },
       "answer_draft": "Ship Heist（Pyro）；时效 2 小时。\n- Bounty（Pyro）；时效 1.5 小时\n- Cargo Escort（Pyro）；时效 1 小时\n版本对照 Live 4.10.3。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Bit Zeros",
+            "kind": "faction",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Bit Zeros"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -13583,6 +14091,28 @@
         ]
       },
       "answer_draft": "未能识别任务势力；请使用标准势力名（如 Shubin Interstellar / Bit Zeros）后再查手续费或冷却。\n注意：retry_exhausted: no new retrieval term for slot_retry；本地未识别势力，勿使用未过滤任务列表作答。；本地未命中可用证据，勿编造库外数字。；本地未收录: faction；本地未收录: no_match",
+      "audit": {
+        "claim_gaps": [
+          "faction",
+          "no_match"
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "next_calls": [
+          {
+            "args": {
+              "kind": "mission",
+              "limit": 10
+            },
+            "reason": "本地证据不完整（status=partial），可改用筛选工具扩大检索",
+            "tool": "sc_filter_entities"
+          }
+        ],
+        "verification_ok": false
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -13796,6 +14326,29 @@
         "version": "4.10.3"
       },
       "answer_draft": "手续费: 5000–13500 aUEC；奖励: 20000–120000 aUEC。\nCargo Escort（Pyro）；手续费 5000 aUEC；冷却 30 分钟；奖励 45000 aUEC；时效 1 小时；声望 Junior / 最低声望值 250。\n- Ship Heist（Pyro）；手续费 13500 aUEC；冷却 45 分钟；奖励 120000 aUEC；时效 2 小时；声望 Junior / 最低声望值 500\n- Bounty（Pyro）；手续费 8000 aUEC；冷却 60 分钟；奖励 90000 aUEC；时效 1.5 小时；声望 Member / 最低声望值 1000\n版本对照 Live 4.10.3。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Bit Zeros",
+            "kind": "faction",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Bit Zeros"
+          },
+          {
+            "canonical_name": "Bit Zeros Ship Heist",
+            "kind": "mission",
+            "match_source": "route.entities_by_kind",
+            "raw_term": "Bit Zeros Ship Heist"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -15209,6 +15762,47 @@
         "version": "4.10.3"
       },
       "answer_draft": "手续费: 5000–13500 aUEC。\nCargo Escort（Pyro）；手续费 5000 aUEC。\n- Bounty（Pyro）；手续费 8000 aUEC\n- Ship Heist（Pyro）；手续费 13500 aUEC\n版本对照 Live 4.10.3。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Bit Zeros",
+            "kind": "faction",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Bit Zeros"
+          },
+          {
+            "ambiguous_candidates": [
+              "Bit Zeros Bounty (mission)",
+              "Bit Zeros Cargo Escort (mission)",
+              "Bit Zeros Mercenary Op 01 (mission)"
+            ],
+            "canonical_name": "Bit Zeros Bounty",
+            "kind": "mission",
+            "match_source": "route.entities_by_kind",
+            "raw_term": "Bit Zeros Bounty"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "next_calls": [
+          {
+            "args": {
+              "primary": "mission_money",
+              "question": "Bit Zeros 买进要多少",
+              "slots": {
+                "mission": "Bit Zeros Cargo Escort"
+              }
+            },
+            "reason": "实体存在歧义：已绑定 Bit Zeros Bounty，可改用候选 Bit Zeros Cargo Escort 精确复查",
+            "tool": "sc_ask"
+          }
+        ],
+        "verification_ok": false
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -16807,6 +17401,23 @@
         "version": "4.10.3"
       },
       "answer_draft": "Ship Heist（Pyro）；冷却 45 分钟。\n- Bounty（Pyro）；冷却 60 分钟\n- Cargo Escort（Pyro）；冷却 30 分钟\n版本对照 Live 4.10.3。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Bit Zeros",
+            "kind": "faction",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Bit Zeros"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -18207,6 +18818,23 @@
         "version": "4.10.3"
       },
       "answer_draft": "手续费: 2500–4000 aUEC。\nJunior Delivery（Stanton）；手续费 2500 aUEC。\n- Senior Haulage（Stanton）；手续费 4000 aUEC\n版本对照 Live 4.10.3。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Red Wind Linehaul",
+            "kind": "faction",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Red Wind Linehaul"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -18560,6 +19188,23 @@
         "version": "4.10.3"
       },
       "answer_draft": "奖励: 20000–120000 aUEC。\nShip Heist（Pyro）；奖励 120000 aUEC。\n- Bounty（Pyro）；奖励 90000 aUEC\n- Mercenary Op 06（Pyro）；奖励 50000 aUEC\n版本对照 Live 4.10.3。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Bit Zeros",
+            "kind": "faction",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Bit Zeros"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -20022,6 +20667,47 @@
         "version": "4.10.3"
       },
       "answer_draft": "奖励: 20000–120000 aUEC。\nShip Heist（Pyro）；奖励 120000 aUEC。\n- Bounty（Pyro）；奖励 90000 aUEC\n- Mercenary Op 06（Pyro）；奖励 50000 aUEC\n版本对照 Live 4.10.3。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Bit Zeros",
+            "kind": "faction",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Bit Zeros"
+          },
+          {
+            "ambiguous_candidates": [
+              "Bit Zeros Bounty (mission)",
+              "Bit Zeros Cargo Escort (mission)",
+              "Bit Zeros Mercenary Op 01 (mission)"
+            ],
+            "canonical_name": "Bit Zeros Bounty",
+            "kind": "mission",
+            "match_source": "route.entities_by_kind",
+            "raw_term": "Bit Zeros Bounty"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "next_calls": [
+          {
+            "args": {
+              "primary": "mission_money",
+              "question": "Bit Zeros 奖励最高的任务",
+              "slots": {
+                "mission": "Bit Zeros Cargo Escort"
+              }
+            },
+            "reason": "实体存在歧义：已绑定 Bit Zeros Bounty，可改用候选 Bit Zeros Cargo Escort 精确复查",
+            "tool": "sc_ask"
+          }
+        ],
+        "verification_ok": false
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -21777,6 +22463,23 @@
         ]
       },
       "answer_draft": "Ship Heist（Pyro）；声望 Junior / 最低声望值 500。\n- Bounty（Pyro）；声望 Member / 最低声望值 1000\n- Mercenary Op 06（Pyro）；声望 Junior / 最低声望值 200\n版本对照 Live 4.10.3。\n注意：任务列表已截断（返回 50/51），手续费/奖励区间可能不完整。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Bit Zeros",
+            "kind": "faction",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Bit Zeros"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -23209,6 +23912,23 @@
         "version": "4.10.3"
       },
       "answer_draft": "Junior Delivery（Stanton）；声望 Junior / 最低声望值 100。\n- Senior Haulage（Stanton）；声望 Senior / 最低声望值 1500\n版本对照 Live 4.10.3。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Red Wind Linehaul",
+            "kind": "faction",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Red Wind Linehaul"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -23565,6 +24285,23 @@
         "version": "4.10.3"
       },
       "answer_draft": "奖励: 30000–60000 aUEC。\nSenior Haulage（Stanton）；奖励 60000 aUEC。\n- Junior Delivery（Stanton）；奖励 30000 aUEC\n版本对照 Live 4.10.3。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Red Wind Linehaul",
+            "kind": "faction",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Red Wind Linehaul"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -23933,6 +24670,47 @@
         "version": "4.10.3"
       },
       "answer_draft": "奖励: 20000–120000 aUEC。\nShip Heist（Pyro）；奖励 120000 aUEC。\n- Bounty（Pyro）；奖励 90000 aUEC\n- Mercenary Op 06（Pyro）；奖励 50000 aUEC\n版本对照 Live 4.10.3。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Bit Zeros",
+            "kind": "faction",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Bit Zeros"
+          },
+          {
+            "ambiguous_candidates": [
+              "Bit Zeros Bounty (mission)",
+              "Bit Zeros Cargo Escort (mission)",
+              "Bit Zeros Mercenary Op 01 (mission)"
+            ],
+            "canonical_name": "Bit Zeros Bounty",
+            "kind": "mission",
+            "match_source": "route.entities_by_kind",
+            "raw_term": "Bit Zeros Bounty"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "next_calls": [
+          {
+            "args": {
+              "primary": "mission_money",
+              "question": "Bit Zeros 任务奖励",
+              "slots": {
+                "mission": "Bit Zeros Cargo Escort"
+              }
+            },
+            "reason": "实体存在歧义：已绑定 Bit Zeros Bounty，可改用候选 Bit Zeros Cargo Escort 精确复查",
+            "tool": "sc_ask"
+          }
+        ],
+        "verification_ok": false
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -25684,6 +26462,23 @@
         "version": "4.10.3"
       },
       "answer_draft": "奖励: 20000–120000 aUEC。\nShip Heist（Pyro）；奖励 120000 aUEC。\n- Bounty（Pyro）；奖励 90000 aUEC\n- Mercenary Op 06（Pyro）；奖励 50000 aUEC\n版本对照 Live 4.10.3。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Bit Zeros",
+            "kind": "faction",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Bit Zeros"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -27142,6 +27937,23 @@
         "version": "4.10.3"
       },
       "answer_draft": "奖励: 30000–60000 aUEC。\nSenior Haulage（Stanton）；奖励 60000 aUEC。\n- Junior Delivery（Stanton）；奖励 30000 aUEC\n版本对照 Live 4.10.3。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Red Wind Linehaul",
+            "kind": "faction",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Red Wind Linehaul"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -27513,6 +28325,23 @@
         ]
       },
       "answer_draft": "Ship Heist（Pyro）；声望 Junior / 最低声望值 500。\n- Bounty（Pyro）；声望 Member / 最低声望值 1000\n- Mercenary Op 06（Pyro）；声望 Junior / 最低声望值 200\n版本对照 Live 4.10.3。\n注意：任务列表已截断（返回 50/51），手续费/奖励区间可能不完整。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Bit Zeros",
+            "kind": "faction",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Bit Zeros"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -28917,7 +29746,7 @@
         "facts": [
           {
             "label": "制造材料",
-            "value": "Agricium ×1.5 SCU、Bexalite ×2 SCU"
+            "value": "Agricium ×1.5 SCU、Bexalite ×2 SCU；参考材料总成本无法估算（0/2 种材料有报价）；缺价 2 项未计入"
           },
           {
             "label": "蓝图",
@@ -28946,13 +29775,36 @@
           "sc_resolve_name"
         ],
         "warnings": [
+          "材料总成本不完整：Agricium、Bexalite 缺买价，未计入 estimated_min_cost，勿当成完整造价。",
           "材料 Agricium 未收录买价（missing_price），勿编造价格。",
           "材料 Bexalite 未收录买价（missing_price），勿编造价格。",
           "本地未收录: Agricium",
           "本地未收录: Bexalite"
         ]
       },
-      "answer_draft": "Test BP 蓝图链路：制造时间 1 分钟。\n- 制造材料：Agricium ×1.5 SCU、Bexalite ×2 SCU\n- 材料 Agricium：1.5 SCU · 未收录买价（missing_price）\n- 材料 Bexalite：2 SCU · 未收录买价（missing_price）\n注意：材料 Agricium 未收录买价（missing_price），勿编造价格。；材料 Bexalite 未收录买价（missing_price），勿编造价格。；本地未收录: Agricium；本地未收录: Bexalite",
+      "answer_draft": "Test BP 蓝图链路：制造时间 1 分钟。\n- 制造材料：Agricium ×1.5 SCU、Bexalite ×2 SCU；参考材料总成本无法估算（0/2 种材料有报价）；缺价 2 项未计入\n- 材料 Agricium：1.5 SCU · 未收录买价（missing_price）\n- 材料 Bexalite：2 SCU · 未收录买价（missing_price）\n注意：材料总成本不完整：Agricium、Bexalite 缺买价，未计入 estimated_min_cost，勿当成完整造价。；材料 Agricium 未收录买价（missing_price），勿编造价格。；材料 Bexalite 未收录买价（missing_price），勿编造价格。；本地未收录: Agricium；本地未收录: Bexalite",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Test BP",
+            "kind": "blueprint",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Test BP"
+          }
+        ],
+        "claim_gaps": [
+          "Agricium",
+          "Bexalite",
+          "blueprint material Agricium: 缺买价，未计入 estimated_min_cost",
+          "blueprint material Bexalite: 缺买价，未计入 estimated_min_cost"
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": false
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -28991,6 +29843,17 @@
               "output_name": "Test BP",
               "output_zh": "",
               "pool_name": ""
+            },
+            "cost_summary": {
+              "estimated_min_cost": 0,
+              "has_missing_price": true,
+              "priced_materials": 0,
+              "stale": false,
+              "total_materials": 2,
+              "unpriced_materials": [
+                "Agricium",
+                "Bexalite"
+              ]
             },
             "materials": [
               {
@@ -29215,7 +30078,7 @@
         "facts": [
           {
             "label": "制造材料",
-            "value": "Agricium ×1.5 SCU、Bexalite ×2 SCU"
+            "value": "Agricium ×1.5 SCU、Bexalite ×2 SCU；参考材料总成本无法估算（0/2 种材料有报价）；缺价 2 项未计入"
           },
           {
             "label": "蓝图",
@@ -29244,13 +30107,36 @@
           "sc_resolve_name"
         ],
         "warnings": [
+          "材料总成本不完整：Agricium、Bexalite 缺买价，未计入 estimated_min_cost，勿当成完整造价。",
           "材料 Agricium 未收录买价（missing_price），勿编造价格。",
           "材料 Bexalite 未收录买价（missing_price），勿编造价格。",
           "本地未收录: Agricium",
           "本地未收录: Bexalite"
         ]
       },
-      "answer_draft": "Test BP 蓝图链路：制造时间 1 分钟。\n- 制造材料：Agricium ×1.5 SCU、Bexalite ×2 SCU\n- 材料 Agricium：1.5 SCU · 未收录买价（missing_price）\n- 材料 Bexalite：2 SCU · 未收录买价（missing_price）\n注意：材料 Agricium 未收录买价（missing_price），勿编造价格。；材料 Bexalite 未收录买价（missing_price），勿编造价格。；本地未收录: Agricium；本地未收录: Bexalite",
+      "answer_draft": "Test BP 蓝图链路：制造时间 1 分钟。\n- 制造材料：Agricium ×1.5 SCU、Bexalite ×2 SCU；参考材料总成本无法估算（0/2 种材料有报价）；缺价 2 项未计入\n- 材料 Agricium：1.5 SCU · 未收录买价（missing_price）\n- 材料 Bexalite：2 SCU · 未收录买价（missing_price）\n注意：材料总成本不完整：Agricium、Bexalite 缺买价，未计入 estimated_min_cost，勿当成完整造价。；材料 Agricium 未收录买价（missing_price），勿编造价格。；材料 Bexalite 未收录买价（missing_price），勿编造价格。；本地未收录: Agricium；本地未收录: Bexalite",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Test BP",
+            "kind": "blueprint",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Test BP"
+          }
+        ],
+        "claim_gaps": [
+          "Agricium",
+          "Bexalite",
+          "blueprint material Agricium: 缺买价，未计入 estimated_min_cost",
+          "blueprint material Bexalite: 缺买价，未计入 estimated_min_cost"
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": false
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -29289,6 +30175,17 @@
               "output_name": "Test BP",
               "output_zh": "",
               "pool_name": ""
+            },
+            "cost_summary": {
+              "estimated_min_cost": 0,
+              "has_missing_price": true,
+              "priced_materials": 0,
+              "stale": false,
+              "total_materials": 2,
+              "unpriced_materials": [
+                "Agricium",
+                "Bexalite"
+              ]
             },
             "materials": [
               {
@@ -29513,7 +30410,7 @@
         "facts": [
           {
             "label": "制造材料",
-            "value": "Bexalite ×0.5 SCU、Titanium ×4"
+            "value": "Bexalite ×0.5 SCU、Titanium ×4；参考材料总成本无法估算（0/2 种材料有报价）；缺价 2 项未计入"
           },
           {
             "label": "蓝图",
@@ -29542,13 +30439,43 @@
           "sc_resolve_name"
         ],
         "warnings": [
+          "材料总成本不完整：Bexalite、Titanium 缺买价，未计入 estimated_min_cost，勿当成完整造价。",
           "材料 Bexalite 未收录买价（missing_price），勿编造价格。",
           "材料 Titanium 未收录买价（missing_price），勿编造价格。",
           "本地未收录: Bexalite",
           "本地未收录: Titanium"
         ]
       },
-      "answer_draft": "Salvage Rig Blueprint 蓝图链路：制造时间 2 分钟。\n- 制造材料：Bexalite ×0.5 SCU、Titanium ×4\n- 材料 Bexalite：0.5 SCU · 未收录买价（missing_price）\n- 材料 Titanium：×4 · 类型 item · 未收录买价（missing_price）\n注意：材料 Bexalite 未收录买价（missing_price），勿编造价格。；材料 Titanium 未收录买价（missing_price），勿编造价格。；本地未收录: Bexalite；本地未收录: Titanium",
+      "answer_draft": "Salvage Rig Blueprint 蓝图链路：制造时间 2 分钟。\n- 制造材料：Bexalite ×0.5 SCU、Titanium ×4；参考材料总成本无法估算（0/2 种材料有报价）；缺价 2 项未计入\n- 材料 Bexalite：0.5 SCU · 未收录买价（missing_price）\n- 材料 Titanium：×4 · 类型 item · 未收录买价（missing_price）\n注意：材料总成本不完整：Bexalite、Titanium 缺买价，未计入 estimated_min_cost，勿当成完整造价。；材料 Bexalite 未收录买价（missing_price），勿编造价格。；材料 Titanium 未收录买价（missing_price），勿编造价格。；本地未收录: Bexalite；本地未收录: Titanium",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Salvage Rig Blueprint",
+            "kind": "blueprint",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Salvage Rig Blueprint"
+          }
+        ],
+        "claim_gaps": [
+          "Bexalite",
+          "Titanium",
+          "blueprint material Bexalite: 缺买价，未计入 estimated_min_cost",
+          "blueprint material Titanium: 缺买价，未计入 estimated_min_cost"
+        ],
+        "filter_audit": {
+          "applied_constraints": {
+            "career": "Salvage"
+          },
+          "requested_constraints": {
+            "career": "Salvage"
+          }
+        },
+        "freshness_gate": {
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": false
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -29587,6 +30514,17 @@
               "output_name": "Salvage Rig Blueprint",
               "output_zh": "",
               "pool_name": ""
+            },
+            "cost_summary": {
+              "estimated_min_cost": 0,
+              "has_missing_price": true,
+              "priced_materials": 0,
+              "stale": false,
+              "total_materials": 2,
+              "unpriced_materials": [
+                "Bexalite",
+                "Titanium"
+              ]
             },
             "materials": [
               {
@@ -29812,7 +30750,7 @@
         "facts": [
           {
             "label": "制造材料",
-            "value": "Bexalite ×0.5 SCU、Titanium ×4"
+            "value": "Bexalite ×0.5 SCU、Titanium ×4；参考材料总成本无法估算（0/2 种材料有报价）；缺价 2 项未计入"
           },
           {
             "label": "蓝图",
@@ -29841,13 +30779,43 @@
           "sc_resolve_name"
         ],
         "warnings": [
+          "材料总成本不完整：Bexalite、Titanium 缺买价，未计入 estimated_min_cost，勿当成完整造价。",
           "材料 Bexalite 未收录买价（missing_price），勿编造价格。",
           "材料 Titanium 未收录买价（missing_price），勿编造价格。",
           "本地未收录: Bexalite",
           "本地未收录: Titanium"
         ]
       },
-      "answer_draft": "Salvage Rig Blueprint 蓝图链路：制造时间 2 分钟。\n- 制造材料：Bexalite ×0.5 SCU、Titanium ×4\n- 材料 Bexalite：0.5 SCU · 未收录买价（missing_price）\n- 材料 Titanium：×4 · 类型 item · 未收录买价（missing_price）\n注意：材料 Bexalite 未收录买价（missing_price），勿编造价格。；材料 Titanium 未收录买价（missing_price），勿编造价格。；本地未收录: Bexalite；本地未收录: Titanium",
+      "answer_draft": "Salvage Rig Blueprint 蓝图链路：制造时间 2 分钟。\n- 制造材料：Bexalite ×0.5 SCU、Titanium ×4；参考材料总成本无法估算（0/2 种材料有报价）；缺价 2 项未计入\n- 材料 Bexalite：0.5 SCU · 未收录买价（missing_price）\n- 材料 Titanium：×4 · 类型 item · 未收录买价（missing_price）\n注意：材料总成本不完整：Bexalite、Titanium 缺买价，未计入 estimated_min_cost，勿当成完整造价。；材料 Bexalite 未收录买价（missing_price），勿编造价格。；材料 Titanium 未收录买价（missing_price），勿编造价格。；本地未收录: Bexalite；本地未收录: Titanium",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Salvage Rig Blueprint",
+            "kind": "blueprint",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Salvage Rig Blueprint"
+          }
+        ],
+        "claim_gaps": [
+          "Bexalite",
+          "Titanium",
+          "blueprint material Bexalite: 缺买价，未计入 estimated_min_cost",
+          "blueprint material Titanium: 缺买价，未计入 estimated_min_cost"
+        ],
+        "filter_audit": {
+          "applied_constraints": {
+            "career": "Salvage"
+          },
+          "requested_constraints": {
+            "career": "Salvage"
+          }
+        },
+        "freshness_gate": {
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": false
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -29886,6 +30854,17 @@
               "output_name": "Salvage Rig Blueprint",
               "output_zh": "",
               "pool_name": ""
+            },
+            "cost_summary": {
+              "estimated_min_cost": 0,
+              "has_missing_price": true,
+              "priced_materials": 0,
+              "stale": false,
+              "total_materials": 2,
+              "unpriced_materials": [
+                "Bexalite",
+                "Titanium"
+              ]
             },
             "materials": [
               {
@@ -30130,6 +31109,23 @@
         "version": "4.10.3"
       },
       "answer_draft": "【供 Agent 深度整理】蓝图获取/制造：按 evidence.acquisition 组织成文；shop_buyable=unknown 时说明无商店报价、勿断言绝对买不到；有 missions/materials 则引用；刷点/掉率/矿点库无则明说，勿编造。\n实体：Test BP。\n商店报价：本地未找到（shop_buyable=unknown）。\n制造材料：Agricium 1.5 SCU（本地无市场报价）、Bexalite 2 SCU（本地无市场报价）。\n资源类刷点/矿点：库未收录。\n版本参考 Live 4.10.3。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Test BP",
+            "kind": "blueprint",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Test BP"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -30364,6 +31360,23 @@
         "version": "4.10.3"
       },
       "answer_draft": "【供 Agent 深度整理】蓝图获取/制造：按 evidence.acquisition 组织成文；shop_buyable=unknown 时说明无商店报价、勿断言绝对买不到；有 missions/materials 则引用；刷点/掉率/矿点库无则明说，勿编造。\n实体：Test BP。\n商店报价：本地未找到（shop_buyable=unknown）。\n制造材料：Agricium 1.5 SCU（本地无市场报价）、Bexalite 2 SCU（本地无市场报价）。\n资源类刷点/矿点：库未收录。\n版本参考 Live 4.10.3。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Test BP",
+            "kind": "blueprint",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Test BP"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -30579,7 +31592,7 @@
         "facts": [
           {
             "label": "制造材料",
-            "value": "Agricium ×1.5 SCU、Bexalite ×2 SCU"
+            "value": "Agricium ×1.5 SCU、Bexalite ×2 SCU；参考材料总成本无法估算（0/2 种材料有报价）；缺价 2 项未计入"
           },
           {
             "label": "蓝图",
@@ -30608,13 +31621,36 @@
           "sc_resolve_name"
         ],
         "warnings": [
+          "材料总成本不完整：Agricium、Bexalite 缺买价，未计入 estimated_min_cost，勿当成完整造价。",
           "材料 Agricium 未收录买价（missing_price），勿编造价格。",
           "材料 Bexalite 未收录买价（missing_price），勿编造价格。",
           "本地未收录: Agricium",
           "本地未收录: Bexalite"
         ]
       },
-      "answer_draft": "Test BP 蓝图链路：制造时间 1 分钟。\n- 制造材料：Agricium ×1.5 SCU、Bexalite ×2 SCU\n- 材料 Agricium：1.5 SCU · 未收录买价（missing_price）\n- 材料 Bexalite：2 SCU · 未收录买价（missing_price）\n注意：材料 Agricium 未收录买价（missing_price），勿编造价格。；材料 Bexalite 未收录买价（missing_price），勿编造价格。；本地未收录: Agricium；本地未收录: Bexalite",
+      "answer_draft": "Test BP 蓝图链路：制造时间 1 分钟。\n- 制造材料：Agricium ×1.5 SCU、Bexalite ×2 SCU；参考材料总成本无法估算（0/2 种材料有报价）；缺价 2 项未计入\n- 材料 Agricium：1.5 SCU · 未收录买价（missing_price）\n- 材料 Bexalite：2 SCU · 未收录买价（missing_price）\n注意：材料总成本不完整：Agricium、Bexalite 缺买价，未计入 estimated_min_cost，勿当成完整造价。；材料 Agricium 未收录买价（missing_price），勿编造价格。；材料 Bexalite 未收录买价（missing_price），勿编造价格。；本地未收录: Agricium；本地未收录: Bexalite",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Test BP",
+            "kind": "blueprint",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Test BP"
+          }
+        ],
+        "claim_gaps": [
+          "Agricium",
+          "Bexalite",
+          "blueprint material Agricium: 缺买价，未计入 estimated_min_cost",
+          "blueprint material Bexalite: 缺买价，未计入 estimated_min_cost"
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": false
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -30653,6 +31689,17 @@
               "output_name": "Test BP",
               "output_zh": "",
               "pool_name": ""
+            },
+            "cost_summary": {
+              "estimated_min_cost": 0,
+              "has_missing_price": true,
+              "priced_materials": 0,
+              "stale": false,
+              "total_materials": 2,
+              "unpriced_materials": [
+                "Agricium",
+                "Bexalite"
+              ]
             },
             "materials": [
               {
@@ -30885,6 +31932,18 @@
         ]
       },
       "answer_draft": "本地知识库未覆盖该问题对应实体；请换标准译名或先 sync。\n\n注意：本地未收录: entity",
+      "audit": {
+        "claim_gaps": [
+          "entity"
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": false
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -30996,6 +32055,18 @@
         ]
       },
       "answer_draft": "本地没有 Unobtainium 哪里卖 的 sell 报价。\n\n注意：本地未收录: prices",
+      "audit": {
+        "claim_gaps": [
+          "prices"
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": false
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -31124,6 +32195,18 @@
         ]
       },
       "answer_draft": "本地知识库未覆盖该问题对应实体；请换标准译名或先 sync。\n\n注意：本地未收录: entity",
+      "audit": {
+        "claim_gaps": [
+          "entity"
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": false
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -31235,6 +32318,18 @@
         ]
       },
       "answer_draft": "本地知识库未覆盖该问题对应实体；请换标准译名或先 sync。\n\n注意：本地未收录: entity",
+      "audit": {
+        "claim_gaps": [
+          "entity"
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": false
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -31346,6 +32441,18 @@
         ]
       },
       "answer_draft": "本地知识库未覆盖该问题对应实体；请换标准译名或先 sync。\n\n注意：本地未收录: entity",
+      "audit": {
+        "claim_gaps": [
+          "entity"
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": false
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -31458,6 +32565,18 @@
         ]
       },
       "answer_draft": "本地知识库未覆盖该问题对应实体；请换标准译名或先 sync。\n\n注意：本地未收录: entity",
+      "audit": {
+        "claim_gaps": [
+          "entity"
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": false
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -31573,6 +32692,28 @@
         ]
       },
       "answer_draft": "未能识别任务势力；请使用标准势力名（如 Shubin Interstellar / Bit Zeros）后再查手续费或冷却。\n注意：retry_exhausted: no new retrieval term for slot_retry；本地未识别势力，勿使用未过滤任务列表作答。；本地未命中可用证据，勿编造库外数字。；本地未收录: faction；本地未收录: no_match",
+      "audit": {
+        "claim_gaps": [
+          "faction",
+          "no_match"
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "next_calls": [
+          {
+            "args": {
+              "kind": "mission",
+              "limit": 10
+            },
+            "reason": "本地证据不完整（status=partial），可改用筛选工具扩大检索",
+            "tool": "sc_filter_entities"
+          }
+        ],
+        "verification_ok": false
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -31731,6 +32872,30 @@
         "version": "4.10.3"
       },
       "answer_draft": "实体: RSI Meteor。\n- 实体: RSI Meteor\n- 类型: ship\n- career: Combat\n- career_zh: 打击\n- cargo_scu: 0\n- foci: Combat\n- foci_zh: 战斗\n- manufacturer: Roberts Space Industries\n\n版本对照 Live 4.10.3。\n改装：以下为本地静态/主流对照脚手架；需要 Erkul 计算器时请先确认后再打开。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "RSI Meteor",
+            "kind": "ship",
+            "match_source": "sc_resolve_name",
+            "raw_term": "RSI Meteor"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": true,
+          "stale": false
+        },
+        "verification_ok": false,
+        "verify_sources": [
+          {
+            "search_term": "RSI Meteor",
+            "site_name": "Erkul Browse",
+            "url": "https://erkul.games/browse"
+          }
+        ]
+      },
       "browser": {
         "handoff_to_user": true,
         "leave_open": true,
@@ -32203,6 +33368,30 @@
         ]
       },
       "answer_draft": "意图 mining。本地知识库未命中可用证据。\n注意：retry_exhausted: no new retrieval term for slot_retry；本地未命中可用证据，勿编造库外数字。；本地未收录: no_match",
+      "audit": {
+        "claim_gaps": [
+          "no_match"
+        ],
+        "filter_audit": {
+          "applied_constraints": {
+            "career": "Mining"
+          },
+          "requested_constraints": {
+            "career": "Mining"
+          }
+        },
+        "freshness_gate": {
+          "needs_live_verify": true,
+          "stale": false
+        },
+        "verification_ok": false,
+        "verify_sources": [
+          {
+            "site_name": "Mining guide",
+            "url": "https://example.invalid/mining"
+          }
+        ]
+      },
       "browser": {
         "handoff_to_user": true,
         "leave_open": true,
@@ -32439,6 +33628,23 @@
         ]
       },
       "answer_draft": "实体: Anvil Carrack。\n- 实体: Anvil Carrack\n- 类型: ship\n- career: Exploration\n- career_zh: 勘探\n- cargo_scu: 456\n- foci: Exploration, Cargo\n- foci_zh: 勘探, 运输\n- manufacturer: Anvil Aerospace\n\n版本对照 Live 4.10.3。\n注意：部分工具调用失败，结论仅基于可用证据。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Anvil Carrack",
+            "kind": "ship",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Anvil Carrack"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -32876,6 +34082,17 @@
         ]
       },
       "answer_draft": "意图 client_help。本地知识库未命中可用证据。\n注意：retry_exhausted: no new retrieval term for slot_retry；本地未命中可用证据，勿编造库外数字。；本地未收录: no_match",
+      "audit": {
+        "claim_gaps": [
+          "no_match"
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": false
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -33082,6 +34299,17 @@
         ]
       },
       "answer_draft": "意图 pledge_meta。本地知识库未命中可用证据。\n注意：retry_exhausted: no new retrieval term for slot_retry；本地未命中可用证据，勿编造库外数字。；本地未收录: no_match",
+      "audit": {
+        "claim_gaps": [
+          "no_match"
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": false
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -33282,6 +34510,15 @@
         "version": "4.10.3"
       },
       "answer_draft": "意图 event_guide。\n版本对照 Live 4.10.3。",
+      "audit": {
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -33550,6 +34787,18 @@
         ]
       },
       "answer_draft": "意图 earn_meta。本地知识库未命中可用证据。\n版本对照 Live 4.10.3。\n注意：retry_exhausted: no new retrieval term for slot_retry；本地未命中可用证据，勿编造库外数字。；本地未收录: no_match",
+      "audit": {
+        "claim_gaps": [
+          "no_match"
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": false
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -33993,6 +35242,37 @@
         "version": "4.10.3"
       },
       "answer_draft": "实体: RSI Meteor。\n- 实体: RSI Meteor\n- 类型: ship\n- career: Combat\n- career_zh: 打击\n- cargo_scu: 0\n- foci: Combat\n- foci_zh: 战斗\n- manufacturer: Roberts Space Industries\n\n版本对照 Live 4.10.3。\n改装：以下为本地静态/主流对照脚手架；需要 Erkul 计算器时请先确认后再打开。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "RSI Meteor",
+            "kind": "ship",
+            "match_source": "sc_resolve_name",
+            "raw_term": "RSI Meteor"
+          }
+        ],
+        "filter_audit": {
+          "applied_constraints": {
+            "manufacturer": "RSI"
+          },
+          "requested_constraints": {
+            "manufacturer": "RSI"
+          }
+        },
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": true,
+          "stale": false
+        },
+        "verification_ok": false,
+        "verify_sources": [
+          {
+            "search_term": "RSI Meteor",
+            "site_name": "Erkul Browse",
+            "url": "https://erkul.games/browse"
+          }
+        ]
+      },
       "browser": {
         "handoff_to_user": true,
         "leave_open": true,
@@ -34458,6 +35738,25 @@
         ]
       },
       "answer_draft": "本地知识库未覆盖该问题对应实体；请换标准译名或先 sync。\n\n注意：本地未收录: entity",
+      "audit": {
+        "claim_gaps": [
+          "entity"
+        ],
+        "filter_audit": {
+          "applied_constraints": {
+            "career": "Mining"
+          },
+          "requested_constraints": {
+            "career": "Mining"
+          }
+        },
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": false
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -34603,6 +35902,26 @@
         ]
       },
       "answer_draft": "本地库有 Anvil Carrack，但未找到匹配字段。\n\n注意：本地未收录: matching_facts",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Anvil Carrack",
+            "kind": "ship",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Anvil Carrack"
+          }
+        ],
+        "claim_gaps": [
+          "matching_facts"
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": false
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -34872,6 +36191,26 @@
         ]
       },
       "answer_draft": "本地库有 黄金（Gold），但未找到匹配字段。\n\n注意：本地未收录: matching_facts",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Gold",
+            "kind": "commodity",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Gold"
+          }
+        ],
+        "claim_gaps": [
+          "matching_facts"
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": false
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -35031,6 +36370,15 @@
         "version": "4.10.3"
       },
       "answer_draft": "本地对照的当前 Live 版本为 4.10.3。",
+      "audit": {
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -35146,6 +36494,15 @@
         "version": "4.10.3"
       },
       "answer_draft": "本地对照的当前 Live 版本为 4.10.3。",
+      "audit": {
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -35261,6 +36618,15 @@
         "version": "4.10.3"
       },
       "answer_draft": "本地数据最近同步（对照 Live 4.10.3）：scmdb@\u003ctimestamp\u003e；scw_api@\u003ctimestamp\u003e；scw_blueprint@\u003ctimestamp\u003e；starcitizen_tools@\u003ctimestamp\u003e；uex@\u003ctimestamp\u003e。",
+      "audit": {
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -35383,6 +36749,15 @@
         "version": "4.10.3"
       },
       "answer_draft": "本地数据最近同步（对照 Live 4.10.3）：scmdb@\u003ctimestamp\u003e；scw_api@\u003ctimestamp\u003e；scw_blueprint@\u003ctimestamp\u003e；starcitizen_tools@\u003ctimestamp\u003e；uex@\u003ctimestamp\u003e。",
+      "audit": {
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -35512,6 +36887,25 @@
         ]
       },
       "answer_draft": "筛选结果（1 条）：\n- Anvil Carrack：厂商 Anvil Aerospace · 货舱 456 SCU · 职业 Exploration · 用途 Exploration, Cargo · 尺寸 Large",
+      "audit": {
+        "filter_audit": {
+          "applied_constraints": {
+            "buyable_only": true,
+            "career": "Cargo",
+            "min_cargo_scu": 100
+          },
+          "requested_constraints": {
+            "buyable_only": true,
+            "career": "Cargo",
+            "min_cargo_scu": 100
+          }
+        },
+        "freshness_gate": {
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -35660,6 +37054,29 @@
         "version": "4.10.3"
       },
       "answer_draft": "筛选结果（1 条）：\n- Area 18 TDD：类型 location · 地点类型 LandingZone · 星系 Stanton\n版本对照 Live 4.10.3。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Area 18 TDD",
+            "kind": "location",
+            "match_source": "route.entities_by_kind",
+            "raw_term": "Area 18 TDD"
+          },
+          {
+            "canonical_name": "Area 18 TDD",
+            "kind": "terminal",
+            "match_source": "route.entities_by_kind",
+            "raw_term": "Area 18 TDD"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -35886,6 +37303,22 @@
         ]
       },
       "answer_draft": "Bexalite 的关系（2 条）：\n- 需要 Bexalite 的蓝图：Salvage Rig Blueprint（需 0.5）、Test BP（需 2）",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Bexalite",
+            "kind": "commodity",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Bexalite"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -36114,6 +37547,28 @@
         ]
       },
       "answer_draft": "Checkmate 的关系（1 条）：\n- 在 Checkmate 可接的任务：Bit Zeros Ship Heist",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Checkmate",
+            "kind": "location",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Checkmate"
+          },
+          {
+            "canonical_name": "Checkmate",
+            "kind": "terminal",
+            "match_source": "route.entities_by_kind",
+            "raw_term": "Checkmate"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -36366,6 +37821,14 @@
         ]
       },
       "answer_draft": "筛选结果（2 条）：\n- Test BP：制造时间 1 分钟\n- Salvage Rig Blueprint：制造时间 2 分钟",
+      "audit": {
+        "filter_audit": {},
+        "freshness_gate": {
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -36510,6 +37973,1607 @@
         "path": "mcp_only",
         "reason": "无法判断意图；先 resolve",
         "stop_if": "未解析到实体前不要盲目开浏览器"
+      }
+    }
+  },
+  {
+    "question": "Nyx 星系有哪些交易终端",
+    "ask": {
+      "answer_blocks": {
+        "facts": [
+          {
+            "label": "Area 18 TDD",
+            "value": "类型 terminal · 星系 Stanton"
+          },
+          {
+            "label": "Checkmate",
+            "value": "类型 terminal · 星系 Pyro"
+          }
+        ],
+        "headline": "Area 18 TDD 等 2 条筛选结果",
+        "sources": [
+          "sc_locations"
+        ],
+        "version": "4.10.3",
+        "warnings": [
+          "filter_relaxed: 本地无命中，已放宽 system 过滤（原值 nyx）后重试一次。"
+        ]
+      },
+      "answer_draft": "筛选结果（2 条）：\n- Area 18 TDD：类型 terminal · 星系 Stanton\n- Checkmate：类型 terminal · 星系 Pyro\n版本对照 Live 4.10.3。\n注意：filter_relaxed: 本地无命中，已放宽 system 过滤（原值 nyx）后重试一次。",
+      "audit": {
+        "filter_audit": {
+          "applied_constraints": {
+            "location_type": "terminal"
+          },
+          "reason": "filter_relaxation system",
+          "relaxed_or_dropped": [
+            "system"
+          ],
+          "requested_constraints": {
+            "location_type": "terminal",
+            "system": "nyx"
+          }
+        },
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "next_calls": [
+          {
+            "args": {
+              "kind": "location",
+              "limit": 10
+            },
+            "reason": "已放宽过滤槽位 system；可显式复查当前约束",
+            "tool": "sc_filter_entities"
+          }
+        ],
+        "verification_ok": false
+      },
+      "browser": {
+        "handoff_to_user": false,
+        "leave_open": false,
+        "needed": false,
+        "wait_confirm": false
+      },
+      "evidence": [
+        {
+          "data": [
+            {
+              "canonical_name": "Area 18 TDD",
+              "display_zh": "",
+              "entity_kind": "terminal",
+              "game_version": "4.10.3",
+              "location_type": null,
+              "moon": null,
+              "planet": null,
+              "system": "Stanton"
+            },
+            {
+              "canonical_name": "Checkmate",
+              "display_zh": "",
+              "entity_kind": "terminal",
+              "game_version": "4.10.3",
+              "location_type": null,
+              "moon": null,
+              "planet": null,
+              "system": "Pyro"
+            }
+          ],
+          "meta": {
+            "as_of": "4.10.3",
+            "game_version": "4.10.3",
+            "stale": false,
+            "version_comparable": true
+          },
+          "ok": true,
+          "tool": "sc_locations"
+        }
+      ],
+      "meta": {
+        "as_of": "4.10.3",
+        "game_versions": [
+          "4.10.3"
+        ],
+        "sources": [
+          "sc_locations"
+        ],
+        "stale": false,
+        "stale_sources": []
+      },
+      "ok": true,
+      "path": "mcp_only",
+      "primary": "other",
+      "slots": {
+        "kind": "location",
+        "location_type": "terminal",
+        "query_shape": "AttributeFilter"
+      },
+      "status": "completed",
+      "trace": {
+        "events": [
+          {
+            "decision": "route_worker",
+            "phase": "classify",
+            "reason": "other"
+          },
+          {
+            "decision": "route_ok",
+            "phase": "route",
+            "reason": "other"
+          },
+          {
+            "decision": "retry_signal",
+            "phase": "worker",
+            "reason": "evidence_empty"
+          },
+          {
+            "decision": "filter_relaxation",
+            "phase": "retry",
+            "reason": "other"
+          },
+          {
+            "decision": "route_ok",
+            "phase": "route",
+            "reason": "other"
+          },
+          {
+            "decision": "worker_ok",
+            "phase": "worker",
+            "reason": "other"
+          },
+          {
+            "decision": "present",
+            "phase": "present",
+            "reason": "completed"
+          }
+        ],
+        "mode": "route_worker",
+        "phases": [
+          "classify",
+          "route",
+          "worker",
+          "retry",
+          "route",
+          "worker",
+          "present"
+        ],
+        "replan_count": 0,
+        "slot_retry_count": 1
+      }
+    },
+    "plan": {
+      "browser": {
+        "needed": false
+      },
+      "confidence": "low",
+      "entities": [],
+      "intent": "facts",
+      "mcp_steps": [],
+      "path": "mcp_only",
+      "reason": "无法判断意图；先 resolve",
+      "stop_if": "未解析到实体前不要盲目开浏览器"
+    },
+    "answer": {
+      "answer_draft": "本地知识库未覆盖该问题对应实体；请换标准译名或先 sync。",
+      "browser": {
+        "needed": false
+      },
+      "confidence": "low",
+      "detail_available": false,
+      "evidence": {
+        "docs": [],
+        "entities": [],
+        "facts": [],
+        "missing": [
+          "entity"
+        ],
+        "prices": [],
+        "relations": []
+      },
+      "follow_ups": [
+        "要用浏览器核实吗？"
+      ],
+      "intent": "facts",
+      "live_game_version": "4.10.3",
+      "path": "mcp_only",
+      "plan": {
+        "browser": {
+          "needed": false
+        },
+        "confidence": "low",
+        "entities": [],
+        "intent": "facts",
+        "mcp_steps": [],
+        "path": "mcp_only",
+        "reason": "无法判断意图；先 resolve",
+        "stop_if": "未解析到实体前不要盲目开浏览器"
+      }
+    }
+  },
+  {
+    "question": "Test BP 蓝图总成本是多少",
+    "ask": {
+      "answer_blocks": {
+        "facts": [
+          {
+            "label": "制造材料",
+            "value": "Agricium ×1.5 SCU、Bexalite ×2 SCU；参考材料总成本无法估算（0/2 种材料有报价）；缺价 2 项未计入"
+          },
+          {
+            "label": "蓝图",
+            "value": "Test BP"
+          },
+          {
+            "label": "制造时间",
+            "value": "1 分钟"
+          },
+          {
+            "label": "材料 Agricium",
+            "value": "1.5 SCU · 未收录买价（missing_price）"
+          },
+          {
+            "label": "材料 Bexalite",
+            "value": "2 SCU · 未收录买价（missing_price）"
+          }
+        ],
+        "headline": "Test BP 蓝图链路",
+        "missing": [
+          "Agricium",
+          "Bexalite"
+        ],
+        "sources": [
+          "sc_blueprint_chain",
+          "sc_resolve_name"
+        ],
+        "warnings": [
+          "材料总成本不完整：Agricium、Bexalite 缺买价，未计入 estimated_min_cost，勿当成完整造价。",
+          "材料 Agricium 未收录买价（missing_price），勿编造价格。",
+          "材料 Bexalite 未收录买价（missing_price），勿编造价格。",
+          "本地未收录: Agricium",
+          "本地未收录: Bexalite"
+        ]
+      },
+      "answer_draft": "Test BP 蓝图链路：制造时间 1 分钟。\n- 制造材料：Agricium ×1.5 SCU、Bexalite ×2 SCU；参考材料总成本无法估算（0/2 种材料有报价）；缺价 2 项未计入\n- 材料 Agricium：1.5 SCU · 未收录买价（missing_price）\n- 材料 Bexalite：2 SCU · 未收录买价（missing_price）\n注意：材料总成本不完整：Agricium、Bexalite 缺买价，未计入 estimated_min_cost，勿当成完整造价。；材料 Agricium 未收录买价（missing_price），勿编造价格。；材料 Bexalite 未收录买价（missing_price），勿编造价格。；本地未收录: Agricium；本地未收录: Bexalite",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Test BP",
+            "kind": "blueprint",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Test BP"
+          }
+        ],
+        "claim_gaps": [
+          "Agricium",
+          "Bexalite",
+          "blueprint material Agricium: 缺买价，未计入 estimated_min_cost",
+          "blueprint material Bexalite: 缺买价，未计入 estimated_min_cost"
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": false
+      },
+      "browser": {
+        "handoff_to_user": false,
+        "leave_open": false,
+        "needed": false,
+        "wait_confirm": false
+      },
+      "evidence": [
+        {
+          "data": [
+            {
+              "canonical_name": "Test BP",
+              "display_zh": "",
+              "game_version": "scw-blueprint-live",
+              "is_ambiguous": 0,
+              "kind": "blueprint",
+              "match_rank": 0,
+              "matched_alias": "Test BP",
+              "matched_lang": "en",
+              "primary_source": "",
+              "slug": null,
+              "sources": null,
+              "uuid": "scw-bp-bp-test"
+            }
+          ],
+          "meta": {},
+          "ok": true,
+          "tool": "sc_resolve_name"
+        },
+        {
+          "data": {
+            "blueprint": {
+              "craft_time_label": "",
+              "craft_time_seconds": 60,
+              "display_zh": "",
+              "name": "Test BP",
+              "output_name": "Test BP",
+              "output_zh": "",
+              "pool_name": ""
+            },
+            "cost_summary": {
+              "estimated_min_cost": 0,
+              "has_missing_price": true,
+              "priced_materials": 0,
+              "stale": false,
+              "total_materials": 2,
+              "unpriced_materials": [
+                "Agricium",
+                "Bexalite"
+              ]
+            },
+            "materials": [
+              {
+                "ingredient_kind": "resource",
+                "missing_price": true,
+                "name": "Agricium",
+                "qty": 1.5,
+                "unit": "SCU"
+              },
+              {
+                "ingredient_kind": "resource",
+                "missing_price": true,
+                "name": "Bexalite",
+                "qty": 2,
+                "unit": "SCU"
+              }
+            ],
+            "missing": [
+              "Agricium",
+              "Bexalite"
+            ],
+            "obtain": {
+              "missions": [],
+              "pool_name": ""
+            }
+          },
+          "meta": {},
+          "ok": true,
+          "tool": "sc_blueprint_chain"
+        }
+      ],
+      "meta": {
+        "game_versions": [],
+        "sources": [
+          "sc_blueprint_chain",
+          "sc_resolve_name"
+        ],
+        "stale": false,
+        "stale_sources": []
+      },
+      "ok": true,
+      "path": "mcp_only",
+      "primary": "other",
+      "slots": {
+        "blueprint": "Test BP",
+        "query_shape": "CompositeChain",
+        "wants_materials": true
+      },
+      "status": "completed",
+      "trace": {
+        "events": [
+          {
+            "decision": "route_worker",
+            "phase": "classify",
+            "reason": "other"
+          },
+          {
+            "decision": "route_ok",
+            "phase": "route",
+            "reason": "other"
+          },
+          {
+            "decision": "worker_ok",
+            "phase": "worker",
+            "reason": "other"
+          },
+          {
+            "decision": "present",
+            "phase": "present",
+            "reason": "completed"
+          }
+        ],
+        "mode": "route_worker",
+        "phases": [
+          "classify",
+          "route",
+          "worker",
+          "present"
+        ],
+        "replan_count": 0,
+        "slot_retry_count": 0
+      }
+    },
+    "plan": {
+      "browser": {
+        "needed": false
+      },
+      "confidence": "high",
+      "entities": [
+        {
+          "canonical_name": "Test BP",
+          "kind": "blueprint"
+        }
+      ],
+      "intent": "facts",
+      "mcp_steps": [
+        {
+          "args": {
+            "text": "Test BP"
+          },
+          "tool": "sc_resolve_name"
+        },
+        {
+          "args": {},
+          "tool": "sc_entity_facts"
+        }
+      ],
+      "path": "mcp_only",
+      "reason": "静态实体事实走本地库",
+      "stop_if": "facts 已够答则不要开浏览器"
+    },
+    "answer": {
+      "answer_draft": "【供 Agent 深度整理】蓝图获取/制造：按 evidence.acquisition 组织成文；shop_buyable=unknown 时说明无商店报价、勿断言绝对买不到；有 missions/materials 则引用；刷点/掉率/矿点库无则明说，勿编造。\n实体：Test BP。\n商店报价：本地未找到（shop_buyable=unknown）。\n制造材料：Agricium 1.5 SCU（本地无市场报价）、Bexalite 2 SCU（本地无市场报价）。\n资源类刷点/矿点：库未收录。\n版本参考 Live 4.10.3。",
+      "browser": {
+        "needed": false
+      },
+      "confidence": "high",
+      "detail_available": false,
+      "evidence": {
+        "acquisition": {
+          "hint_zh": "本地仅见蓝图/奖励记录，未找到商店报价",
+          "materials": [
+            {
+              "ingredient_kind": "resource",
+              "missing_price": true,
+              "name": "Agricium",
+              "qty": 1.5,
+              "unit": "SCU"
+            },
+            {
+              "ingredient_kind": "resource",
+              "missing_price": true,
+              "name": "Bexalite",
+              "qty": 2,
+              "unit": "SCU"
+            }
+          ],
+          "missing": [],
+          "missions": [],
+          "mode": "blueprint_reward",
+          "pool": null,
+          "shop_buyable": "unknown"
+        },
+        "docs": [],
+        "entities": [
+          {
+            "canonical_name": "Test BP",
+            "kind": "blueprint"
+          }
+        ],
+        "facts": [
+          {
+            "game_version": "scw-blueprint-live",
+            "key": "craft_time_seconds",
+            "key_zh": "craft_time_seconds",
+            "source": "scw_blueprint",
+            "unit": "s",
+            "value_num": 60,
+            "value_text": null
+          }
+        ],
+        "material_price_missing": [
+          "Agricium",
+          "Bexalite"
+        ],
+        "missing": [],
+        "prices": [],
+        "reasoning_hint": "蓝图获取/制造：按 evidence.acquisition 组织成文；shop_buyable=unknown 时说明无商店报价、勿断言绝对买不到；有 missions/materials 则引用；刷点/掉率/矿点库无则明说，勿编造。",
+        "relations": [
+          {
+            "from_name": "Test BP",
+            "qty": 1.5,
+            "rel_type": "blueprint_requires",
+            "to_name": "Agricium"
+          },
+          {
+            "from_name": "Test BP",
+            "qty": 2,
+            "rel_type": "blueprint_requires",
+            "to_name": "Bexalite"
+          }
+        ]
+      },
+      "follow_ups": null,
+      "intent": "facts",
+      "live_game_version": "4.10.3",
+      "path": "mcp_only",
+      "plan": {
+        "browser": {
+          "needed": false
+        },
+        "confidence": "high",
+        "entities": [
+          {
+            "canonical_name": "Test BP",
+            "kind": "blueprint"
+          }
+        ],
+        "intent": "facts",
+        "mcp_steps": [
+          {
+            "args": {
+              "text": "Test BP"
+            },
+            "tool": "sc_resolve_name"
+          },
+          {
+            "args": {},
+            "tool": "sc_entity_facts"
+          }
+        ],
+        "path": "mcp_only",
+        "reason": "静态实体事实走本地库",
+        "stop_if": "facts 已够答则不要开浏览器"
+      }
+    }
+  },
+  {
+    "question": "Carrack 改装方案",
+    "ask": {
+      "answer_blocks": {
+        "facts": [
+          {
+            "label": "实体",
+            "value": "Anvil Carrack"
+          },
+          {
+            "label": "类型",
+            "value": "ship"
+          },
+          {
+            "label": "career",
+            "value": "Exploration"
+          },
+          {
+            "label": "career_zh",
+            "value": "勘探"
+          },
+          {
+            "label": "cargo_scu",
+            "value": "456"
+          },
+          {
+            "label": "foci",
+            "value": "Exploration, Cargo"
+          },
+          {
+            "label": "foci_zh",
+            "value": "勘探, 运输"
+          },
+          {
+            "label": "manufacturer",
+            "value": "Anvil Aerospace"
+          }
+        ],
+        "headline": "实体: Anvil Carrack",
+        "sources": [
+          "sc_entity_facts",
+          "sc_resolve_name"
+        ],
+        "version": "4.10.3"
+      },
+      "answer_draft": "实体: Anvil Carrack。\n- 实体: Anvil Carrack\n- 类型: ship\n- career: Exploration\n- career_zh: 勘探\n- cargo_scu: 456\n- foci: Exploration, Cargo\n- foci_zh: 勘探, 运输\n- manufacturer: Anvil Aerospace\n\n版本对照 Live 4.10.3。\n改装：以下为本地静态/主流对照脚手架；需要 Erkul 计算器时请先确认后再打开。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Anvil Carrack",
+            "kind": "ship",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Anvil Carrack"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": true,
+          "stale": false
+        },
+        "verification_ok": false,
+        "verify_sources": [
+          {
+            "search_term": "Anvil Carrack",
+            "site_name": "Erkul Browse",
+            "url": "https://erkul.games/browse"
+          }
+        ]
+      },
+      "browser": {
+        "handoff_to_user": true,
+        "leave_open": true,
+        "needed": true,
+        "search_term": "Anvil Carrack",
+        "site": "erkul",
+        "start_url": "https://erkul.games/browse",
+        "wait_confirm": true
+      },
+      "evidence": [
+        {
+          "data": [
+            {
+              "canonical_name": "Anvil Carrack",
+              "display_zh": "",
+              "game_version": "scw-live",
+              "is_ambiguous": 0,
+              "kind": "ship",
+              "match_rank": 0,
+              "matched_alias": "Anvil Carrack",
+              "matched_lang": "en",
+              "primary_source": "",
+              "slug": "carrack",
+              "sources": null,
+              "uuid": "scw-ship-u-carrack"
+            }
+          ],
+          "meta": {},
+          "ok": true,
+          "tool": "sc_resolve_name"
+        },
+        {
+          "data": {
+            "aliases": [
+              {
+                "alias": "Anvil Carrack",
+                "lang": "en",
+                "source": "scw_api"
+              },
+              {
+                "alias": "Carrack",
+                "lang": "en",
+                "source": "scw_api"
+              },
+              {
+                "alias": "carrack",
+                "lang": "en",
+                "source": "scw_api"
+              },
+              {
+                "alias": "卡拉克",
+                "lang": "zh",
+                "source": "seed"
+              }
+            ],
+            "detail": "compact",
+            "docs": [
+              {
+                "game_version": "wiki-live",
+                "source": "starcitizen_tools",
+                "summary": "The Anvil Carrack is a multi-crew exploration ship with a 456 SCU cargo hold.",
+                "title": "Anvil Carrack",
+                "url": "https://example.invalid/carrack"
+              }
+            ],
+            "entity": {
+              "canonical_name": "Anvil Carrack",
+              "display_zh": "",
+              "game_version": "scw-live",
+              "kind": "ship",
+              "primary_source": "",
+              "slug": "carrack",
+              "uuid": "scw-ship-u-carrack"
+            },
+            "facts": [
+              {
+                "game_version": "scw-live",
+                "key": "career",
+                "source": "scw_api",
+                "unit": null,
+                "value_num": null,
+                "value_text": "Exploration"
+              },
+              {
+                "game_version": "scw-live",
+                "key": "career_zh",
+                "source": "scw_api",
+                "unit": null,
+                "value_num": null,
+                "value_text": "勘探"
+              },
+              {
+                "game_version": "scw-live",
+                "key": "cargo_scu",
+                "source": "scw_api",
+                "unit": "SCU",
+                "value_num": 456,
+                "value_text": null
+              },
+              {
+                "game_version": "scw-live",
+                "key": "foci",
+                "source": "scw_api",
+                "unit": null,
+                "value_num": null,
+                "value_text": "Exploration, Cargo"
+              },
+              {
+                "game_version": "scw-live",
+                "key": "foci_zh",
+                "source": "scw_api",
+                "unit": null,
+                "value_num": null,
+                "value_text": "勘探, 运输"
+              },
+              {
+                "game_version": "scw-live",
+                "key": "manufacturer",
+                "source": "scw_api",
+                "unit": null,
+                "value_num": null,
+                "value_text": "Anvil Aerospace"
+              },
+              {
+                "game_version": "scw-live",
+                "key": "manufacturer_code",
+                "source": "scw_api",
+                "unit": null,
+                "value_num": null,
+                "value_text": "ANVL"
+              },
+              {
+                "game_version": "scw-live",
+                "key": "production_status",
+                "source": "scw_api",
+                "unit": null,
+                "value_num": null,
+                "value_text": "Flight Ready"
+              },
+              {
+                "game_version": "scw-live",
+                "key": "size",
+                "source": "scw_api",
+                "unit": null,
+                "value_num": null,
+                "value_text": "Large"
+              },
+              {
+                "game_version": "scw-live",
+                "key": "size_zh",
+                "source": "scw_api",
+                "unit": null,
+                "value_num": null,
+                "value_text": "大"
+              },
+              {
+                "game_version": "scw-live",
+                "key": "type",
+                "source": "scw_api",
+                "unit": null,
+                "value_num": null,
+                "value_text": "Exploration"
+              }
+            ],
+            "relations": [],
+            "sources": [
+              {
+                "match_rule": "legacy_projection",
+                "source": "scw_api"
+              },
+              {
+                "match_rule": "legacy_projection",
+                "source": "seed"
+              },
+              {
+                "match_rule": "legacy_projection",
+                "source": "starcitizen_tools"
+              }
+            ]
+          },
+          "meta": {
+            "as_of": "4.10.3",
+            "game_version": "scw-live",
+            "stale": false,
+            "version_comparable": false
+          },
+          "ok": true,
+          "tool": "sc_entity_facts"
+        }
+      ],
+      "follow_ups": [
+        "确认后打开 erkul",
+        "只要本地结论"
+      ],
+      "meta": {
+        "as_of": "4.10.3",
+        "game_versions": [
+          "scw-live"
+        ],
+        "sources": [
+          "sc_entity_facts",
+          "sc_resolve_name"
+        ],
+        "stale": false,
+        "stale_sources": []
+      },
+      "ok": true,
+      "path": "mcp_then_browser",
+      "primary": "loadout",
+      "slots": {
+        "query_shape": "EntityLookup",
+        "ship": "Anvil Carrack"
+      },
+      "status": "awaiting_user",
+      "trace": {
+        "events": [
+          {
+            "decision": "route_worker",
+            "phase": "classify",
+            "reason": "loadout"
+          },
+          {
+            "decision": "route_ok",
+            "phase": "route",
+            "reason": "loadout"
+          },
+          {
+            "decision": "worker_ok",
+            "phase": "worker",
+            "reason": "loadout"
+          },
+          {
+            "decision": "present",
+            "phase": "present",
+            "reason": "awaiting_user"
+          }
+        ],
+        "mode": "route_worker",
+        "phases": [
+          "classify",
+          "route",
+          "worker",
+          "present"
+        ],
+        "replan_count": 0,
+        "slot_retry_count": 0
+      }
+    },
+    "plan": {
+      "action_rule": "loadout",
+      "browser": {
+        "do_not": [
+          "open /auth",
+          "/settings",
+          "wander other sites first",
+          "open calculator before community answer unless user confirmed"
+        ],
+        "extract": [
+          "community recommended loadout",
+          "selected ship",
+          "DPS summary",
+          "shield / power notes"
+        ],
+        "handoff_to_user": true,
+        "leave_open": true,
+        "max_actions": 8,
+        "needed": true,
+        "resources": [
+          {
+            "kind": "tool",
+            "title": "Erkul Browse",
+            "url": "https://erkul.games/browse"
+          }
+        ],
+        "search_term": "Anvil Carrack",
+        "site": "erkul",
+        "start_url": "https://erkul.games/browse",
+        "wait_confirm": true
+      },
+      "confidence": "high",
+      "entities": [
+        {
+          "canonical_name": "Anvil Carrack",
+          "kind": "ship"
+        }
+      ],
+      "intent": "loadout_calc",
+      "mcp_steps": [
+        {
+          "args": {
+            "text": "Anvil Carrack"
+          },
+          "tool": "sc_resolve_name"
+        },
+        {
+          "args": {},
+          "tool": "sc_entity_facts"
+        }
+      ],
+      "path": "mcp_then_browser",
+      "reason": "改装先社区主流成文；确认后再开 Erkul 计算器",
+      "stop_if": "若用户只要静态参数（货舱/硬点），答完 facts 即停，不开浏览器"
+    },
+    "answer": {
+      "answer_draft": "Anvil Carrack 改装：先给 Erkul 社区推荐或出厂主流方案（静态参考：career=Exploration。本地静态可作对照）。不要一上来开计算器；成文后再问是否打开 Erkul Browse/计算器；用户确认后打开并 leave_open。\n参考：\n- Erkul Browse：https://erkul.games/browse",
+      "browser": {
+        "do_not": [
+          "open /auth",
+          "/settings",
+          "wander other sites first",
+          "open calculator before community answer unless user confirmed"
+        ],
+        "extract": [
+          "community recommended loadout",
+          "selected ship",
+          "DPS summary",
+          "shield / power notes"
+        ],
+        "handoff_to_user": true,
+        "leave_open": true,
+        "max_actions": 8,
+        "needed": true,
+        "resources": [
+          {
+            "kind": "tool",
+            "title": "Erkul Browse",
+            "url": "https://erkul.games/browse"
+          }
+        ],
+        "search_term": "Anvil Carrack",
+        "site": "erkul",
+        "start_url": "https://erkul.games/browse",
+        "wait_confirm": true
+      },
+      "confidence": "medium",
+      "detail_available": true,
+      "evidence": {
+        "docs": [],
+        "entities": [
+          {
+            "canonical_name": "Anvil Carrack",
+            "kind": "ship"
+          }
+        ],
+        "facts": [
+          {
+            "game_version": "scw-live",
+            "key": "career",
+            "key_zh": "职业",
+            "source": "scw_api",
+            "unit": null,
+            "value_num": null,
+            "value_text": "Exploration"
+          },
+          {
+            "game_version": "scw-live",
+            "key": "career_zh",
+            "key_zh": "career_zh",
+            "source": "scw_api",
+            "unit": null,
+            "value_num": null,
+            "value_text": "勘探"
+          },
+          {
+            "game_version": "scw-live",
+            "key": "cargo_scu",
+            "key_zh": "货舱",
+            "source": "scw_api",
+            "unit": "SCU",
+            "value_num": 456,
+            "value_text": null
+          },
+          {
+            "game_version": "scw-live",
+            "key": "foci",
+            "key_zh": "定位",
+            "source": "scw_api",
+            "unit": null,
+            "value_num": null,
+            "value_text": "Exploration, Cargo"
+          },
+          {
+            "game_version": "scw-live",
+            "key": "foci_zh",
+            "key_zh": "foci_zh",
+            "source": "scw_api",
+            "unit": null,
+            "value_num": null,
+            "value_text": "勘探, 运输"
+          }
+        ],
+        "missing": [],
+        "prices": [],
+        "relations": []
+      },
+      "follow_ups": [
+        "按社区主流推荐改装",
+        "打开 Erkul 自己改",
+        "只要静态参数",
+        "要用浏览器打开推荐教程吗？"
+      ],
+      "intent": "loadout_calc",
+      "live_game_version": "4.10.3",
+      "path": "mcp_then_browser",
+      "plan": {
+        "action_rule": "loadout",
+        "browser": {
+          "do_not": [
+            "open /auth",
+            "/settings",
+            "wander other sites first",
+            "open calculator before community answer unless user confirmed"
+          ],
+          "extract": [
+            "community recommended loadout",
+            "selected ship",
+            "DPS summary",
+            "shield / power notes"
+          ],
+          "handoff_to_user": true,
+          "leave_open": true,
+          "max_actions": 8,
+          "needed": true,
+          "resources": [
+            {
+              "kind": "tool",
+              "title": "Erkul Browse",
+              "url": "https://erkul.games/browse"
+            }
+          ],
+          "search_term": "Anvil Carrack",
+          "site": "erkul",
+          "start_url": "https://erkul.games/browse",
+          "wait_confirm": true
+        },
+        "confidence": "high",
+        "entities": [
+          {
+            "canonical_name": "Anvil Carrack",
+            "kind": "ship"
+          }
+        ],
+        "intent": "loadout_calc",
+        "mcp_steps": [
+          {
+            "args": {
+              "text": "Anvil Carrack"
+            },
+            "tool": "sc_resolve_name"
+          },
+          {
+            "args": {},
+            "tool": "sc_entity_facts"
+          }
+        ],
+        "path": "mcp_then_browser",
+        "reason": "改装先社区主流成文；确认后再开 Erkul 计算器",
+        "stop_if": "若用户只要静态参数（货舱/硬点），答完 facts 即停，不开浏览器"
+      }
+    }
+  },
+  {
+    "question": "黄金在 Checkmate 什么价",
+    "ask": {
+      "answer_blocks": {
+        "facts": [
+          {
+            "label": "实体",
+            "value": "Gold"
+          },
+          {
+            "label": "类型",
+            "value": "commodity"
+          },
+          {
+            "label": "实体",
+            "value": "Checkmate"
+          },
+          {
+            "label": "类型",
+            "value": "terminal"
+          },
+          {
+            "label": "报价",
+            "value": "Area 18 TDD 9500"
+          },
+          {
+            "label": "报价",
+            "value": "Checkmate 8800"
+          },
+          {
+            "label": "报价",
+            "value": "Checkmate 8800"
+          },
+          {
+            "label": "报价",
+            "value": "Checkmate 9100"
+          }
+        ],
+        "headline": "实体: Gold",
+        "sources": [
+          "sc_best_prices",
+          "sc_entity_facts",
+          "sc_resolve_name",
+          "sc_terminal_prices"
+        ],
+        "version": "4.10.3"
+      },
+      "answer_draft": "实体: Gold。\n- 实体: Gold\n- 类型: commodity\n- 实体: Checkmate\n- 类型: terminal\n- 报价: Area 18 TDD 9500\n- 报价: Checkmate 8800\n- 报价: Checkmate 8800\n- 报价: Checkmate 9100\n\n版本对照 Live 4.10.3。",
+      "audit": {
+        "bound_entities": [
+          {
+            "canonical_name": "Gold",
+            "kind": "commodity",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Gold"
+          },
+          {
+            "canonical_name": "Checkmate",
+            "kind": "location",
+            "match_source": "route.entities_by_kind",
+            "raw_term": "Checkmate"
+          },
+          {
+            "canonical_name": "Checkmate",
+            "kind": "terminal",
+            "match_source": "sc_resolve_name",
+            "raw_term": "Checkmate"
+          }
+        ],
+        "filter_audit": {},
+        "freshness_gate": {
+          "game_version": "4.10.3",
+          "needs_live_verify": false,
+          "stale": false
+        },
+        "verification_ok": true
+      },
+      "browser": {
+        "handoff_to_user": false,
+        "leave_open": false,
+        "needed": false,
+        "wait_confirm": false
+      },
+      "evidence": [
+        {
+          "augmented": true,
+          "data": {
+            "aliases": [
+              {
+                "alias": "Checkmate",
+                "lang": "en",
+                "source": "scmdb"
+              }
+            ],
+            "detail": "compact",
+            "docs": [],
+            "entity": {
+              "canonical_name": "Checkmate",
+              "display_zh": "",
+              "game_version": "4.10.3-live.13220821",
+              "kind": "location",
+              "primary_source": "",
+              "slug": null,
+              "uuid": "scmdb-loc-loc-checkmate"
+            },
+            "facts": [
+              {
+                "game_version": "4.10.3-live.13220821",
+                "key": "location_type",
+                "source": "scmdb",
+                "unit": null,
+                "value_num": null,
+                "value_text": "Station"
+              },
+              {
+                "game_version": "4.10.3-live.13220821",
+                "key": "system",
+                "source": "scmdb",
+                "unit": null,
+                "value_num": null,
+                "value_text": "Pyro"
+              }
+            ],
+            "relations": [
+              {
+                "from_kind": "mission",
+                "from_name": "Bit Zeros Ship Heist",
+                "game_version": "4.10.3-live.13220821",
+                "qty": null,
+                "rel_type": "mission_location",
+                "source": "scmdb",
+                "to_kind": "location",
+                "to_name": "Checkmate"
+              }
+            ],
+            "sources": [
+              {
+                "match_rule": "legacy_projection",
+                "source": "scmdb"
+              }
+            ]
+          },
+          "evidence_weight": 1,
+          "meta": {
+            "as_of": "4.10.3",
+            "game_version": "4.10.3-live.13220821",
+            "stale": false,
+            "version_comparable": true
+          },
+          "ok": true,
+          "tool": "sc_entity_facts"
+        },
+        {
+          "augmented": true,
+          "data": {
+            "aliases": [
+              {
+                "alias": "Gold",
+                "lang": "en",
+                "source": "uex"
+              },
+              {
+                "alias": "黄金",
+                "lang": "zh",
+                "source": "seed"
+              }
+            ],
+            "detail": "compact",
+            "docs": [],
+            "entity": {
+              "canonical_name": "Gold",
+              "display_zh": "",
+              "game_version": "4.10.3",
+              "kind": "commodity",
+              "primary_source": "",
+              "slug": "gold",
+              "uuid": "uex-commodity-10"
+            },
+            "facts": [],
+            "prices_summary": {
+              "as_of": "4.10.3",
+              "buy": {
+                "as_of": "4.10.3",
+                "game_version": "4.10.3",
+                "price": 7000,
+                "reported_at": "",
+                "scu_available": 100,
+                "source": "uex",
+                "stale": false,
+                "terminal": "Area 18 TDD",
+                "version_comparable": true
+              },
+              "sell": {
+                "as_of": "4.10.3",
+                "game_version": "4.10.3",
+                "price": 9500,
+                "reported_at": "",
+                "scu_available": 100,
+                "source": "uex",
+                "stale": false,
+                "terminal": "Area 18 TDD",
+                "version_comparable": true
+              }
+            },
+            "relations": [],
+            "sources": [
+              {
+                "match_rule": "legacy_projection",
+                "source": "seed"
+              },
+              {
+                "match_rule": "legacy_projection",
+                "source": "uex"
+              }
+            ]
+          },
+          "evidence_weight": 1,
+          "meta": {
+            "as_of": "4.10.3",
+            "game_version": "4.10.3",
+            "stale": false,
+            "version_comparable": true
+          },
+          "ok": true,
+          "tool": "sc_entity_facts"
+        },
+        {
+          "data": [
+            {
+              "canonical_name": "Checkmate",
+              "display_zh": "",
+              "game_version": "4.10.3",
+              "is_ambiguous": 0,
+              "kind": "terminal",
+              "match_rank": 0,
+              "matched_alias": "Checkmate",
+              "matched_lang": "en",
+              "primary_source": "",
+              "slug": "CHK",
+              "sources": null,
+              "uuid": "uex-terminal-2"
+            }
+          ],
+          "meta": {},
+          "ok": true,
+          "tool": "sc_resolve_name"
+        },
+        {
+          "data": [
+            {
+              "canonical_name": "Gold",
+              "display_zh": "",
+              "game_version": "4.10.3",
+              "is_ambiguous": 0,
+              "kind": "commodity",
+              "match_rank": 0,
+              "matched_alias": "Gold",
+              "matched_lang": "en",
+              "primary_source": "",
+              "slug": "gold",
+              "sources": null,
+              "uuid": "uex-commodity-10"
+            }
+          ],
+          "meta": {},
+          "ok": true,
+          "tool": "sc_resolve_name"
+        },
+        {
+          "data": [
+            {
+              "commodity": "Gold",
+              "game_version": "4.10.3",
+              "price": 8800,
+              "reported_at": null,
+              "scu_available": 80,
+              "side": "sell",
+              "source": "uex",
+              "terminal": "Checkmate"
+            },
+            {
+              "commodity": "Quantanium",
+              "game_version": "4.10.3",
+              "price": 9100,
+              "reported_at": null,
+              "scu_available": 60,
+              "side": "sell",
+              "source": "uex",
+              "terminal": "Checkmate"
+            }
+          ],
+          "meta": {
+            "as_of": "4.10.3",
+            "game_version": "4.10.3",
+            "source": "uex",
+            "stale": false,
+            "version_comparable": true
+          },
+          "ok": true,
+          "tool": "sc_terminal_prices"
+        },
+        {
+          "data": [
+            {
+              "commodity": "Gold",
+              "game_version": "4.10.3",
+              "price": 9500,
+              "reported_at": null,
+              "scu_available": 100,
+              "side": "sell",
+              "source": "uex",
+              "terminal": "Area 18 TDD"
+            },
+            {
+              "commodity": "Gold",
+              "game_version": "4.10.3",
+              "price": 8800,
+              "reported_at": null,
+              "scu_available": 80,
+              "side": "sell",
+              "source": "uex",
+              "terminal": "Checkmate"
+            }
+          ],
+          "meta": {
+            "as_of": "4.10.3",
+            "game_version": "4.10.3",
+            "source": "uex",
+            "stale": false,
+            "version_comparable": true
+          },
+          "ok": true,
+          "tool": "sc_best_prices"
+        }
+      ],
+      "meta": {
+        "as_of": "4.10.3",
+        "game_versions": [
+          "4.10.3",
+          "4.10.3-live.13220821"
+        ],
+        "sources": [
+          "sc_best_prices",
+          "sc_entity_facts",
+          "sc_entity_facts",
+          "sc_resolve_name",
+          "sc_resolve_name",
+          "sc_terminal_prices"
+        ],
+        "stale": false,
+        "stale_sources": []
+      },
+      "ok": true,
+      "path": "mcp_only",
+      "primary": "trade",
+      "slots": {
+        "commodity": "Gold",
+        "location": "Checkmate",
+        "query_shape": "CompositeChain",
+        "side": "sell",
+        "terminal": "Checkmate"
+      },
+      "status": "completed",
+      "trace": {
+        "events": [
+          {
+            "decision": "route_worker",
+            "phase": "classify",
+            "reason": "trade"
+          },
+          {
+            "decision": "route_ok",
+            "phase": "route",
+            "reason": "trade"
+          },
+          {
+            "decision": "worker_ok",
+            "phase": "worker",
+            "reason": "trade"
+          },
+          {
+            "decision": "present",
+            "phase": "present",
+            "reason": "completed"
+          }
+        ],
+        "mode": "route_worker",
+        "phases": [
+          "classify",
+          "route",
+          "worker",
+          "present"
+        ],
+        "replan_count": 0,
+        "slot_retry_count": 0
+      }
+    },
+    "plan": {
+      "browser": {
+        "needed": false
+      },
+      "confidence": "high",
+      "entities": [
+        {
+          "canonical_name": "Checkmate",
+          "kind": "terminal"
+        },
+        {
+          "canonical_name": "Gold",
+          "kind": "commodity",
+          "zh": "黄金"
+        },
+        {
+          "canonical_name": "Checkmate",
+          "kind": "location"
+        }
+      ],
+      "intent": "prices",
+      "mcp_steps": [
+        {
+          "args": {
+            "text": "Checkmate"
+          },
+          "tool": "sc_resolve_name"
+        },
+        {
+          "args": {
+            "commodity": "Checkmate",
+            "side": "sell"
+          },
+          "tool": "sc_best_prices"
+        }
+      ],
+      "path": "mcp_only",
+      "reason": "物价走本地 UEX 快照",
+      "stop_if": "有报价则不要开浏览器"
+    },
+    "answer": {
+      "answer_draft": "【供 Agent 深度整理】有本地证据时：结合 answer_draft 与 evidence 做深度整理，写成更详细的玩家可读说明（结论、分点/小表、版本来源、操作含义）；数值与店名等只能来自证据，勿编造未收录字段。\nGold sell 较优：Checkmate 约 8800 aUEC（Live 4.10.3）。",
+      "browser": {
+        "needed": false
+      },
+      "confidence": "high",
+      "detail_available": false,
+      "evidence": {
+        "docs": [],
+        "entities": [
+          {
+            "canonical_name": "Checkmate",
+            "kind": "terminal"
+          },
+          {
+            "canonical_name": "Gold",
+            "kind": "commodity",
+            "zh": "黄金"
+          },
+          {
+            "canonical_name": "Checkmate",
+            "kind": "location"
+          }
+        ],
+        "facts": [],
+        "missing": [],
+        "prices": [
+          {
+            "commodity": "Gold",
+            "game_version": "4.10.3",
+            "price": 8800,
+            "side": "sell",
+            "source": "uex",
+            "terminal": "Checkmate"
+          }
+        ],
+        "reasoning_hint": "有本地证据时：结合 answer_draft 与 evidence 做深度整理，写成更详细的玩家可读说明（结论、分点/小表、版本来源、操作含义）；数值与店名等只能来自证据，勿编造未收录字段。",
+        "relations": []
+      },
+      "follow_ups": [],
+      "intent": "prices",
+      "live_game_version": "4.10.3",
+      "path": "mcp_only",
+      "plan": {
+        "browser": {
+          "needed": false
+        },
+        "confidence": "high",
+        "entities": [
+          {
+            "canonical_name": "Checkmate",
+            "kind": "terminal"
+          },
+          {
+            "canonical_name": "Gold",
+            "kind": "commodity",
+            "zh": "黄金"
+          },
+          {
+            "canonical_name": "Checkmate",
+            "kind": "location"
+          }
+        ],
+        "intent": "prices",
+        "mcp_steps": [
+          {
+            "args": {
+              "text": "Checkmate"
+            },
+            "tool": "sc_resolve_name"
+          },
+          {
+            "args": {
+              "commodity": "Checkmate",
+              "side": "sell"
+            },
+            "tool": "sc_best_prices"
+          }
+        ],
+        "path": "mcp_only",
+        "reason": "物价走本地 UEX 快照",
+        "stop_if": "有报价则不要开浏览器"
       }
     }
   }

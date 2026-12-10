@@ -101,6 +101,7 @@ type AskResult struct {
 	FollowUps    []string         `json:"follow_ups,omitempty"`
 	Trace        TraceSummary     `json:"trace"`
 	Error        *AskError        `json:"error,omitempty"`
+	Audit        *AuditReport     `json:"audit,omitempty"`
 }
 
 // Policy holds hard limits for the state machine.
@@ -159,6 +160,15 @@ type State struct {
 	SlotRetryCount int
 	RetryKind      string // replan | slot_retry | ""
 	Trace          []TraceEvent
+
+	// Audit tracking: constraints captured before any relaxation plus the
+	// slots the retry policy actually removed.
+	RequestedConstraints map[string]any
+	RelaxedConstraints   []string
+	FallbackNotes        []string
+	Audit                *AuditReport
+
+	TradeProfit map[string]any // deterministic trade calculator output
 
 	projDraft string // internal projector draft between buildBlocks and buildDraft
 	startedAt time.Time

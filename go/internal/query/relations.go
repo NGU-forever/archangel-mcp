@@ -439,79 +439,9 @@ func BlueprintChainByID(db *sql.DB, bpID int64) (map[string]any, error) {
 	craftLabel := anyx.String(lookupFactValue(facts, "craft_time_label"))
 	poolName := anyx.String(lookupFactValue(facts, "pool_name"))
 
-	type material struct {
-		Name           string
-		Qty            *float64
-		Unit           string
-		IngredientKind string
-		EntityID       int64
-	}
-	var materials []material
-	rows, err := db.Query(`
-		SELECT te.id, te.canonical_name, rel.qty, COALESCE(rel.meta_json, '') AS meta_json
-		FROM relations rel JOIN entities te ON te.id = rel.to_id
-		WHERE rel.from_id = ? AND rel.rel_type = 'blueprint_requires'
-		ORDER BY te.canonical_name
-	`, bpID)
+	mats, missing, err := LoadBlueprintMaterials(db, bpID)
 	if err != nil {
 		return nil, err
-	}
-	raw, err := scanMaps(rows)
-	rows.Close()
-	if err != nil {
-		return nil, err
-	}
-	for _, r := range raw {
-		m := material{Name: anyx.String(r["canonical_name"]), EntityID: asInt64(r["id"]), Unit: "SCU", IngredientKind: "resource"}
-		if r["qty"] != nil {
-			q := anyx.Float(r["qty"])
-			m.Qty = &q
-		}
-		if meta := anyx.String(r["meta_json"]); meta != "" {
-			var parsed map[string]any
-			if json.Unmarshal([]byte(meta), &parsed) == nil {
-				if u := anyx.String(parsed["unit"]); u != "" {
-					m.Unit = u
-				}
-				if k := anyx.String(parsed["ingredient_kind"]); k != "" {
-					m.IngredientKind = k
-				}
-			}
-		}
-		materials = append(materials, m)
-	}
-	live, _ := LiveGameVersion(db)
-	mats := make([]map[string]any, 0, len(materials))
-	missing := []string{}
-	for _, m := range materials {
-		var qty any
-		if m.Qty != nil {
-			qty = *m.Qty
-		}
-		entry := map[string]any{
-			"name": m.Name, "qty": qty, "unit": m.Unit, "ingredient_kind": m.IngredientKind,
-			"entity_id": m.EntityID,
-		}
-		var price float64
-		var terminal, gv, reported string
-		err := db.QueryRow(`
-			SELECT p.price, t.canonical_name, p.game_version, COALESCE(p.reported_at, '')
-			FROM prices p JOIN entities t ON t.id = p.terminal_entity_id
-			WHERE p.commodity_entity_id = ? AND p.side = 'buy'
-			ORDER BY p.price ASC LIMIT 1
-		`, m.EntityID).Scan(&price, &terminal, &gv, &reported)
-		if err == nil {
-			entry["best_buy_price"] = price
-			entry["best_buy_terminal"] = terminal
-			entry["price_source"] = "uex"
-			entry["price_game_version"] = gv
-			entry["price_stale"] = IsStaleVsLive(live, gv)
-			entry["price_reported_at"] = reported
-		} else {
-			entry["missing_price"] = true
-			missing = append(missing, m.Name)
-		}
-		mats = append(mats, entry)
 	}
 	missions, err := missionsForBlueprintPool(db, bpID, poolName)
 	if err != nil {
@@ -549,8 +479,9 @@ func BlueprintChainByID(db *sql.DB, bpID int64) (map[string]any, error) {
 			"pool_name": poolName,
 			"missions":  missions,
 		},
-		"materials": mats,
-		"missing":   missing,
+		"materials":    mats,
+		"missing":      missing,
+		"cost_summary": ComputeBlueprintCostSummary(mats),
 	}, nil
 }
 

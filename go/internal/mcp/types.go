@@ -8,10 +8,12 @@ type ResolveNameIn struct {
 }
 
 type BestPricesIn struct {
-	Commodity string `json:"commodity" jsonschema:"Commodity name (CN/EN/alias)"`
-	Side      string `json:"side,omitempty" jsonschema:"buy or sell; default sell"`
-	System    string `json:"system,omitempty" jsonschema:"Optional star system filter (Stanton/Pyro/Nyx or 中文)"`
-	Limit     int    `json:"limit,omitempty" jsonschema:"Max rows; default 10"`
+	Commodity string  `json:"commodity" jsonschema:"Commodity name (CN/EN/alias)"`
+	Side      string  `json:"side,omitempty" jsonschema:"buy or sell; default sell"`
+	System    string  `json:"system,omitempty" jsonschema:"Optional star system filter (Stanton/Pyro/Nyx or 中文)"`
+	Limit     int     `json:"limit,omitempty" jsonschema:"Max rows; default 10"`
+	CargoSCU  float64 `json:"cargo_scu,omitempty" jsonschema:"Optional cargo capacity in SCU; computes trade_profit in meta"`
+	MaxBudget float64 `json:"max_budget,omitempty" jsonschema:"Optional capital budget in aUEC; caps affordable SCU in trade_profit"`
 }
 
 type TerminalPricesIn struct {

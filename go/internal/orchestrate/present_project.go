@@ -25,6 +25,7 @@ type EvidenceProjector interface {
 
 var projectors = []EvidenceProjector{
 	missionProjector{},
+	tradeProjector{},
 	dataToolProjector{},
 }
 

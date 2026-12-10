@@ -167,7 +167,7 @@ func Consolidate(conn *sql.DB, opts ConsolidateOptions) (ConsolidateResult, erro
 			return fmt.Errorf("loc dictionary: %w", err)
 		}
 		stage("dictionary")
-		if err := materializeServing(tx); err != nil {
+		if err := materializeServing(tx, opts.RepoRoot); err != nil {
 			return fmt.Errorf("materialize serving: %w", err)
 		}
 		stage("serving")

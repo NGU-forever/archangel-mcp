@@ -24,7 +24,7 @@ func registerOrchestrationTools(server *mcp.Server, d serverDeps) {
 func registerAskTool(server *mcp.Server, d serverDeps) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "sc_ask",
-		Description: "Default one-shot Star Citizen entry: classify, route, execute local evidence tools, retry once when safe, and return a Chinese draft plus browser gate. Chitchat/greetings return status=not_fact with no draft: reply conversationally, do not cite the DB.",
+		Description: "Default one-shot Star Citizen entry: classify, route, execute local evidence tools, retry once when safe, and return answer_draft + evidence + structured audit + browser gate. Read audit before answering: bound_entities (wrong/ambiguous entity binding), filter_audit.relaxed_or_dropped (silently weakened constraints), claim_gaps (missing fields/prices), next_calls (local re-query with the exact English canonical_name or slots), and verify_sources (targeted external check with search_term). Never trust answer_draft blindly: treat it as a draft and reconcile it with evidence + audit; if an audit field is not present, do not invent one. Chitchat/greetings return status=not_fact with no draft/audit: reply conversationally, do not cite the DB.",
 	}, func(ctx context.Context, req *mcp.CallToolRequest, input AskIn) (*mcp.CallToolResult, map[string]any, error) {
 		if d.db == nil {
 			return d.requireDB()
@@ -65,6 +65,9 @@ func registerAskTool(server *mcp.Server, d serverDeps) {
 			"browser":       res.Browser,
 			"follow_ups":    res.FollowUps,
 			"trace":         res.Trace,
+		}
+		if res.Audit != nil {
+			body["audit"] = res.Audit
 		}
 		if res.Error != nil {
 			body["error"] = res.Error

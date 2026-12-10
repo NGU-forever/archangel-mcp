@@ -13,6 +13,37 @@
 browser.wait_confirm=true 时先征得用户确认。
 ```
 
+### 验真闭环（事实题 4 步，`sc_ask` 返回后必走）
+
+1. **取证**：`sc_ask(question=用户原话)` 取本地证据；`answer_draft` 只是草稿，不是事实源。
+2. **核对 `audit`**：
+   - `bound_entities`：`canonical_name` / `kind` 是否绑对；`ambiguous_candidates` 非空先确认实体，别硬答。
+   - `filter_audit.relaxed_or_dropped`：被放宽/丢弃的条件必须在回答里明说，不能把放宽后的结果说成原条件命中。
+   - `claim_gaps`：缺失字段 / 未收录项；对应内容禁止补数字。
+   - `next_calls`：可直接照抄参数做 1–2 次本地补查。
+   - `verify_sources`：需要外校时的站点与英文 `search_term`。
+3. **按需补查 / 外校**：先按 `next_calls` 用英文标准名或明确 `slots` 本地复查；仍需实时价格、配装、版本或 `stale=true` 时，按 `verify_sources` 的 URL + `search_term` 定向核对（遵守 BrowserGate；外搜 query 含 `星际公民` / `Star Citizen` / `SC`）。
+4. **分层标注成文**：`已核实`（本地证据 + audit 无未处理项）、`快照滞后`（`stale=true`，注明快照版本）、`待 Live 确认`（外校未完成 / 源不可达）。三者可并存，不要把推测写成硬事实。
+
+### 三层证据仲裁
+
+| 层 | 来源 | 定位 | 冲突时 |
+| :--- | :--- | :--- | :--- |
+| **1 公共结构化库** | `data/sc_knowledge.sqlite`（SCW / SCMDB / UEX / Wiki / 汉化组 / 别名） | 硬事实与英文标准名锚点 | 最高；`stale` 时降级为「快照」 |
+| **2A 公共站点导航** | [SOURCES.md](SOURCES.md)、`data/community_guides.json` | 决定去哪核对 | 不提供事实数值，只提供核对入口 |
+| **2B 用户私有经验** | 本机 [TIPS.md](TIPS.md) | 个性化避坑与习惯 | 只作经验补充，不覆盖库内数值 |
+| **3 外部实时源** | Erkul / UEX / RSI / Reddit 等 | 补缺与校验陈旧项 | 按最新版本 / 时间核对，须标来源与时间 |
+
+- 数值、价格、店名、材料等硬事实以 Layer 1 为准；Layer 1 缺失或 `stale=true` 时，用 Layer 3 最新结果并标注「外部实时，截至 <日期/版本>」。
+- 实体名一律用 Layer 1 的 `canonical_name`（英文标准名）；外校搜索词优先取 `audit.verify_sources[].search_term`。
+- Layer 2B 只补打法 / 路线 / 避坑；与库冲突时以库为准，不得把个人经验写成官方数值。
+
+### 公共 / 私有边界
+
+- **公共（随仓库 / Release 分发）**：`SOURCES.md`、`data/community_guides.json`、`data/sc_knowledge.sqlite`。`SOURCES.md` 由 `ingest sync sources` 解析进 `verify_sources` 表，可整库覆盖升级。
+- **私有（仅本机）**：`TIPS.md`（`.gitignore` 已排除，不进 Release 库）、个人俗称与客户端配置。运行时按 `mtime` 热加载，只注入个人提示，不写入公共库。
+- 不要把私有 TIPS 内容写进 `SOURCES.md`、`community_guides.json` 或公共 SQLite；也不要把公共库数值写死进 `TIPS.md` 当作权威。
+
 成文原则（事实严、方案放开）：
 
 - **硬事实严格守库**：数值、价格、手续费、冷却、店名、材料、版本只能来自本地证据；未收录或单位有争议就诚实说明，`stale=true` 标注快照版本但不喧宾夺主，**绝不编造具体数字**。

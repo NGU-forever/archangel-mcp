@@ -12,7 +12,7 @@
       "description": "通过本地 MCP 服务查询《星际公民》飞船、武器、商品、任务与游戏机制资料。只读本机 SQLite，不联网。",
       "description_en": "Query a local Star Citizen knowledge base for ships, items, missions and game mechanics. Read-only SQLite, no network calls.",
       "source": "./plugins/sc-search",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "category": "game-data",
       "author": {
         "name": "NGU-forever",

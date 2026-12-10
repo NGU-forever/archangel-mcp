@@ -263,7 +263,7 @@ func tryFilterRelaxation(st *State) bool {
 		}
 		old := st.Slots[key]
 		delete(st.Slots, key)
-		st.Warnings = append(st.Warnings, "filter_relaxed: 本地无命中，已放宽 "+key+" 过滤（原值 "+formatAny(old)+"）后重试一次。")
+		st.Warnings = append(st.Warnings, relaxNote(st, "filter_relaxation", key, old))
 		return true
 	}
 	return false
@@ -326,7 +326,7 @@ func tryTerminalLocationFallback(st *State) bool {
 	_, cleaned := router.ValidateRoute(st.Primary, st.Slots)
 	st.Slots = cleaned
 	st.Primary = "other"
-	st.Warnings = append(st.Warnings, "terminal_prices_fallback: 地点 "+location+" 未命中终端报价，改为地点列表查询后重试一次。")
+	st.Warnings = append(st.Warnings, relaxNote(st, "terminal_location_fallback", "terminal->location", location))
 	return true
 }
 
@@ -344,7 +344,7 @@ func tryNarrowResolveFallback(st *State) bool {
 	if asString(st.Slots["item"]) == "" {
 		st.Slots["item"] = blueprint
 	}
-	st.Warnings = append(st.Warnings, "resolve_fallback: 蓝图窄查询未命中，改用更宽的 item/dictionary 解析后重试一次。")
+	st.Warnings = append(st.Warnings, relaxNote(st, "narrow_resolve_fallback", "blueprint->item", blueprint))
 	return true
 }
 

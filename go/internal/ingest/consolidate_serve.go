@@ -4,10 +4,11 @@ import (
 	"database/sql"
 )
 
-// materializeServing rebuilds the four read models used by the query layer.
+// materializeServing rebuilds the serving read models used by the query layer,
+// including the public verify_sources navigation parsed from SOURCES.md.
 // All joins are safe because consolidate stores at most one fact per
 // (entity_id, key).
-func materializeServing(tx *sql.Tx) error {
+func materializeServing(tx *sql.Tx, repoRoot string) error {
 	if err := materializeShipProfiles(tx); err != nil {
 		return err
 	}
@@ -20,7 +21,11 @@ func materializeServing(tx *sql.Tx) error {
 	if err := materializeLocationDirectory(tx); err != nil {
 		return err
 	}
-	return materializeCraftRelations(tx)
+	if err := materializeCraftRelations(tx); err != nil {
+		return err
+	}
+	_, err := syncSourcesTx(tx, repoRoot)
+	return err
 }
 
 func materializeShipProfiles(tx *sql.Tx) error {

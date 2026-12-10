@@ -53,6 +53,34 @@ question
   `has_any_slots` / `missing_slots` / `entity_kinds`；没有 `nodes` 的旧条目
   自动按 `tools` 降级兼容，19 个 `primary` 名称保持不变。
 
+## 宿主验真协议（Phase 4）
+
+`sc_ask` 返回 `answer_draft` 的同时透传 `audit`。**`answer_draft` 只是草稿**，宿主必须按下列 4 步闭环处理：
+
+1. **取证**：`sc_ask(question=用户原话)`；非事实题返回 `status=not_fact` 且无 `audit`，直接自然对话。
+2. **核对 `audit`**：
+   - `bound_entities`：`canonical_name` / `kind` 是否绑对；`ambiguous_candidates` 非空时先确认或改用精确名。
+   - `filter_audit.relaxed_or_dropped`：被放宽/丢弃的槽位；回答必须显式说明，不能把放宽后的结果说成原条件命中。
+   - `claim_gaps`：缺失字段 / 未收录项；对应内容禁止补数字。
+   - `next_calls`：`tool` + `args` 可直接执行，用于 1–2 次本地补查。
+   - `verify_sources`：需要外校的站点与英文 `search_term`。
+3. **补查 / 外校**：优先按 `next_calls` 用英文标准名或明确 `slots` 本地复查；仍需实时价格、配装、版本或 `stale=true` 时，按 `verify_sources` 的 URL + `search_term` 定向核对，并遵守 BrowserGate。
+4. **分层标注成文**：`已核实` / `快照滞后`（注明快照版本）/ `待 Live 确认`，不要把推测写成硬事实。
+
+| `audit` 字段 | 主要含义 | 宿主动作 |
+| :--- | :--- | :--- |
+| `bound_entities` | 实体绑定、`match_source`、歧义候选 | 绑错或歧义先确认 |
+| `filter_audit` | 请求/实际约束、`relaxed_or_dropped`、原因 | 回答里披露放宽 |
+| `claim_gaps` | 缺失字段、缺价材料、词典无属性 | 不补数字，标缺口 |
+| `freshness_gate` | `stale`、`game_version`、`stale_sources`、`needs_live_verify` | 需要时外校 |
+| `next_calls` | 可直接调用的补查建议 | 按需执行 1–2 次 |
+| `verify_sources` | 公共站点 + 英文 `search_term` | 定向外部核对 |
+| `verification_ok` | 无放宽/缺口/歧义且不需外校 | `false` 时必须按上面处理 |
+
+**三层仲裁**：Layer 1 公共结构化库（`sc_knowledge.sqlite`）是硬事实与英文标准名锚点；Layer 2A `SOURCES.md` / `community_guides.json` 只决定去哪核对；Layer 2B 本机 `TIPS.md` 只补个人经验；Layer 3 外部实时源用于补缺/校验陈旧项，须标版本与时间。冲突时数值以 Layer 1 为准，`stale=true` 时以 Layer 3 最新结果并标注「外部实时，截至 <日期/版本>」。
+
+**公共 / 私有边界**：`SOURCES.md`、`data/community_guides.json`、`data/sc_knowledge.sqlite` 为公共资产，可随 Release 分发、整库覆盖；`TIPS.md` 为用户私有（`.gitignore` 排除），仅运行时按 `mtime` 热加载，不写入公共库。`SOURCES.md` 由 `ingest sync sources` 解析进 `verify_sources`。
+
 ## 调试细粒度工具
 
 仅在调试或显式覆盖时手调：`sc_route` → `sc_worker_run`，或直接 `sc_answer`。细粒度证据工具：`sc_filter_entities` / `sc_locations` / `sc_query_relations` / `sc_blueprint_chain` / `sc_terminal_prices`（已注册到 worker 原生分发器，并已接入 `sc_ask` 的条件 DAG）。合法 `primary` 以 `sc_intents` / `intent_tools.json` 为准，勿在 Markdown 里维护第二份剧本表。

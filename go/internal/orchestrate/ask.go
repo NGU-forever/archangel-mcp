@@ -172,7 +172,9 @@ func (e *Engine) runPhase(ctx context.Context, st *State) (Phase, string, string
 		}
 		return PhaseRoute, st.RetryKind, st.Primary, nil
 	case PhasePresent:
+		attachTradeProfit(e.DB, st)
 		next := present(st)
+		st.Audit = buildAudit(e.DB, st)
 		return next, "present", st.Status, nil
 	default:
 		st.AskError = askErr(ErrInternal, "unknown phase "+string(st.Phase))
@@ -242,6 +244,7 @@ func (e *Engine) finish(st *State, traceLevel string) AskResult {
 		FollowUps:    st.FollowUps,
 		Trace:        trace,
 		Error:        st.AskError,
+		Audit:        st.Audit,
 	}
 }
 
