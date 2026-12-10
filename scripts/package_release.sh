@@ -11,6 +11,7 @@ cd "$ROOT"
 VERSION=""
 GOOS_T="${GOOS:-$(go env GOOS 2>/dev/null || uname -s | tr '[:upper:]' '[:lower:]')}"
 GOARCH_T="${GOARCH:-$(go env GOARCH 2>/dev/null || uname -m)}"
+TARGET_LABEL=""
 SKIP_BUILD=0
 BIN_IN=""
 DB_IN=""
@@ -21,6 +22,7 @@ while [[ $# -gt 0 ]]; do
     --version) VERSION="$2"; shift 2 ;;
     --goos) GOOS_T="$2"; shift 2 ;;
     --goarch) GOARCH_T="$2"; shift 2 ;;
+    --label) TARGET_LABEL="$2"; shift 2 ;;
     --skip-build) SKIP_BUILD=1; shift ;;
     --bin) BIN_IN="$2"; shift 2 ;;
     --db) DB_IN="$2"; shift 2 ;;
@@ -73,7 +75,19 @@ if [[ "$GOOS_T" == "windows" ]]; then
   BIN_NAME="sc-search.exe"
 fi
 
-STAGE="$ROOT/release-staging/sc-search-${VERSION}-${GOOS_T}-${GOARCH_T}"
+if [[ -z "$TARGET_LABEL" ]]; then
+  case "${GOOS_T}/${GOARCH_T}" in
+    windows/amd64) TARGET_LABEL="win64" ;;
+    windows/arm64) TARGET_LABEL="win-arm64" ;;
+    darwin/arm64)  TARGET_LABEL="mac64" ;;
+    darwin/amd64)  TARGET_LABEL="mac-intel" ;;
+    linux/amd64)   TARGET_LABEL="linux-x64" ;;
+    linux/arm64)   TARGET_LABEL="linux-arm64" ;;
+    *)             TARGET_LABEL="${GOOS_T}-${GOARCH_T}" ;;
+  esac
+fi
+
+STAGE="$ROOT/release-staging/sc-search-${VERSION}-${TARGET_LABEL}"
 rm -rf "$STAGE"
 mkdir -p "$STAGE/go" "$STAGE/data" "$STAGE/config" "$STAGE/scripts"
 
@@ -141,7 +155,7 @@ for f in README.md AGENTS.md ORCHESTRATION.md SOURCES.md LICENSE; do
 done
 
 cat >"$STAGE/RELEASE.txt" <<EOF
-SC Search ${VERSION} (${GOOS_T}/${GOARCH_T})
+SC Search ${VERSION} (${TARGET_LABEL}, ${GOOS_T}/${GOARCH_T})
 
 解压后任选其一：
   1) 对 Agent 说「初始化」——生成 config/mcp_config.json 并按当前客户端适配 MCP；不编译、不同步库
@@ -151,7 +165,7 @@ SC Search ${VERSION} (${GOOS_T}/${GOARCH_T})
 EOF
 
 mkdir -p "$OUT_DIR"
-ZIP="$OUT_DIR/sc-search-${VERSION}-${GOOS_T}-${GOARCH_T}.zip"
+ZIP="$OUT_DIR/sc-search-${VERSION}-${TARGET_LABEL}.zip"
 rm -f "$ZIP"
 (
   cd "$(dirname "$STAGE")"

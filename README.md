@@ -14,17 +14,18 @@
 
 | 你的系统 | 下载文件名大致为 |
 | :--- | :--- |
-| Apple Silicon Mac（M 系列） | `sc-search-*-darwin-arm64.zip` |
-| Intel Mac | `sc-search-*-darwin-amd64.zip` |
-| Windows 64 位 | `sc-search-*-windows-amd64.zip` |
-| Linux x86_64 | `sc-search-*-linux-amd64.zip` |
+| Windows 64 位（主流） | `sc-search-*-win64.zip` |
+| Apple Silicon Mac（M 系列） | `sc-search-*-mac64.zip` |
+| Intel Mac | `sc-search-*-mac-intel.zip` |
+| Windows ARM64 | `sc-search-*-win-arm64.zip` |
+| Linux x86_64 | `sc-search-*-linux-x64.zip` |
 | Linux ARM64 | `sc-search-*-linux-arm64.zip` |
 
-不确定 Mac 芯片：左上角苹果菜单 →「关于本机」；芯片含 “Apple” 选 `arm64`，否则选 `amd64`。
+不确定 Mac 芯片：左上角苹果菜单 →「关于本机」；芯片含 “Apple” 选 `mac64`，否则选 `mac-intel`。
 
 ### 2. 解压
 
-解压到任意目录，例如 `~/Apps/sc-search-0.1.3-darwin-arm64/`。  
+解压到任意目录，例如 `~/Apps/sc-search-0.1.4-mac64/`。
 解压后应能看到：
 
 ```text
@@ -41,7 +42,7 @@ README.md
 
 #### 方式 A：有 Cursor / Claude Code 等 Agent（最省事）
 
-1. 用客户端 **打开解压后的整个文件夹**（不要只开某个子文件）。例如：在客户端中的项目/分组/工作空间等，新建项目/分组/工作空间，并选择 `~/Apps/sc-search-0.1.3-darwin-arm64/`。
+1. 用客户端 **打开解压后的整个文件夹**（不要只开某个子文件）。例如：在客户端中的项目/分组/工作空间等，新建项目/分组/工作空间，并选择 `~/Apps/sc-search-0.1.4-mac64/`。
 2. 对新对话发送：
 
 ```text

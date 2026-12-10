@@ -62,18 +62,24 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - goos: darwin
-            goarch: arm64
-          - goos: darwin
-            goarch: amd64
-          - goos: linux
-            goarch: amd64
-          - goos: linux
-            goarch: arm64
           - goos: windows
             goarch: amd64
+            label: win64
+          - goos: darwin
+            goarch: arm64
+            label: mac64
+          - goos: darwin
+            goarch: amd64
+            label: mac-intel
           - goos: windows
             goarch: arm64
+            label: win-arm64
+          - goos: linux
+            goarch: amd64
+            label: linux-x64
+          - goos: linux
+            goarch: arm64
+            label: linux-arm64
     steps:
       - uses: actions/checkout@v4
 
@@ -105,12 +111,13 @@ jobs:
           ./scripts/package_release.sh \
             --version "${{ steps.ver.outputs.version }}" \
             --goos "${{ matrix.goos }}" \
-            --goarch "${{ matrix.goarch }}"
+            --goarch "${{ matrix.goarch }}" \
+            --label "${{ matrix.label }}"
 
       - name: Upload dist artifact
         uses: actions/upload-artifact@v4
         with:
-          name: dist-${{ matrix.goos }}-${{ matrix.goarch }}
+          name: dist-${{ matrix.label }}
           path: dist/*.zip
           if-no-files-found: error
 

@@ -1,6 +1,6 @@
 # 星际公民资料检索 · Star Citizen Knowledge Search
 
-WorkBuddy 插件：通过 stdio MCP 接入本机《星际公民》资料库。`sc_ask` 一句话问答，另有飞船、商品、任务、蓝图、地点、价格等查询工具。**只读本机 SQLite，不联网，不附带任何数据。**
+WorkBuddy 插件：通过 stdio MCP 接入本机《星际公民》资料库。`sc_ask` 一句话问答，另有飞船、商品、任务、蓝图、地点、价格、关系反查（`sc_query_relations`）、多条件筛选（`sc_filter_entities`）与蓝图全链（`sc_blueprint_chain`）等查询工具。**只读本机 SQLite，不联网，不附带任何数据。**
 
 ## 组件
 
