@@ -39,13 +39,28 @@ func listLocationsFromDirectory(db *sql.DB, queryText, system, locationType stri
 	args := []any{}
 	if q := strings.TrimSpace(queryText); q != "" {
 		like := "%" + q + "%"
+		normLike := ""
+		if nk := normalizeQueryKey(q); len([]rune(nk)) >= 3 {
+			normLike = "%" + nk + "%"
+		}
 		sqlText += `
 		  AND (ld.canonical_name LIKE ? COLLATE NOCASE
 		       OR COALESCE(ld.zh_name, '') LIKE ? COLLATE NOCASE
 		       OR EXISTS (SELECT 1 FROM aliases a
-		                  WHERE a.entity_id = ld.entity_id AND a.alias LIKE ? COLLATE NOCASE))
+		                  WHERE a.entity_id = ld.entity_id AND a.alias LIKE ? COLLATE NOCASE)
+		       OR (? != '' AND e.canonical_key LIKE ?)
+		       OR (ld.parent_location_id IS NOT NULL AND ld.parent_location_id IN (
+		             SELECT p.entity_id FROM location_directory p
+		             JOIN entities pe ON pe.id = p.entity_id
+		             WHERE p.entity_kind = 'location'
+		               AND (p.canonical_name LIKE ? COLLATE NOCASE
+		                    OR COALESCE(p.zh_name, '') LIKE ? COLLATE NOCASE
+		                    OR EXISTS (SELECT 1 FROM aliases pa
+		                               WHERE pa.entity_id = p.entity_id AND pa.alias LIKE ? COLLATE NOCASE)
+		                    OR (? != '' AND pe.canonical_key LIKE ?))
+		          )))
 		`
-		args = append(args, like, like, like)
+		args = append(args, like, like, like, normLike, normLike, like, like, like, normLike, normLike)
 	}
 	if s := strings.TrimSpace(system); s != "" {
 		sqlText += " AND COALESCE(ld.system, '') LIKE ? COLLATE NOCASE"
@@ -61,7 +76,7 @@ func listLocationsFromDirectory(db *sql.DB, queryText, system, locationType stri
 			args = append(args, "%"+lt+"%")
 		}
 	}
-	sqlText += " ORDER BY CASE ld.entity_kind WHEN 'location' THEN 0 ELSE 1 END, ld.canonical_name ASC LIMIT ?"
+	sqlText += " ORDER BY CASE ld.entity_kind WHEN 'location' THEN 0 ELSE 1 END, ld.has_trade_prices DESC, ld.canonical_name ASC LIMIT ?"
 	args = append(args, limit)
 	rows, err := db.Query(sqlText, args...)
 	if err != nil {
@@ -93,6 +108,10 @@ func listLocationsLegacy(db *sql.DB, queryText, system, locationType string, lim
 	args := []any{}
 	if q := strings.TrimSpace(queryText); q != "" {
 		like := "%" + q + "%"
+		normLike := ""
+		if nk := normalizeQueryKey(q); len([]rune(nk)) >= 3 {
+			normLike = "%" + nk + "%"
+		}
 		sqlText += `
 		  AND (
 		    e.canonical_name LIKE ? COLLATE NOCASE
@@ -100,9 +119,10 @@ func listLocationsLegacy(db *sql.DB, queryText, system, locationType string, lim
 		      SELECT 1 FROM aliases a
 		      WHERE a.entity_id = e.id AND a.alias LIKE ? COLLATE NOCASE
 		    )
+		    OR (? != '' AND e.canonical_key LIKE ?)
 		  )
 		`
-		args = append(args, like, like)
+		args = append(args, like, like, normLike, normLike)
 	}
 	if s := strings.TrimSpace(system); s != "" {
 		sqlText += " AND COALESCE(fsys.value_text, '') LIKE ? COLLATE NOCASE"

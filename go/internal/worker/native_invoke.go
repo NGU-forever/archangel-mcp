@@ -56,7 +56,14 @@ func tryNative(db *sql.DB, tool string, args map[string]any) (map[string]any, bo
 
 func nativeResolveName(db *sql.DB, args map[string]any) (map[string]any, bool) {
 	text, _ := args["text"].(string)
-	data, err := query.ResolveName(db, text)
+	kind, _ := args["kind"].(string)
+	var data []map[string]any
+	var err error
+	if kind != "" {
+		data, err = query.ResolveNameByKinds(db, text, []string{kind})
+	} else {
+		data, err = query.ResolveName(db, text)
+	}
 	if err != nil {
 		return errEnv(err), true
 	}
@@ -178,11 +185,12 @@ func nativeSearchDocs(db *sql.DB, args map[string]any) (map[string]any, bool) {
 
 func nativeQueryRelations(db *sql.DB, args map[string]any) (map[string]any, bool) {
 	entity, _ := args["entity"].(string)
+	kind, _ := args["entity_kind"].(string)
 	relType, _ := args["rel_type"].(string)
 	direction, _ := args["direction"].(string)
 	system, _ := args["system"].(string)
 	limit := argInt(args["limit"], 25)
-	data, err := query.QueryRelations(db, entity, relType, direction, system, limit)
+	data, err := query.QueryRelationsByKind(db, entity, kind, relType, direction, system, limit)
 	if err != nil {
 		return errEnv(err), true
 	}

@@ -4,6 +4,7 @@ package mcp
 
 type ResolveNameIn struct {
 	Text string `json:"text" jsonschema:"Chinese/English/slang name to resolve"`
+	Kind string `json:"kind,omitempty" jsonschema:"Optional entity kind filter (ship/commodity/terminal/location/faction/blueprint/item)"`
 }
 
 type BestPricesIn struct {
@@ -81,11 +82,12 @@ type AskIn struct {
 	TraceLevel  string         `json:"trace_level,omitempty" jsonschema:"none, compact (default), or full"`
 }
 type QueryRelationsIn struct {
-	Entity    string `json:"entity" jsonschema:"Entity name/alias/id"`
-	RelType   string `json:"rel_type,omitempty" jsonschema:"Optional relation type filter"`
-	Direction string `json:"direction,omitempty" jsonschema:"outbound | inbound | both (default both)"`
-	System    string `json:"system,omitempty" jsonschema:"Optional star system filter"`
-	Limit     int    `json:"limit,omitempty" jsonschema:"Max rows; default 25"`
+	Entity     string `json:"entity" jsonschema:"Entity name/alias/id"`
+	EntityKind string `json:"entity_kind,omitempty" jsonschema:"Optional source entity kind (ship/commodity/terminal/location/faction/blueprint/item)"`
+	RelType    string `json:"rel_type,omitempty" jsonschema:"Optional relation type filter"`
+	Direction  string `json:"direction,omitempty" jsonschema:"outbound | inbound | both (default both)"`
+	System     string `json:"system,omitempty" jsonschema:"Optional star system filter"`
+	Limit      int    `json:"limit,omitempty" jsonschema:"Max rows; default 25"`
 }
 
 type FilterEntitiesIn struct {

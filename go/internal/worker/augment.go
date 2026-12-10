@@ -4,12 +4,26 @@ var augmentFacts = map[string]struct{}{"sc_entity_facts": {}}
 var emptyAugmentPrimaries = map[string]struct{}{"earn_meta": {}, "howto": {}, "bug_tip": {}}
 var emptyAugmentTools = []string{"sc_search_docs", "sc_answer"}
 
+// informativeAugmentTools already return self-contained structured data, so an
+// extra sc_entity_facts lookup (or the empty-intent docs/answer fallback) would
+// be redundant noise rather than better evidence.
+var informativeAugmentTools = []string{"sc_filter_entities", "sc_query_relations", "sc_blueprint_chain"}
+
 func hasOKData(results map[string]map[string]any, tool string) bool {
 	for _, row := range results {
 		if row["tool"] != tool || row["ok"] != true {
 			continue
 		}
 		if dataUseful(row["data"]) {
+			return true
+		}
+	}
+	return false
+}
+
+func hasAnyOKData(results map[string]map[string]any, tools []string) bool {
+	for _, tool := range tools {
+		if hasOKData(results, tool) {
 			return true
 		}
 	}
@@ -31,8 +45,9 @@ func MaybeAugment(calls []map[string]any, results map[string]map[string]any, pri
 		existingIDs[id] = struct{}{}
 	}
 	extra := []map[string]any{}
+	structureRich := hasAnyOKData(results, informativeAugmentTools)
 
-	if _, has := existingTools["sc_entity_facts"]; !has {
+	if _, has := existingTools["sc_entity_facts"]; !has && !structureRich {
 		for _, c := range calls {
 			if c["tool"] != "sc_resolve_name" {
 				continue
@@ -67,7 +82,7 @@ func MaybeAugment(calls []map[string]any, results map[string]map[string]any, pri
 	key := primary
 	q := question
 	if _, ok := emptyAugmentPrimaries[key]; ok && q != "" {
-		strongOK := false
+		strongOK := structureRich
 		for _, t := range []string{"sc_list_missions", "sc_search_docs", "sc_answer", "sc_entity_facts"} {
 			if hasOKData(results, t) {
 				strongOK = true

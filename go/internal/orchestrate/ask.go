@@ -158,6 +158,9 @@ func (e *Engine) runPhase(ctx context.Context, st *State) (Phase, string, string
 		if anyx.Bool(wr["replan_suggested"]) || anyx.Bool(wr["slot_retry_suggested"]) {
 			return PhaseRetry, "retry_signal", retryReason(wr), nil
 		}
+		if semanticRetryAvailable(st) {
+			return PhaseRetry, "semantic_retry", "semantic_retry", nil
+		}
 		return PhasePresent, "worker_ok", st.Primary, nil
 	case PhaseRetry:
 		if !e.Policy.AllowRetry {

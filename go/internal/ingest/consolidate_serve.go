@@ -182,9 +182,13 @@ func materializeLocationDirectory(tx *sql.Tx) error {
 		  COALESCE(fp.value_text, ''), COALESCE(fm.value_text, ''),
 		  CASE WHEN e.kind = 'terminal' THEN (
 		    SELECT l.id FROM entities l
-		    WHERE l.kind = 'location' AND l.canonical_key != ''
-		      AND e.canonical_key LIKE l.canonical_key || '%'
-		    ORDER BY length(l.canonical_key) DESC LIMIT 1
+		    LEFT JOIN facts lft ON lft.entity_id = l.id AND lft.key = 'location_type'
+		    WHERE l.kind = 'location' AND length(l.canonical_key) >= 4
+		      AND (e.canonical_key LIKE l.canonical_key || '%'
+		           OR e.canonical_key LIKE '%' || l.canonical_key)
+		    ORDER BY CASE WHEN COALESCE(lft.value_text, '') = 'System' THEN 1 ELSE 0 END ASC,
+		             length(l.canonical_key) DESC, l.id ASC
+		    LIMIT 1
 		  ) ELSE (
 		    SELECT r.to_id FROM relations r
 		    WHERE r.from_id = e.id AND r.rel_type IN ('located_in')
@@ -200,6 +204,23 @@ func materializeLocationDirectory(tx *sql.Tx) error {
 		LEFT JOIN facts fp ON fp.entity_id = e.id AND fp.key = 'planet'
 		LEFT JOIN facts fm ON fm.entity_id = e.id AND fm.key = 'moon'
 		WHERE e.kind IN ('location', 'terminal')
+	`)
+	if err != nil {
+		return err
+	}
+	// Backfill empty star system on hub locations (e.g. Area18) when all child
+	// terminals in location_directory agree on a single non-empty system.
+	_, err = tx.Exec(`
+		UPDATE location_directory
+		SET system = COALESCE((
+		  SELECT MIN(c.system)
+		  FROM location_directory c
+		  WHERE c.parent_location_id = location_directory.entity_id
+		    AND c.system != ''
+		  GROUP BY c.parent_location_id
+		  HAVING COUNT(DISTINCT c.system) = 1
+		), '')
+		WHERE entity_kind = 'location' AND system = ''
 	`)
 	return err
 }

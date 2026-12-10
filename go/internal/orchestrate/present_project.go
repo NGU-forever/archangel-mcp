@@ -3,6 +3,7 @@ package orchestrate
 import (
 	"fmt"
 	"strconv"
+	"strings"
 
 	"github.com/frankxiong/sc-search/internal/anyx"
 )
@@ -24,6 +25,28 @@ type EvidenceProjector interface {
 
 var projectors = []EvidenceProjector{
 	missionProjector{},
+	dataToolProjector{},
+}
+
+// dataToolProjector renders the consolidated-data tools (filter / relations /
+// blueprint chain). It only announces itself through Project when one of those
+// tools is actually present in st.Evidence, so answer-bypass paths and legacy
+// mission/ship/trade questions keep their existing facts and drafts.
+type dataToolProjector struct{}
+
+func (dataToolProjector) Supports(string) bool { return true }
+
+func (dataToolProjector) Project(st *State) Projection {
+	switch {
+	case hasEvidenceTool(st, "sc_filter_entities"), hasEvidenceTool(st, "sc_locations"):
+		return projectFilter(st)
+	case hasEvidenceTool(st, "sc_blueprint_chain"):
+		return projectBlueprint(st)
+	case hasEvidenceTool(st, "sc_query_relations"):
+		return projectRelations(st)
+	default:
+		return Projection{}
+	}
 }
 
 func projectFor(st *State) (Projection, bool) {
@@ -33,7 +56,7 @@ func projectFor(st *State) (Projection, bool) {
 			if len(proj.Facts) > 0 || proj.Draft != "" || len(proj.Missing) > 0 {
 				return proj, true
 			}
-			return Projection{}, false
+			continue
 		}
 	}
 	return Projection{}, false
@@ -60,6 +83,72 @@ func evidenceMetaByTool(st *State, tool string) map[string]any {
 		}
 	}
 	return nil
+}
+
+// evidenceDataByTool returns the raw data payload of the first matching
+// evidence row. Unlike evidenceByTool it also supports object-shaped data such
+// as sc_blueprint_chain's single bundle.
+func evidenceDataByTool(st *State, tool string) any {
+	for _, ev := range st.Evidence {
+		if asString(ev["tool"]) == tool {
+			return ev["data"]
+		}
+	}
+	return nil
+}
+
+func hasEvidenceTool(st *State, tool string) bool {
+	if st == nil {
+		return false
+	}
+	for _, ev := range st.Evidence {
+		if asString(ev["tool"]) == tool {
+			return true
+		}
+	}
+	return false
+}
+
+// entityDisplayName renders canonical + localized names without inventing any.
+func entityDisplayName(row map[string]any) string {
+	name := anyx.FirstField(row, "canonical_name", "name", "title", "debug_name")
+	zh := anyx.FirstField(row, "display_zh", "zh_name", "title_zh")
+	if name == "" {
+		return zh
+	}
+	if zh == "" || zh == name {
+		return name
+	}
+	return name + "（" + zh + "）"
+}
+
+func truthy(v any) bool {
+	switch t := v.(type) {
+	case bool:
+		return t
+	case int:
+		return t != 0
+	case int64:
+		return t != 0
+	case float64:
+		return t != 0
+	case string:
+		switch t {
+		case "1", "true", "yes", "y":
+			return true
+		}
+	}
+	return false
+}
+
+func joinNonEmpty(parts []string, sep string) string {
+	out := make([]string, 0, len(parts))
+	for _, p := range parts {
+		if p = asString(p); p != "" {
+			out = append(out, p)
+		}
+	}
+	return strings.Join(out, sep)
 }
 
 func formatNum(v any) string {

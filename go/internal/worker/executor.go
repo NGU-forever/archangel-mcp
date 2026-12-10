@@ -2,6 +2,7 @@ package worker
 
 import (
 	"context"
+	"sort"
 	"sync"
 
 	"github.com/frankxiong/sc-search/internal/anyx"
@@ -23,10 +24,14 @@ func invoke(handlers Invoker, ctx context.Context, tool string, args map[string]
 
 func waves(ctx context.Context, calls []map[string]any, handlers Invoker) ([]map[string]any, map[string]map[string]any) {
 	pending := map[string]map[string]any{}
+	callOrder := map[string]int{}
 	for _, c := range calls {
 		id, _ := c["id"].(string)
 		if id == "" {
 			continue
+		}
+		if _, seen := callOrder[id]; !seen {
+			callOrder[id] = len(callOrder)
 		}
 		cp := map[string]any{}
 		for k, v := range c {
@@ -44,8 +49,17 @@ func waves(ctx context.Context, calls []map[string]any, handlers Invoker) ([]map
 				ready = append(ready, cid)
 			}
 		}
+		// Preserve the plan's call order so parallel waves produce deterministic
+		// evidence/fact ordering instead of map/goroutine completion order.
+		sort.Slice(ready, func(i, j int) bool { return callOrder[ready[i]] < callOrder[ready[j]] })
 		if len(ready) == 0 {
-			for cid, c := range pending {
+			stuck := make([]string, 0, len(pending))
+			for cid := range pending {
+				stuck = append(stuck, cid)
+			}
+			sort.Slice(stuck, func(i, j int) bool { return callOrder[stuck[i]] < callOrder[stuck[j]] })
+			for _, cid := range stuck {
+				c := pending[cid]
 				row := map[string]any{
 					"id": cid, "tool": c["tool"], "ok": false,
 					"error": "unsatisfied needs", "data": nil, "meta": map[string]any{},
@@ -94,10 +108,15 @@ func waves(ctx context.Context, calls []map[string]any, handlers Invoker) ([]map
 		}
 		wg.Wait()
 		close(ch)
+		wave := map[string]map[string]any{}
 		for p := range ch {
-			results[p.cid] = p.row
-			ordered = append(ordered, p.row)
-			delete(pending, p.cid)
+			wave[p.cid] = p.row
+		}
+		for _, cid := range ready {
+			row := wave[cid]
+			results[cid] = row
+			ordered = append(ordered, row)
+			delete(pending, cid)
 		}
 	}
 	return ordered, results

@@ -6,23 +6,56 @@
 
 | 用途 | 位置 |
 | :--- | :--- |
-| 意图 / 槽位 / 工具 DAG / path | [`go/internal/router/intent_tools.json`](go/internal/router/intent_tools.json)（与 `sc_intents` 一致） |
+| 多实体/约束抽取（`ExtractContext`） | [`go/internal/query/extract.go`](go/internal/query/extract.go) |
+| `Domain × QueryShape` 单点分类（`RouteClassify`） | [`go/internal/query/route_classify.go`](go/internal/query/route_classify.go) |
+| 意图 / 槽位 / 条件化 `nodes` DAG / path | [`go/internal/router/intent_tools.json`](go/internal/router/intent_tools.json)（与 `sc_intents` 一致） |
+| DAG 展开与 `when` 谓词 | [`go/internal/router/dag.go`](go/internal/router/dag.go) |
 | 状态机设计与契约 | [`docs/state_machine_orchestration_design.md`](docs/state_machine_orchestration_design.md) |
 | Agent 入口 + 初始化 | [AGENTS.md](AGENTS.md) |
 
 ## 运行时数据流（已由 `sc_ask` 执行）
 
 ```text
-question → Classify
-         ├─ 简单静态度/价 → Answer（sc_answer 旁路）
-         └─ 复杂题 → Route → Worker →（可选 1 次 replan / slot_retry）
-         → Present（answer_draft / answer_blocks）
-         → BrowserGate（wait_confirm / leave_open；MCP 不主动开浏览器）
+question
+  → ExtractContext       多实体分桶（ship/commodity/terminal/location/faction/
+                         blueprint/item/mission/dictionary_term）+ 约束槽位
+                         （min_cargo_scu / max_price / max_craft_seconds /
+                         buyable_only / manufacturer / career / system / side /
+                         location_type / sort_by …）+ RelCue
+  → RouteClassify        Domain × QueryShape → RouteDecision
+                         QueryShape: EntityLookup | AttributeFilter |
+                                     RelationTraversal | CompositeChain |
+                                     DictionaryOrGuide
+  → ExpandDAG            intent_tools.json 的 nodes 按 when 谓词激活；
+                         每个依赖 resolve 的节点绑定自己的 $r_<slot>
+  → Worker               原生工具按依赖并行执行
+  → Semantic Retry       最多 1 次 replan + 1 次 slot_retry：
+                         Filter Relaxation / chain→inbound relation /
+                         窄 kind 回落
+  → Present              filter / relation / blueprint / mission projector
+                         → answer_draft / answer_blocks
+  → BrowserGate          wait_confirm / leave_open；MCP 不主动开浏览器
 ```
+
+- **新工具已是 `sc_ask` 一等公民**：`sc_filter_entities`、`sc_locations`、
+  `sc_query_relations`、`sc_blueprint_chain`、`sc_terminal_prices` 都写在
+  `intent_tools.json` 的 `nodes` 中，由 `when` 谓词决定是否运行，不再只是
+  `extra_tools` 的旁路暴露。
+- **零实体筛选**（如「100 SCU 以上且游戏内能买到的运输船」）走
+  `AttributeFilter` → `sc_filter_entities`；**多实体价格交叉**
+  （如「黄金在 Area18 什么价」）同时调 `sc_best_prices` 与
+  `sc_terminal_prices`；**材料反查蓝图 / 地点反查任务** 走
+  `RelationTraversal` + `sc_query_relations(inbound)`；**蓝图全链** 走
+  `CompositeChain` + `sc_blueprint_chain`。
+- **词典兜底**：仅命中 `loc_dictionary` 时标记 `DictionaryOrGuide`，保留
+  中英对照与 `kind_hint`，不把词条塞进 `ship`/`blueprint` 槽位。
+- `nodes` 的 `when` 支持 `shapes` / `exclude_shapes` / `has_slots` /
+  `has_any_slots` / `missing_slots` / `entity_kinds`；没有 `nodes` 的旧条目
+  自动按 `tools` 降级兼容，19 个 `primary` 名称保持不变。
 
 ## 调试细粒度工具
 
-仅在调试或显式覆盖时手调：`sc_route` → `sc_worker_run`，或直接 `sc_answer`。细粒度证据工具：`sc_query_relations` / `sc_filter_entities` / `sc_blueprint_chain`（已注册到 worker 原生分发器；DAG 以 `extra_tools` 形式暴露，不默认加入每次问答）。合法 `primary` 以 `sc_intents` / `intent_tools.json` 为准，勿在 Markdown 里维护第二份剧本表。
+仅在调试或显式覆盖时手调：`sc_route` → `sc_worker_run`，或直接 `sc_answer`。细粒度证据工具：`sc_filter_entities` / `sc_locations` / `sc_query_relations` / `sc_blueprint_chain` / `sc_terminal_prices`（已注册到 worker 原生分发器，并已接入 `sc_ask` 的条件 DAG）。合法 `primary` 以 `sc_intents` / `intent_tools.json` 为准，勿在 Markdown 里维护第二份剧本表。
 
 回退信号：`replan_suggested`（改 primary/slots）；`slot_retry_suggested`（改检索词）。`sc_ask` 已自动各最多执行 1 次。
 

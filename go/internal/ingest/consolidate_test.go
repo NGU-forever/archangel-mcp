@@ -318,3 +318,56 @@ func TestConsolidateBootstrapsMissingStagingSource(t *testing.T) {
 		t.Fatal("uex staging was not rebuilt")
 	}
 }
+
+func TestConsolidateLinksSuffixTerminalParentAndBackfillsSystem(t *testing.T) {
+	conn := buildConsolidateFixture(t)
+	if _, err := SyncUexPayload(conn, UexPayload{
+		GameVersion: "4.10.3",
+		Terminals: []map[string]any{
+			{"id": 1.0, "name": "Area 18 TDD", "code": "A18", "star_system_name": "Stanton"},
+			{"id": 2.0, "name": "TDD - Trade and Development Division - Area 18", "code": "A18TDD", "star_system_name": "Stanton"},
+		},
+		Commodities: []map[string]any{{"id": 10.0, "name": "Gold", "slug": "gold"}},
+		Prices: []map[string]any{
+			{"id_commodity": 10.0, "id_terminal": 2.0, "price_sell": 9500.0, "scu_sell": 100.0},
+		},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := SyncScmdbPayload(conn, map[string]any{
+		"version":  "4.10.3-live.test",
+		"factions": map[string]any{"f1": map[string]any{"name": "Testers"}},
+		"locationPools": map[string]any{
+			// Mirrors live SCMDB: no space ("Area18") and empty star system.
+			"loc1": map[string]any{"name": "Area18", "type": "Destination", "system": ""},
+		},
+		"contracts": []any{},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Consolidate(conn, ConsolidateOptions{ReportPath: filepath.Join(t.TempDir(), "r.json")}); err != nil {
+		t.Fatal(err)
+	}
+
+	var locID int64
+	var locSys string
+	if err := conn.QueryRow(`
+		SELECT entity_id, system FROM location_directory
+		WHERE entity_kind = 'location' AND canonical_name = 'Area18'
+	`).Scan(&locID, &locSys); err != nil {
+		t.Fatal(err)
+	}
+	if locSys != "Stanton" {
+		t.Fatalf("Area18 backfilled system=%q want Stanton", locSys)
+	}
+	var parentID sql.NullInt64
+	if err := conn.QueryRow(`
+		SELECT parent_location_id FROM location_directory
+		WHERE entity_kind = 'terminal' AND canonical_name = 'TDD - Trade and Development Division - Area 18'
+	`).Scan(&parentID); err != nil {
+		t.Fatal(err)
+	}
+	if !parentID.Valid || parentID.Int64 != locID {
+		t.Fatalf("suffix terminal parent_location_id=%+v want %d", parentID, locID)
+	}
+}

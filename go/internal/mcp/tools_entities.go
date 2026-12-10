@@ -17,7 +17,13 @@ func registerEntityTools(server *mcp.Server, d serverDeps) {
 		if d.db == nil {
 			return d.requireDB()
 		}
-		data, err := query.ResolveName(d.db, input.Text)
+		var data []map[string]any
+		var err error
+		if input.Kind != "" {
+			data, err = query.ResolveNameByKinds(d.db, input.Text, []string{input.Kind})
+		} else {
+			data, err = query.ResolveName(d.db, input.Text)
+		}
 		if err != nil {
 			return d.envResult(errEnv(err.Error()), true)
 		}

@@ -3,6 +3,7 @@ package query
 import (
 	"sort"
 	"strings"
+	"unicode"
 
 	"github.com/frankxiong/sc-search/internal/anyx"
 )
@@ -118,11 +119,39 @@ func ResolveNameByKinds(db Queryer, text string, kinds []string) ([]map[string]a
 		return rankResolveRows(items, 25), nil
 	}
 
+	// 4b) space/punctuation-insensitive canonical_key match (e.g. "Area18" -> "TDD - ... - Area 18").
+	if nk := normalizeQueryKey(q); len([]rune(nk)) >= 3 {
+		normArgs := append([]any{"%" + nk + "%"}, kindArgs...)
+		rows, err = db.Query(base+`, e.canonical_name AS matched_alias, 'en' AS matched_lang,
+			       0 AS is_ambiguous, 3 AS match_rank
+			FROM entities e
+			WHERE e.canonical_key != '' AND e.canonical_key LIKE ?`+kindSQL+`
+			LIMIT 50`, normArgs...)
+		if err != nil {
+			return nil, err
+		}
+		items, err = scanMaps(rows)
+		rows.Close()
+		if err != nil {
+			return nil, err
+		}
+		if len(items) > 0 {
+			return rankResolveRows(items, 25), nil
+		}
+	}
+
 	// 5) bilingual dictionary fallback (equipment not in the canonical graph).
 	if dict, err := resolveDictionary(db, q); err == nil && len(dict) > 0 {
 		return dict, nil
 	}
 	return []map[string]any{}, nil
+}
+
+func normalizeQueryKey(raw string) string {
+	tokens := strings.FieldsFunc(strings.ToLower(strings.TrimSpace(raw)), func(r rune) bool {
+		return !unicode.IsLetter(r) && !unicode.IsDigit(r)
+	})
+	return strings.Join(tokens, "")
 }
 
 func kindFilter(column string, kinds []string) (string, []any) {

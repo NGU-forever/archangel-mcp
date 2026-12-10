@@ -3,12 +3,12 @@ package worker
 var expected = map[string]map[string]struct{}{
 	"trade":         set("prices"),
 	"trade_route":   set("prices"),
-	"ship_stats":    set("facts", "resolve"),
-	"ship_buy":      set("facts", "resolve", "docs"),
-	"mission_rep":   set("missions", "resolve", "facts"),
-	"mission_money": set("missions", "resolve", "facts", "answer"),
-	"blueprint":     set("facts", "resolve", "answer"),
-	"crafting":      set("facts", "resolve", "answer"),
+	"ship_stats":    set("facts", "resolve", "filter"),
+	"ship_buy":      set("facts", "resolve", "docs", "filter"),
+	"mission_rep":   set("missions", "resolve", "facts", "relations"),
+	"mission_money": set("missions", "resolve", "facts", "answer", "relations"),
+	"blueprint":     set("facts", "resolve", "answer", "blueprint_chain", "relations"),
+	"crafting":      set("facts", "resolve", "answer", "blueprint_chain", "relations"),
 	"loadout":       set("facts", "resolve", "answer"),
 	"mining":        set("facts", "resolve", "answer"),
 	"bug_tip":       set("docs", "answer"),
@@ -19,18 +19,18 @@ var expected = map[string]map[string]struct{}{
 	"event_guide":   set("docs", "freshness"),
 	"lore_docs":     set("docs", "answer"),
 	"patch_live":    set("freshness"),
-	"other":         set("answer", "resolve", "plan", "facts", "docs", "missions", "prices"),
+	"other":         set("answer", "resolve", "plan", "facts", "docs", "missions", "prices", "locations", "filter", "relations", "blueprint_chain"),
 }
 
 var strong = map[string]map[string]struct{}{
 	"trade":         set("prices"),
 	"trade_route":   set("prices"),
-	"ship_stats":    set("facts"),
-	"ship_buy":      set("facts"),
-	"mission_rep":   set("missions"),
-	"mission_money": set("missions"),
-	"blueprint":     set("facts"),
-	"crafting":      set("facts"),
+	"ship_stats":    set("facts", "filter"),
+	"ship_buy":      set("facts", "filter"),
+	"mission_rep":   set("missions", "relations"),
+	"mission_money": set("missions", "relations"),
+	"blueprint":     set("facts", "blueprint_chain", "relations"),
+	"crafting":      set("facts", "blueprint_chain", "relations"),
 	"loadout":       set("facts"),
 	"mining":        set("facts"),
 	"bug_tip":       set("docs"),
@@ -41,7 +41,10 @@ var strong = map[string]map[string]struct{}{
 	"event_guide":   set("docs", "freshness"),
 	"lore_docs":     set("docs"),
 	"patch_live":    set("freshness"),
-	"other":         set(),
+	// "other" is the catch-all: it accepts every family through expected above
+	// but deliberately keeps no strong gate, so an answer/docs-only result is
+	// never force-retried as a "missing" family.
+	"other": set(),
 }
 
 var toolFamily = map[string]string{
@@ -51,6 +54,9 @@ var toolFamily = map[string]string{
 	"sc_resolve_name":    "resolve",
 	"sc_list_missions":   "missions",
 	"sc_locations":       "locations",
+	"sc_query_relations": "relations",
+	"sc_filter_entities": "filter",
+	"sc_blueprint_chain": "blueprint_chain",
 	"sc_search_docs":     "docs",
 	"sc_data_freshness":  "freshness",
 	"sc_answer":          "answer",

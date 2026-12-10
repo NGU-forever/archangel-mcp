@@ -13,7 +13,45 @@
     ],
     "path": "mcp_only",
     "plan_intent": "prices",
-    "notes": "单货物价优先 sc_answer；指定终端用 sc_terminal_prices；side 默认卖出语境看问句"
+    "notes": "单货物价优先 sc_answer；指定终端用 sc_terminal_prices；side 默认卖出语境看问句",
+    "nodes": [
+      {
+        "id": "r_commodity",
+        "tool": "sc_resolve_name",
+        "slot": "commodity",
+        "when": { "has_slots": ["commodity"] }
+      },
+      {
+        "id": "best_prices",
+        "tool": "sc_best_prices",
+        "needs": ["r_commodity"],
+        "when": { "has_slots": ["commodity"] }
+      },
+      {
+        "id": "r_terminal",
+        "tool": "sc_resolve_name",
+        "slot": "terminal",
+        "when": { "has_slots": ["terminal"] }
+      },
+      {
+        "id": "term_prices",
+        "tool": "sc_terminal_prices",
+        "needs": ["r_terminal"],
+        "when": { "has_slots": ["terminal"] }
+      },
+      {
+        "id": "r_location",
+        "tool": "sc_resolve_name",
+        "slot": "location",
+        "when": { "has_slots": ["location"], "missing_slots": ["terminal"] }
+      },
+      {
+        "id": "term_prices_location",
+        "tool": "sc_terminal_prices",
+        "needs": ["r_location"],
+        "when": { "has_slots": ["location"], "missing_slots": ["terminal"] }
+      }
+    ]
   },
   "ship_stats": {
     "slots": [
@@ -29,6 +67,25 @@
     "notes": "静态度量（货舱/厂家等）；命中实体后可只留 entity_facts",
     "extra_tools": [
       "sc_filter_entities"
+    ],
+    "nodes": [
+      {
+        "id": "r_ship",
+        "tool": "sc_resolve_name",
+        "slot": "ship",
+        "when": { "has_slots": ["ship"] }
+      },
+      {
+        "id": "facts",
+        "tool": "sc_entity_facts",
+        "needs": ["r_ship"],
+        "when": { "has_slots": ["ship"] }
+      },
+      {
+        "id": "filter",
+        "tool": "sc_filter_entities",
+        "when": { "shapes": ["AttributeFilter"], "missing_slots": ["ship"] }
+      }
     ]
   },
   "ship_buy": {
@@ -46,6 +103,30 @@
     "notes": "本地 aUEC/购点来自 UEX 时走 sc_answer；店址/租借以外链 guide 为准，确认后再开浏览器",
     "extra_tools": [
       "sc_filter_entities"
+    ],
+    "nodes": [
+      {
+        "id": "r_ship",
+        "tool": "sc_resolve_name",
+        "slot": "ship",
+        "when": { "has_slots": ["ship"] }
+      },
+      {
+        "id": "facts",
+        "tool": "sc_entity_facts",
+        "needs": ["r_ship"],
+        "when": { "has_slots": ["ship"] }
+      },
+      {
+        "id": "docs",
+        "tool": "sc_search_docs",
+        "when": { "has_slots": ["ship"] }
+      },
+      {
+        "id": "filter",
+        "tool": "sc_filter_entities",
+        "when": { "shapes": ["AttributeFilter"], "missing_slots": ["ship"] }
+      }
     ]
   },
   "mission_rep": {
@@ -65,6 +146,43 @@
     "notes": "先 resolve 势力英文名；list_missions(faction, rank_keyword)；声望点数取 rep_reward_total/mission_rep_reward、交付量取 hauling_orders_json、等级阶梯取 ranks_json；不编造时薪/效率",
     "extra_tools": [
       "sc_query_relations"
+    ],
+    "nodes": [
+      {
+        "id": "r_faction",
+        "tool": "sc_resolve_name",
+        "slot": "faction",
+        "when": { "has_slots": ["faction"] }
+      },
+      {
+        "id": "r_entity",
+        "tool": "sc_resolve_name",
+        "slot": "entity",
+        "when": { "has_slots": ["entity"] }
+      },
+      {
+        "id": "missions",
+        "tool": "sc_list_missions",
+        "needs": ["r_faction"],
+        "when": { "has_slots": ["faction"] }
+      },
+      {
+        "id": "facts",
+        "tool": "sc_entity_facts",
+        "needs": ["r_faction"],
+        "when": { "has_slots": ["faction"] }
+      },
+      {
+        "id": "relations",
+        "tool": "sc_query_relations",
+        "needs": ["r_entity"],
+        "when": { "has_slots": ["rel_type"] }
+      },
+      {
+        "id": "filter",
+        "tool": "sc_filter_entities",
+        "when": { "shapes": ["AttributeFilter"], "entity_kinds": ["mission"] }
+      }
     ]
   },
   "mission_money": {
@@ -84,6 +202,43 @@
     "notes": "刷钱任务列表；机制字段看 cost_uec/cooldown(min)/lifetime(hr)/site_pool_by_region；同名看 region_tag/difficulty_band",
     "extra_tools": [
       "sc_query_relations"
+    ],
+    "nodes": [
+      {
+        "id": "r_faction",
+        "tool": "sc_resolve_name",
+        "slot": "faction",
+        "when": { "has_slots": ["faction"] }
+      },
+      {
+        "id": "r_entity",
+        "tool": "sc_resolve_name",
+        "slot": "entity",
+        "when": { "has_slots": ["entity"] }
+      },
+      {
+        "id": "missions",
+        "tool": "sc_list_missions",
+        "needs": ["r_faction"],
+        "when": { "has_slots": ["faction"] }
+      },
+      {
+        "id": "facts",
+        "tool": "sc_entity_facts",
+        "needs": ["r_faction"],
+        "when": { "has_slots": ["faction"] }
+      },
+      {
+        "id": "relations",
+        "tool": "sc_query_relations",
+        "needs": ["r_entity"],
+        "when": { "has_slots": ["rel_type"] }
+      },
+      {
+        "id": "filter",
+        "tool": "sc_filter_entities",
+        "when": { "shapes": ["AttributeFilter"], "entity_kinds": ["mission"] }
+      }
     ]
   },
   "blueprint": {
@@ -102,6 +257,68 @@
     "extra_tools": [
       "sc_blueprint_chain",
       "sc_query_relations"
+    ],
+    "nodes": [
+      {
+        "id": "r_blueprint",
+        "tool": "sc_resolve_name",
+        "slot": "blueprint",
+        "when": { "has_slots": ["blueprint"] }
+      },
+      {
+        "id": "r_item",
+        "tool": "sc_resolve_name",
+        "slot": "item",
+        "when": { "has_slots": ["item"], "missing_slots": ["blueprint"] }
+      },
+      {
+        "id": "r_entity",
+        "tool": "sc_resolve_name",
+        "slot": "entity",
+        "when": { "has_slots": ["entity"] }
+      },
+      {
+        "id": "relations",
+        "tool": "sc_query_relations",
+        "needs": ["r_entity"],
+        "when": { "has_slots": ["rel_type"] }
+      },
+      {
+        "id": "chain",
+        "tool": "sc_blueprint_chain",
+        "needs": ["r_blueprint"],
+        "when": {
+          "has_slots": ["blueprint"],
+          "exclude_shapes": ["RelationTraversal", "AttributeFilter", "DictionaryOrGuide"]
+        }
+      },
+      {
+        "id": "chain_item",
+        "tool": "sc_blueprint_chain",
+        "needs": ["r_item"],
+        "when": {
+          "has_slots": ["item"],
+          "missing_slots": ["blueprint"],
+          "exclude_shapes": ["RelationTraversal", "AttributeFilter", "DictionaryOrGuide"]
+        }
+      },
+      {
+        "id": "filter",
+        "tool": "sc_filter_entities",
+        "when": { "shapes": ["AttributeFilter"], "entity_kinds": ["blueprint"] }
+      },
+      {
+        "id": "dict_resolve",
+        "tool": "sc_resolve_name",
+        "slot": "query",
+        "when": { "shapes": ["DictionaryOrGuide"], "has_slots": ["query"] }
+      },
+      {
+        "id": "docs",
+        "tool": "sc_search_docs",
+        "needs": ["dict_resolve"],
+        "when": { "shapes": ["DictionaryOrGuide"] }
+      }
     ]
   },
   "crafting": {
@@ -120,6 +337,56 @@
     "notes": "同 blueprint；矿点未收录则明说，禁止编造刷新点",
     "extra_tools": [
       "sc_blueprint_chain"
+    ],
+    "nodes": [
+      {
+        "id": "r_blueprint",
+        "tool": "sc_resolve_name",
+        "slot": "blueprint",
+        "when": { "has_slots": ["blueprint"] }
+      },
+      {
+        "id": "r_item",
+        "tool": "sc_resolve_name",
+        "slot": "item",
+        "when": { "has_slots": ["item"], "missing_slots": ["blueprint"] }
+      },
+      {
+        "id": "r_entity",
+        "tool": "sc_resolve_name",
+        "slot": "entity",
+        "when": { "has_slots": ["entity"] }
+      },
+      {
+        "id": "relations",
+        "tool": "sc_query_relations",
+        "needs": ["r_entity"],
+        "when": { "has_slots": ["rel_type"] }
+      },
+      {
+        "id": "chain",
+        "tool": "sc_blueprint_chain",
+        "needs": ["r_blueprint"],
+        "when": {
+          "has_slots": ["blueprint"],
+          "exclude_shapes": ["RelationTraversal", "AttributeFilter", "DictionaryOrGuide"]
+        }
+      },
+      {
+        "id": "chain_item",
+        "tool": "sc_blueprint_chain",
+        "needs": ["r_item"],
+        "when": {
+          "has_slots": ["item"],
+          "missing_slots": ["blueprint"],
+          "exclude_shapes": ["RelationTraversal", "AttributeFilter", "DictionaryOrGuide"]
+        }
+      },
+      {
+        "id": "filter",
+        "tool": "sc_filter_entities",
+        "when": { "shapes": ["AttributeFilter"], "entity_kinds": ["blueprint"] }
+      }
     ]
   },
   "loadout": {
@@ -264,6 +531,152 @@
     ],
     "path": "mcp_only",
     "plan_intent": "facts",
-    "notes": "兜底：先 sc_answer；不明时 sc_query_plan 看路由，勿空搜"
+    "notes": "兜底：先 sc_answer；不明时 sc_query_plan 看路由，勿空搜",
+    "nodes": [
+      {
+        "id": "r_ship",
+        "tool": "sc_resolve_name",
+        "slot": "ship",
+        "when": { "has_slots": ["ship"] }
+      },
+      {
+        "id": "r_commodity",
+        "tool": "sc_resolve_name",
+        "slot": "commodity",
+        "when": { "has_slots": ["commodity"] }
+      },
+      {
+        "id": "r_blueprint",
+        "tool": "sc_resolve_name",
+        "slot": "blueprint",
+        "when": { "has_slots": ["blueprint"] }
+      },
+      {
+        "id": "r_item",
+        "tool": "sc_resolve_name",
+        "slot": "item",
+        "when": { "has_slots": ["item"], "missing_slots": ["blueprint"] }
+      },
+      {
+        "id": "r_terminal",
+        "tool": "sc_resolve_name",
+        "slot": "terminal",
+        "when": { "has_slots": ["terminal"] }
+      },
+      {
+        "id": "r_location",
+        "tool": "sc_resolve_name",
+        "slot": "location",
+        "when": { "has_slots": ["location"] }
+      },
+      {
+        "id": "r_faction",
+        "tool": "sc_resolve_name",
+        "slot": "faction",
+        "when": { "has_slots": ["faction"] }
+      },
+      {
+        "id": "r_entity",
+        "tool": "sc_resolve_name",
+        "slot": "entity",
+        "when": { "has_slots": ["entity"] }
+      },
+      {
+        "id": "r_query",
+        "tool": "sc_resolve_name",
+        "slot": "query",
+        "when": { "shapes": ["DictionaryOrGuide"], "has_slots": ["query"] }
+      },
+      {
+        "id": "facts_ship",
+        "tool": "sc_entity_facts",
+        "needs": ["r_ship"],
+        "when": { "has_slots": ["ship"] }
+      },
+      {
+        "id": "facts_faction",
+        "tool": "sc_entity_facts",
+        "needs": ["r_faction"],
+        "when": { "has_slots": ["faction"] }
+      },
+      {
+        "id": "chain",
+        "tool": "sc_blueprint_chain",
+        "needs": ["r_blueprint"],
+        "when": {
+          "has_slots": ["blueprint"],
+          "exclude_shapes": ["RelationTraversal", "AttributeFilter", "DictionaryOrGuide"]
+        }
+      },
+      {
+        "id": "chain_item",
+        "tool": "sc_blueprint_chain",
+        "needs": ["r_item"],
+        "when": {
+          "has_slots": ["item"],
+          "missing_slots": ["blueprint"],
+          "exclude_shapes": ["RelationTraversal", "AttributeFilter", "DictionaryOrGuide"]
+        }
+      },
+      {
+        "id": "relations",
+        "tool": "sc_query_relations",
+        "needs": ["r_entity"],
+        "when": { "has_slots": ["rel_type"] }
+      },
+      {
+        "id": "best_prices",
+        "tool": "sc_best_prices",
+        "needs": ["r_commodity"],
+        "when": { "has_slots": ["commodity"] }
+      },
+      {
+        "id": "term_prices",
+        "tool": "sc_terminal_prices",
+        "needs": ["r_terminal"],
+        "when": { "has_slots": ["terminal", "commodity"] }
+      },
+      {
+        "id": "term_prices_location",
+        "tool": "sc_terminal_prices",
+        "needs": ["r_location"],
+        "when": {
+          "has_slots": ["location", "commodity"],
+          "missing_slots": ["terminal"]
+        }
+      },
+      {
+        "id": "filter",
+        "tool": "sc_filter_entities",
+        "when": {
+          "shapes": ["AttributeFilter"],
+          "entity_kinds": ["ship", "blueprint", "mission"]
+        }
+      },
+      {
+        "id": "filter_default",
+        "tool": "sc_filter_entities",
+        "when": { "shapes": ["AttributeFilter"], "missing_slots": ["kind"] }
+      },
+      {
+        "id": "locations",
+        "tool": "sc_locations",
+        "when": { "shapes": ["AttributeFilter"], "entity_kinds": ["location"] }
+      },
+      {
+        "id": "docs",
+        "tool": "sc_search_docs",
+        "needs": ["r_query"],
+        "when": { "shapes": ["DictionaryOrGuide"] }
+      },
+      {
+        "id": "query_plan",
+        "tool": "sc_query_plan",
+        "when": {
+          "shapes": ["EntityLookup"],
+          "missing_slots": ["ship", "commodity", "blueprint", "item", "faction", "location", "terminal", "entity", "query"]
+        }
+      }
+    ]
   }
 }

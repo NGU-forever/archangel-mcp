@@ -103,13 +103,30 @@ func BestPrices(db *sql.DB, commodity, side string, system string, limit int) ([
 }
 
 func TerminalPrices(db *sql.DB, terminal string, side string) ([]map[string]any, error) {
-	matches, err := ResolveName(db, terminal)
+	if side != "" && side != "buy" && side != "sell" {
+		return nil, fmt.Errorf("side must be 'buy' or 'sell'")
+	}
+	matches, err := ResolveNameByKinds(db, terminal, []string{"terminal"})
 	if err != nil {
 		return nil, err
 	}
-	entity := pickEntity(matches, "terminal")
-	if entity == nil {
+	ids := terminalCandidateIDs(matches, 25)
+	if len(ids) == 0 {
+		// Fall back to child terminals of a matched hub location (e.g. "18区" -> Area18 -> ... - Area 18).
+		locs, err := ListLocations(db, terminal, "", "terminal", 25)
+		if err != nil {
+			return nil, err
+		}
+		ids = terminalCandidateIDs(locs, 25)
+	}
+	if len(ids) == 0 {
 		return []map[string]any{}, nil
+	}
+	placeholders := make([]string, len(ids))
+	args := make([]any, 0, len(ids)+1)
+	for i, id := range ids {
+		placeholders[i] = "?"
+		args = append(args, id)
 	}
 	sqlText := `
 		SELECT
@@ -124,23 +141,43 @@ func TerminalPrices(db *sql.DB, terminal string, side string) ([]map[string]any,
 		FROM prices p
 		JOIN entities c ON c.id = p.commodity_entity_id
 		JOIN entities t ON t.id = p.terminal_entity_id
-		WHERE p.terminal_entity_id = ?
+		WHERE p.terminal_entity_id IN (` + strings.Join(placeholders, ", ") + `)
 	`
-	args := []any{entity["id"]}
 	if side != "" {
-		if side != "buy" && side != "sell" {
-			return nil, fmt.Errorf("side must be 'buy' or 'sell'")
-		}
 		sqlText += " AND p.side = ?"
 		args = append(args, side)
 	}
-	sqlText += " ORDER BY c.canonical_name, p.side"
+	sqlText += " ORDER BY c.canonical_name, p.side, t.canonical_name"
 	rows, err := db.Query(sqlText, args...)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
 	return scanMaps(rows)
+}
+
+func terminalCandidateIDs(matches []map[string]any, limit int) []int64 {
+	seen := map[int64]bool{}
+	out := make([]int64, 0, len(matches))
+	for _, m := range matches {
+		kind := anyx.String(m["kind"])
+		if kind == "" {
+			kind = anyx.String(m["entity_kind"])
+		}
+		if kind != "" && kind != "terminal" {
+			continue
+		}
+		id := asInt64(m["id"])
+		if id == 0 || seen[id] {
+			continue
+		}
+		seen[id] = true
+		out = append(out, id)
+		if limit > 0 && len(out) >= limit {
+			break
+		}
+	}
+	return out
 }
 
 func commodityCandidates(matches []map[string]any) []map[string]any {

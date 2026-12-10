@@ -13,6 +13,14 @@ import (
 // relations (mission_location, blueprint_requires, mission_spawns_ship, …) can
 // be queried in both directions.
 func QueryRelations(db *sql.DB, entity, relType, direction, system string, limit int) ([]map[string]any, error) {
+	return QueryRelationsByKind(db, entity, "", relType, direction, system, limit)
+}
+
+// QueryRelationsByKind anchors the traversal on a specific entity kind. The
+// live DB has cross-kind alias collisions (alias Checkmate -> a terminal while
+// mission_location edges target the location entity), so relation cues must be
+// able to say which bucket they came from.
+func QueryRelationsByKind(db *sql.DB, entity, kind, relType, direction, system string, limit int) ([]map[string]any, error) {
 	if limit <= 0 {
 		limit = 25
 	}
@@ -27,7 +35,13 @@ func QueryRelations(db *sql.DB, entity, relType, direction, system string, limit
 	default:
 		return nil, nil
 	}
-	matches, err := ResolveName(db, entity)
+	var matches []map[string]any
+	var err error
+	if strings.TrimSpace(kind) != "" {
+		matches, err = ResolveNameByKinds(db, entity, []string{strings.TrimSpace(kind)})
+	} else {
+		matches, err = ResolveName(db, entity)
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -168,6 +182,29 @@ func FilterEntities(db *sql.DB, p FilterEntitiesParams) ([]map[string]any, error
 	}
 }
 
+// careerFilterTerms expands a normalized career family into every label the
+// profile writers may store. The live DB records cargo ships as "Transporter"
+// while the extractor normalizes 运输/货船 to "Cargo", so a naive LIKE misses
+// the whole family.
+func careerFilterTerms(career string) []string {
+	switch strings.ToLower(strings.TrimSpace(career)) {
+	case "cargo":
+		return []string{"Cargo", "Transporter", "Transport", "Freight", "Hauling"}
+	default:
+		return []string{career}
+	}
+}
+
+// careerWhere builds the OR-ed career/foci predicate for ship filters.
+func careerWhere(args []any, terms []string, careerCol, fociCol string) (string, []any) {
+	ors := make([]string, 0, len(terms))
+	for _, term := range terms {
+		ors = append(ors, "COALESCE("+careerCol+", '') LIKE ? COLLATE NOCASE OR COALESCE("+fociCol+", '') LIKE ? COLLATE NOCASE")
+		args = append(args, "%"+term+"%", "%"+term+"%")
+	}
+	return " AND (" + strings.Join(ors, " OR ") + ")", args
+}
+
 func filterShipsFromProfiles(db *sql.DB, p FilterEntitiesParams) ([]map[string]any, error) {
 	where := " WHERE 1 = 1"
 	args := []any{}
@@ -176,8 +213,9 @@ func filterShipsFromProfiles(db *sql.DB, p FilterEntitiesParams) ([]map[string]a
 		args = append(args, "%"+p.Manufacturer+"%")
 	}
 	if p.Career != "" {
-		where += " AND (COALESCE(sp.career, '') LIKE ? COLLATE NOCASE OR COALESCE(sp.foci, '') LIKE ? COLLATE NOCASE)"
-		args = append(args, "%"+p.Career+"%", "%"+p.Career+"%")
+		var careerSQL string
+		careerSQL, args = careerWhere(args, careerFilterTerms(p.Career), "sp.career", "sp.foci")
+		where += careerSQL
 	}
 	if p.MinCargoSCU != nil {
 		where += " AND sp.cargo_scu >= ?"
@@ -226,9 +264,14 @@ func filterShipsFromFacts(db *sql.DB, p FilterEntitiesParams) ([]map[string]any,
 		args = append(args, "%"+p.Manufacturer+"%")
 	}
 	if p.Career != "" {
-		where += ` AND (EXISTS (SELECT 1 FROM facts f WHERE f.entity_id = e.id AND f.key = 'career' AND f.value_text LIKE ? COLLATE NOCASE)
-		           OR EXISTS (SELECT 1 FROM facts f WHERE f.entity_id = e.id AND f.key = 'foci' AND f.value_text LIKE ? COLLATE NOCASE))`
-		args = append(args, "%"+p.Career+"%", "%"+p.Career+"%")
+		terms := careerFilterTerms(p.Career)
+		ors := make([]string, 0, len(terms))
+		for _, term := range terms {
+			ors = append(ors, `EXISTS (SELECT 1 FROM facts f WHERE f.entity_id = e.id AND f.key = 'career' AND f.value_text LIKE ? COLLATE NOCASE)
+			           OR EXISTS (SELECT 1 FROM facts f WHERE f.entity_id = e.id AND f.key = 'foci' AND f.value_text LIKE ? COLLATE NOCASE)`)
+			args = append(args, "%"+term+"%", "%"+term+"%")
+		}
+		where += " AND (" + strings.Join(ors, " OR ") + ")"
 	}
 	if p.MinCargoSCU != nil {
 		where += " AND EXISTS (SELECT 1 FROM facts f WHERE f.entity_id = e.id AND f.key = 'cargo_scu' AND f.value_num >= ?)"

@@ -10,17 +10,22 @@ var placeholder = regexp.MustCompile(`^\$([A-Za-z0-9_]+)\.([A-Za-z0-9_]+)$`)
 func canonicalFromResolve(data any) string {
 	switch t := data.(type) {
 	case []any:
-		if len(t) == 0 {
-			return ""
-		}
-		if row, ok := t[0].(map[string]any); ok {
-			return firstName(row)
+		// Multi-hit resolves can put an alias-only row first (e.g. a dictionary
+		// term without canonical_name); pick the first row that actually has a
+		// canonical/name field.
+		for _, item := range t {
+			if row, ok := item.(map[string]any); ok {
+				if name := firstName(row); name != "" {
+					return name
+				}
+			}
 		}
 	case []map[string]any:
-		if len(t) == 0 {
-			return ""
+		for _, row := range t {
+			if name := firstName(row); name != "" {
+				return name
+			}
 		}
-		return firstName(t[0])
 	case map[string]any:
 		return firstName(t)
 	}

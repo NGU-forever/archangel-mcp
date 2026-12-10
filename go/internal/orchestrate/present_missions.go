@@ -15,6 +15,11 @@ func (missionProjector) Supports(primary string) bool {
 func (missionProjector) Project(st *State) Projection {
 	faction := asString(st.Slots["faction"])
 	if faction == "" {
+		// Location/relation evidence (e.g. Checkmate → missions) has no faction
+		// slot; yield to dataToolProjector instead of rendering 缺少势力.
+		if hasEvidenceTool(st, "sc_query_relations") || hasEvidenceTool(st, "sc_filter_entities") {
+			return Projection{}
+		}
 		// Never answer mission fees from an unfiltered global mission dump.
 		return Projection{
 			Headline: "缺少势力",

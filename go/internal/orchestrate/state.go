@@ -1,6 +1,10 @@
 package orchestrate
 
-import "time"
+import (
+	"time"
+
+	"github.com/frankxiong/sc-search/internal/query"
+)
 
 // Phase is a deterministic orchestrate state-machine step.
 type Phase string
@@ -128,6 +132,11 @@ type State struct {
 	PlanIntent string
 	Bypass     bool
 	Mode       string // answer_bypass | route_worker
+
+	// Route is the Stage-2 classification decision. Ask consumes the Compat*
+	// fields in Phase 2; the ideal fields become live once the conditional DAG
+	// lands.
+	Route *query.RouteDecision
 
 	Answer   map[string]any
 	Plan     map[string]any

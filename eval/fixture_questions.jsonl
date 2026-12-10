@@ -68,3 +68,8 @@
 {"question": "现在游戏版本是多少", "expected_primary": "other", "expected_status": "completed", "must_contain": ["4.10.3"], "must_not_browse": true, "tags": ["freshness"]}
 {"question": "本地数据是什么时候同步的？", "expected_primary": "other", "expected_status": "completed", "must_contain": ["scmdb", "uex", "4.10.3"], "must_not_browse": true, "tags": ["freshness"]}
 {"question": "本地 UEX 同步时间", "expected_primary": "other", "expected_status": "completed", "must_contain": ["uex", "4.10.3"], "must_not_browse": true, "tags": ["freshness"]}
+{"question": "100 SCU 以上且游戏内能买到的运输船", "expected_primary": "ship_stats", "expected_status": "completed", "must_contain": ["Anvil Carrack", "456 SCU", "Anvil Aerospace"], "must_not_browse": true, "tags": ["ship"]}
+{"question": "Area18 有哪些地点和交易终端", "expected_primary": "other", "expected_status": "completed", "must_contain": ["Area 18 TDD", "地点类型 LandingZone", "Stanton"], "must_not_browse": true, "tags": ["classification"]}
+{"question": "Bexalite 可以用来制造哪些蓝图", "expected_primary": "blueprint", "expected_status": "completed", "must_contain": ["需要 Bexalite 的蓝图", "Salvage Rig Blueprint", "Test BP"], "must_not_browse": true, "tags": ["blueprint"]}
+{"question": "Checkmate 周围能接到什么任务", "expected_primary": "mission_money", "expected_status": "completed", "must_contain": ["在 Checkmate 可接的任务", "Bit Zeros Ship Heist"], "must_not_browse": true, "tags": ["classification"]}
+{"question": "耗时 5 分钟以内的蓝图有哪些", "expected_primary": "other", "expected_status": "completed", "must_contain": ["Test BP", "制造时间 1 分钟", "Salvage Rig Blueprint", "制造时间 2 分钟"], "must_not_browse": true, "tags": ["blueprint"]}

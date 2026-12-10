@@ -17,4 +17,13 @@
 {"question":"视差步枪是什么","expected_primary":"other","must_not_browse":true}
 {"question":"当前 Live 版本","expected_primary":"other","must_contain":["4."],"must_not_browse":true}
 {"question":"zzz_not_a_real_sc_entity_qqq 参数","must_not_contain":["DPS 99999"],"must_not_browse":true}
-{"question":"黄金在 Area18 什么价","expected_primary":"trade","must_not_browse":true}
+{"question":"黄金在 Area18 什么价","expected_primary":"trade","must_contain":["TDD - Trade and Development Division - Area 18"],"must_not_browse":true}
+{"question":"100 SCU 以上且游戏内能买到的运输船","expected_primary":"ship_stats","must_contain":["Argo RAFT","货舱 192 SCU","最低买价","Transporter"],"must_not_browse":true}
+{"question":"Checkmate 有哪些地点和交易终端","expected_primary":"other","must_contain":["类型 location","类型 terminal","Admin - Checkmate"],"must_not_browse":true}
+{"question":"Stanton 有哪些地点和交易终端","expected_primary":"other","must_contain":["筛选结果","地点类型","星系 Stanton"],"must_not_browse":true}
+{"question":"Gold 可以用来制造哪些蓝图","expected_primary":"blueprint","must_contain":["需要 Gold 的蓝图","7CA 'Nargun'"],"must_not_browse":true}
+{"question":"Checkmate 周围能接到什么任务","expected_primary":"mission_money","must_contain":["在 Checkmate 可接的任务","Adagio_RG_FPSSalvage_Pyro_S1Components"],"must_not_browse":true}
+{"question":"Area18 周围能接到什么任务","expected_primary":"mission_money","must_contain":["在 Area18 可接的任务","CleanAir_Bulk_MoldTreatment"],"must_not_browse":true}
+{"question":"P8-AR 蓝图怎么刷，制作要什么材料和多少钱","expected_primary":"other","must_contain":["P8-AR Rifle","制造材料","Hephaestanite","Iron","Stileron","快照可能过时"],"must_not_browse":true}
+{"question":"ADO-5 激光地雷是什么","expected_primary":"other","expected_status":"partial","must_contain":["ADO-5 Laser Mine","ADO-5 激光地雷","dictionary_term","静态属性未入库"],"must_not_browse":true}
+{"question":"Area18 有哪些地点和交易终端","expected_primary":"other","must_contain":["Area18","TDD - Trade and Development Division - Area 18","Stanton"],"must_not_browse":true}

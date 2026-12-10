@@ -394,3 +394,262 @@ func TestMissionProjectorFeeHeadlineAndPlaceholders(t *testing.T) {
 		t.Fatalf("cleaned title should remain, draft=%q", proj.Draft)
 	}
 }
+
+func TestFilterProjectorFacts(t *testing.T) {
+	st := &State{
+		Primary:  "ship_stats",
+		Question: "货舱 100 SCU 以上能买到的船",
+		Slots:    map[string]any{"min_cargo_scu": 100.0},
+		Evidence: []map[string]any{
+			{
+				"tool": "sc_filter_entities",
+				"data": []map[string]any{
+					{
+						"id": 1, "kind": "ship", "canonical_name": "Carrack", "display_zh": "卡拉克",
+						"manufacturer": "Anvil Aerospace", "cargo_scu": 456.0,
+						"min_buy_price": 25000000.0, "min_buy_terminal": "Area 18 TDD",
+					},
+					{
+						"id": 2, "kind": "ship", "canonical_name": "Gladius",
+						"manufacturer": "Aegis Dynamics", "cargo_scu": 0.0,
+					},
+				},
+				"meta": map[string]any{"count": 2},
+			},
+		},
+	}
+	_ = present(st)
+	text := st.Draft + " " + st.Blocks.Headline
+	for _, f := range st.Blocks.Facts {
+		text += " " + f.Label + " " + f.Value
+	}
+	for _, want := range []string{"Carrack", "卡拉克", "456 SCU", "25000000 aUEC", "Area 18 TDD", "筛选结果"} {
+		if !strings.Contains(text, want) {
+			t.Fatalf("filter projection missing %q: draft=%q facts=%+v", want, st.Draft, st.Blocks.Facts)
+		}
+	}
+	if len(st.Blocks.Facts) != 2 {
+		t.Fatalf("want 2 filter facts, got %d: %+v", len(st.Blocks.Facts), st.Blocks.Facts)
+	}
+}
+
+func TestLocationsProjectorFacts(t *testing.T) {
+	st := &State{
+		Primary:  "other",
+		Question: "Stanton 有哪些空间站",
+		Evidence: []map[string]any{
+			{
+				"tool": "sc_locations",
+				"data": []map[string]any{
+					{
+						"id": 7, "entity_kind": "location", "canonical_name": "Checkmate",
+						"display_zh": "棋局站", "location_type": "Station", "system": "Pyro",
+						"has_trade_prices": true, "mission_count": 12.0,
+					},
+				},
+				"meta": map[string]any{"count": 1},
+			},
+		},
+	}
+	_ = present(st)
+	text := st.Draft
+	for _, f := range st.Blocks.Facts {
+		text += " " + f.Label + " " + f.Value
+	}
+	for _, want := range []string{"Checkmate", "棋局站", "Station", "Pyro", "有交易报价", "任务 12"} {
+		if !strings.Contains(text, want) {
+			t.Fatalf("location projection missing %q: draft=%q facts=%+v", want, st.Draft, st.Blocks.Facts)
+		}
+	}
+}
+
+func TestRelationProjectorMaterialInbound(t *testing.T) {
+	st := &State{
+		Primary:  "blueprint",
+		Question: "Gold 可以用来制造哪些蓝图",
+		Evidence: []map[string]any{
+			{
+				"tool": "sc_query_relations",
+				"data": []map[string]any{
+					{"rel_type": "blueprint_requires", "direction": "inbound", "from_name": "Test BP", "to_name": "Gold", "qty": 1.5},
+					{"rel_type": "blueprint_requires", "direction": "inbound", "from_name": "Salvage Rig Blueprint", "to_name": "Gold", "qty": 2.0},
+				},
+				"meta": map[string]any{"count": 2},
+			},
+		},
+	}
+	proj := projectRelations(st)
+	if len(proj.Facts) != 1 {
+		t.Fatalf("expected one grouped relation fact, got %+v", proj.Facts)
+	}
+	fact := proj.Facts[0]
+	if !strings.Contains(fact.Label, "需要 Gold 的蓝图") {
+		t.Fatalf("label=%q", fact.Label)
+	}
+	for _, want := range []string{"Test BP", "需 1.5", "Salvage Rig Blueprint"} {
+		if !strings.Contains(fact.Value, want) {
+			t.Fatalf("relation fact missing %q: %+v", want, fact)
+		}
+	}
+	if !strings.Contains(proj.Draft, "2 条") {
+		t.Fatalf("draft should keep relation count: %q", proj.Draft)
+	}
+}
+
+func TestRelationProjectorMissionLocationInbound(t *testing.T) {
+	st := &State{
+		Primary:  "mission_rep",
+		Question: "Checkmate 周围有什么任务",
+		Evidence: []map[string]any{
+			{
+				"tool": "sc_query_relations",
+				"data": []map[string]any{
+					{
+						"rel_type": "mission_location", "direction": "inbound",
+						"from_name": "Bit Zeros Ship Heist", "to_name": "Checkmate",
+						"meta": map[string]any{"region_tag": "Pyro"},
+					},
+				},
+			},
+		},
+	}
+	proj := projectRelations(st)
+	if len(proj.Facts) != 1 {
+		t.Fatalf("facts=%+v", proj.Facts)
+	}
+	fact := proj.Facts[0]
+	if !strings.Contains(fact.Label, "在 Checkmate 可接的任务") {
+		t.Fatalf("label=%q", fact.Label)
+	}
+	if !strings.Contains(fact.Value, "Bit Zeros Ship Heist") || !strings.Contains(fact.Value, "Pyro") {
+		t.Fatalf("value=%q", fact.Value)
+	}
+}
+
+func TestBlueprintProjectorChain(t *testing.T) {
+	st := &State{
+		Primary:  "blueprint",
+		Question: "Test BP 蓝图怎么刷，做一把多少钱",
+		Evidence: []map[string]any{
+			{
+				"tool": "sc_blueprint_chain",
+				"data": map[string]any{
+					"blueprint": map[string]any{
+						"name": "Test BP", "display_zh": "测试蓝图",
+						"output_name": "Test Item", "craft_time_seconds": 90.0,
+						"pool_name": "Test Pool",
+					},
+					"obtain": map[string]any{
+						"pool_name": "Test Pool",
+						"missions": []map[string]any{
+							{"canonical_name": "Test Mission", "contractor": "Bit Zeros", "reward_uec": 120000.0},
+						},
+					},
+					"materials": []map[string]any{
+						{"name": "Agricium", "qty": 1.5, "unit": "SCU", "best_buy_price": 7000.0, "best_buy_terminal": "Area 18 TDD"},
+						{"name": "Bexalite", "qty": 2.0, "unit": "SCU", "missing_price": true},
+						{"name": "Titanium", "qty": 4.0, "unit": "unit", "best_buy_price": 3500.0, "best_buy_terminal": "Checkmate", "price_stale": true},
+					},
+				},
+				"meta": map[string]any{},
+			},
+		},
+	}
+	_ = present(st)
+	byLabel := map[string]string{}
+	for _, f := range st.Blocks.Facts {
+		byLabel[f.Label] = f.Value
+	}
+	if !strings.Contains(byLabel["制造时间"], "1.5 分钟") {
+		t.Fatalf("craft time not formatted: %+v", byLabel)
+	}
+	if byLabel["获取池"] != "Test Pool" {
+		t.Fatalf("pool_name not projected: %+v", byLabel)
+	}
+	if !strings.Contains(byLabel["掉落任务"], "Test Mission") {
+		t.Fatalf("obtain.missions not projected: %+v", byLabel)
+	}
+	if got := byLabel["材料 Agricium"]; !strings.Contains(got, "7000 aUEC") || !strings.Contains(got, "Area 18 TDD") {
+		t.Fatalf("material price not projected: %q", got)
+	}
+	if got := byLabel["材料 Bexalite"]; !strings.Contains(got, "missing_price") || strings.Contains(got, "aUEC") {
+		t.Fatalf("missing price must be explicit and must not fabricate a number: %q", got)
+	}
+	if got := byLabel["材料 Titanium"]; !strings.Contains(got, "3500 aUEC") || !strings.Contains(got, "快照可能过时") {
+		t.Fatalf("stale price must be marked: %q", got)
+	}
+	warnings := strings.Join(st.Blocks.Warnings, ";")
+	if !strings.Contains(warnings, "Bexalite") || !strings.Contains(warnings, "missing_price") {
+		t.Fatalf("missing_price warning not propagated: %v", st.Blocks.Warnings)
+	}
+	if !strings.Contains(warnings, "Titanium") || !strings.Contains(warnings, "stale") {
+		t.Fatalf("price_stale warning not propagated: %v", st.Blocks.Warnings)
+	}
+	if !strings.Contains(strings.Join(st.Blocks.Missing, ","), "Bexalite") {
+		t.Fatalf("missing material not recorded: %+v", st.Blocks.Missing)
+	}
+}
+
+func TestProjectorIgnoresNewToolsWhenAbsent(t *testing.T) {
+	st := &State{
+		Primary: "other",
+		Evidence: []map[string]any{
+			{"tool": "sc_entity_facts", "data": map[string]any{"facts": []any{}}},
+		},
+	}
+	if _, has := projectFor(st); has {
+		t.Fatal("legacy evidence must keep using evidenceFacts, not a data-tool projector")
+	}
+}
+
+func TestEvidenceFactsIncludesTerminalPrices(t *testing.T) {
+	st := &State{
+		Primary: "trade",
+		Evidence: []map[string]any{
+			{
+				"tool": "sc_terminal_prices",
+				"data": []map[string]any{
+					{"commodity": "Gold", "terminal": "Area 18 TDD", "side": "buy", "price": 7000.0},
+					{"commodity": "Quantanium", "terminal": "Area 18 TDD", "side": "buy", "price": 6500.0},
+				},
+			},
+		},
+	}
+	_ = present(st)
+	text := ""
+	for _, f := range st.Blocks.Facts {
+		text += f.Label + " " + f.Value + "\n"
+	}
+	for _, want := range []string{"Area 18 TDD", "7000", "6500"} {
+		if !strings.Contains(text, want) {
+			t.Fatalf("terminal prices fact missing %q: %q", want, text)
+		}
+	}
+	if len(st.Blocks.Facts) != 2 {
+		t.Fatalf("want two terminal price quotes, got %+v", st.Blocks.Facts)
+	}
+}
+
+func TestEvidenceFactsMissionFallback(t *testing.T) {
+	st := &State{
+		Primary: "earn_meta",
+		Evidence: []map[string]any{
+			{
+				"tool": "sc_list_missions",
+				"data": []map[string]any{
+					{"title": "Ship Heist", "contractor": "Bit Zeros", "cost_uec": 13500.0, "cooldown": 45.0, "systems": "Pyro"},
+				},
+			},
+		},
+	}
+	_ = present(st)
+	text := ""
+	for _, f := range st.Blocks.Facts {
+		text += f.Label + " " + f.Value + "\n"
+	}
+	for _, want := range []string{"Ship Heist", "手续费 13500 aUEC", "冷却 45 分钟"} {
+		if !strings.Contains(text, want) {
+			t.Fatalf("mission fallback missing %q: %q", want, text)
+		}
+	}
+}

@@ -203,4 +203,110 @@ func TestConsolidatedQueryLayer(t *testing.T) {
 	}
 }
 
+func TestArea18SpaceMismatchLocationsAndTerminalPrices(t *testing.T) {
+	db := testfixture.New(t)
+	// Reproduce live-DB split: hub location is "Area18" (no space) with an
+	// unrelated terminal sorting ahead of "TDD - ... - Area 18" (with space),
+	// and terminals carry no "Area18" alias.
+	if _, err := db.Exec(`DELETE FROM aliases WHERE alias = 'Area18'`); err != nil {
+		t.Fatal(err)
+	}
+	res, err := db.Exec(`
+		INSERT INTO entities (kind, canonical_name, canonical_key, primary_source, game_version, updated_at)
+		VALUES ('location', 'Area18', 'area18', 'scmdb', '4.10.3', '2026-12-10T00:00:00Z')
+	`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	locID, _ := res.LastInsertId()
+	if _, err := db.Exec(`
+		INSERT INTO aliases (entity_id, alias, lang, source) VALUES (?, '18区', 'zh', 'scmdb')
+	`, locID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`
+		INSERT INTO location_directory (entity_id, entity_kind, canonical_name, location_type, system)
+		VALUES (?, 'location', 'Area18', 'Destination', 'Stanton')
+	`, locID); err != nil {
+		t.Fatal(err)
+	}
+
+	resA, err := db.Exec(`
+		INSERT INTO entities (kind, canonical_name, canonical_key, primary_source, game_version, updated_at)
+		VALUES ('terminal', 'Astro Armada - Area 18', 'astroarmadaarea18', 'uex', '4.10.3', '2026-12-10T00:00:00Z')
+	`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	astroID, _ := resA.LastInsertId()
+	if _, err := db.Exec(`
+		INSERT INTO location_directory (entity_id, entity_kind, canonical_name, system, parent_location_id)
+		VALUES (?, 'terminal', 'Astro Armada - Area 18', 'Stanton', ?)
+	`, astroID, locID); err != nil {
+		t.Fatal(err)
+	}
+
+	resT, err := db.Exec(`
+		INSERT INTO entities (kind, canonical_name, canonical_key, primary_source, game_version, updated_at)
+		VALUES ('terminal', 'TDD - Trade and Development Division - Area 18', 'tddtradeanddevelopmentdivisionarea18', 'uex', '4.10.3', '2026-12-10T00:00:00Z')
+	`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tddID, _ := resT.LastInsertId()
+	if _, err := db.Exec(`
+		INSERT INTO location_directory (entity_id, entity_kind, canonical_name, system, parent_location_id, has_trade_prices)
+		VALUES (?, 'terminal', 'TDD - Trade and Development Division - Area 18', 'Stanton', ?, 1)
+	`, tddID, locID); err != nil {
+		t.Fatal(err)
+	}
+	var goldID int64
+	if err := db.QueryRow("SELECT id FROM entities WHERE kind = 'commodity' AND canonical_name = 'Gold'").Scan(&goldID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`
+		INSERT INTO prices (commodity_entity_id, terminal_entity_id, side, price, source, game_version)
+		VALUES (?, ?, 'sell', 9600, 'uex', '4.10.3')
+	`, goldID, tddID); err != nil {
+		t.Fatal(err)
+	}
+
+	// Both "Area18" and Chinese alias "18区" must return the location AND child terminals.
+	for _, q := range []string{"Area18", "18区"} {
+		rows, err := query.ListLocations(db, q, "", "", 20)
+		if err != nil {
+			t.Fatal(err)
+		}
+		gotLoc, gotTDD := false, false
+		for _, r := range rows {
+			if r["canonical_name"] == "Area18" && r["entity_kind"] == "location" {
+				gotLoc = true
+			}
+			if r["canonical_name"] == "TDD - Trade and Development Division - Area 18" && r["entity_kind"] == "terminal" {
+				gotTDD = true
+			}
+		}
+		if !gotLoc || !gotTDD {
+			t.Fatalf("%q ListLocations gotLoc=%v gotTDD=%v rows=%#v", q, gotLoc, gotTDD, rows)
+		}
+	}
+
+	// TerminalPrices("Area18", "sell") must find TDD despite "Area18" exact-matching
+	// location and "Astro Armada - Area 18" sorting before TDD.
+	prices, err := query.TerminalPrices(db, "Area18", "sell")
+	if err != nil {
+		t.Fatal(err)
+	}
+	foundTDD := false
+	for _, p := range prices {
+		if p["terminal"] == "TDD - Trade and Development Division - Area 18" && p["commodity"] == "Gold" {
+			foundTDD = true
+			break
+		}
+	}
+	if !foundTDD {
+		t.Fatalf("TerminalPrices(Area18) missed TDD Gold: %#v", prices)
+	}
+}
+
 func floatPtr(v float64) *float64 { return &v }

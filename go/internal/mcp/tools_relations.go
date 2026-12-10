@@ -20,7 +20,7 @@ func registerRelationTools(server *mcp.Server, d serverDeps) {
 		if limit <= 0 {
 			limit = 25
 		}
-		data, err := query.QueryRelations(d.db, input.Entity, input.RelType, input.Direction, input.System, limit)
+		data, err := query.QueryRelationsByKind(d.db, input.Entity, input.EntityKind, input.RelType, input.Direction, input.System, limit)
 		if err != nil {
 			return d.envResult(errEnv(err.Error()), true)
 		}

@@ -124,6 +124,7 @@
       "path": "mcp_only",
       "primary": "ship_stats",
       "slots": {
+        "query_shape": "EntityLookup",
         "ship": "Anvil Carrack"
       },
       "status": "completed",
@@ -414,6 +415,7 @@
       "path": "mcp_only",
       "primary": "ship_stats",
       "slots": {
+        "query_shape": "EntityLookup",
         "ship": "Anvil Carrack"
       },
       "status": "completed",
@@ -702,6 +704,7 @@
       "path": "mcp_only",
       "primary": "ship_stats",
       "slots": {
+        "query_shape": "EntityLookup",
         "ship": "Aegis Gladius"
       },
       "status": "completed",
@@ -993,6 +996,7 @@
       "path": "mcp_only",
       "primary": "ship_stats",
       "slots": {
+        "query_shape": "EntityLookup",
         "ship": "RSI Meteor"
       },
       "status": "completed",
@@ -1283,6 +1287,7 @@
       "path": "mcp_only",
       "primary": "ship_stats",
       "slots": {
+        "query_shape": "EntityLookup",
         "ship": "Anvil Carrack"
       },
       "status": "completed",
@@ -1571,6 +1576,7 @@
       "path": "mcp_only",
       "primary": "ship_stats",
       "slots": {
+        "query_shape": "EntityLookup",
         "ship": "Aegis Gladius"
       },
       "status": "completed",
@@ -1862,6 +1868,7 @@
       "path": "mcp_only",
       "primary": "ship_stats",
       "slots": {
+        "query_shape": "EntityLookup",
         "ship": "Anvil Carrack"
       },
       "status": "completed",
@@ -2152,6 +2159,8 @@
       "path": "mcp_only",
       "primary": "ship_stats",
       "slots": {
+        "manufacturer": "Anvil",
+        "query_shape": "EntityLookup",
         "ship": "Anvil Carrack"
       },
       "status": "completed",
@@ -2439,6 +2448,7 @@
       "path": "mcp_only",
       "primary": "ship_stats",
       "slots": {
+        "query_shape": "EntityLookup",
         "ship": "Anvil Carrack"
       },
       "status": "completed",
@@ -2676,7 +2686,9 @@
       "path": "mcp_only",
       "primary": "trade",
       "slots": {
-        "commodity": "Gold"
+        "commodity": "Gold",
+        "query_shape": "EntityLookup",
+        "side": "sell"
       },
       "status": "completed",
       "trace": {
@@ -2890,7 +2902,9 @@
       "path": "mcp_only",
       "primary": "trade",
       "slots": {
-        "commodity": "Gold"
+        "commodity": "Gold",
+        "query_shape": "EntityLookup",
+        "side": "buy"
       },
       "status": "completed",
       "trace": {
@@ -3036,8 +3050,12 @@
       "answer_blocks": {
         "facts": [
           {
-            "label": "报价",
-            "value": "Area 18 TDD 9500"
+            "label": "实体",
+            "value": "Gold"
+          },
+          {
+            "label": "类型",
+            "value": "commodity"
           },
           {
             "label": "实体",
@@ -3046,12 +3064,34 @@
           {
             "label": "类型",
             "value": "terminal"
+          },
+          {
+            "label": "报价",
+            "value": "Area 18 TDD 9500"
+          },
+          {
+            "label": "报价",
+            "value": "Checkmate 8800"
+          },
+          {
+            "label": "报价",
+            "value": "Area 18 TDD 9500"
+          },
+          {
+            "label": "报价",
+            "value": "Area 18 TDD 8800"
           }
         ],
-        "headline": "报价: Area 18 TDD 9500",
+        "headline": "实体: Gold",
+        "sources": [
+          "sc_best_prices",
+          "sc_entity_facts",
+          "sc_resolve_name",
+          "sc_terminal_prices"
+        ],
         "version": "4.10.3"
       },
-      "answer_draft": "【供 Agent 深度整理】有本地证据时：结合 answer_draft 与 evidence 做深度整理，写成更详细的玩家可读说明（结论、分点/小表、版本来源、操作含义）；数值与店名等只能来自证据，勿编造未收录字段。\nGold sell 较优：Area 18 TDD 约 9500 aUEC（Live 4.10.3）。",
+      "answer_draft": "实体: Gold。\n- 实体: Gold\n- 类型: commodity\n- 实体: Area 18 TDD\n- 类型: terminal\n- 报价: Area 18 TDD 9500\n- 报价: Checkmate 8800\n- 报价: Area 18 TDD 9500\n- 报价: Area 18 TDD 8800\n\n版本对照 Live 4.10.3。",
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -3060,54 +3100,319 @@
       },
       "evidence": [
         {
+          "augmented": true,
+          "data": {
+            "aliases": [
+              {
+                "alias": "Area 18 TDD",
+                "lang": "en",
+                "source": "scmdb"
+              }
+            ],
+            "detail": "compact",
+            "docs": [],
+            "entity": {
+              "canonical_name": "Area 18 TDD",
+              "display_zh": "",
+              "game_version": "4.10.3-live.13220821",
+              "kind": "location",
+              "primary_source": "",
+              "slug": null,
+              "uuid": "scmdb-loc-loc-area18"
+            },
+            "facts": [
+              {
+                "game_version": "4.10.3-live.13220821",
+                "key": "location_type",
+                "source": "scmdb",
+                "unit": null,
+                "value_num": null,
+                "value_text": "LandingZone"
+              },
+              {
+                "game_version": "4.10.3-live.13220821",
+                "key": "system",
+                "source": "scmdb",
+                "unit": null,
+                "value_num": null,
+                "value_text": "Stanton"
+              }
+            ],
+            "relations": [
+              {
+                "from_kind": "mission",
+                "from_name": "Bit Zeros Ship Heist",
+                "game_version": "4.10.3-live.13220821",
+                "qty": null,
+                "rel_type": "mission_location",
+                "source": "scmdb",
+                "to_kind": "location",
+                "to_name": "Area 18 TDD"
+              },
+              {
+                "from_kind": "mission",
+                "from_name": "Red Wind Linehaul Junior Delivery",
+                "game_version": "4.10.3-live.13220821",
+                "qty": null,
+                "rel_type": "mission_location",
+                "source": "scmdb",
+                "to_kind": "location",
+                "to_name": "Area 18 TDD"
+              },
+              {
+                "from_kind": "mission",
+                "from_name": "Red Wind Linehaul Senior Haulage",
+                "game_version": "4.10.3-live.13220821",
+                "qty": null,
+                "rel_type": "mission_location",
+                "source": "scmdb",
+                "to_kind": "location",
+                "to_name": "Area 18 TDD"
+              }
+            ],
+            "sources": [
+              {
+                "match_rule": "legacy_projection",
+                "source": "scmdb"
+              }
+            ]
+          },
+          "evidence_weight": 1,
+          "meta": {
+            "as_of": "4.10.3",
+            "game_version": "4.10.3-live.13220821",
+            "stale": false,
+            "version_comparable": true
+          },
+          "ok": true,
+          "tool": "sc_entity_facts"
+        },
+        {
+          "augmented": true,
+          "data": {
+            "aliases": [
+              {
+                "alias": "Gold",
+                "lang": "en",
+                "source": "uex"
+              },
+              {
+                "alias": "黄金",
+                "lang": "zh",
+                "source": "seed"
+              }
+            ],
+            "detail": "compact",
+            "docs": [],
+            "entity": {
+              "canonical_name": "Gold",
+              "display_zh": "",
+              "game_version": "4.10.3",
+              "kind": "commodity",
+              "primary_source": "",
+              "slug": "gold",
+              "uuid": "uex-commodity-10"
+            },
+            "facts": [],
+            "prices_summary": {
+              "as_of": "4.10.3",
+              "buy": {
+                "as_of": "4.10.3",
+                "game_version": "4.10.3",
+                "price": 7000,
+                "reported_at": "",
+                "scu_available": 100,
+                "source": "uex",
+                "stale": false,
+                "terminal": "Area 18 TDD",
+                "version_comparable": true
+              },
+              "sell": {
+                "as_of": "4.10.3",
+                "game_version": "4.10.3",
+                "price": 9500,
+                "reported_at": "",
+                "scu_available": 100,
+                "source": "uex",
+                "stale": false,
+                "terminal": "Area 18 TDD",
+                "version_comparable": true
+              }
+            },
+            "relations": [],
+            "sources": [
+              {
+                "match_rule": "legacy_projection",
+                "source": "seed"
+              },
+              {
+                "match_rule": "legacy_projection",
+                "source": "uex"
+              }
+            ]
+          },
+          "evidence_weight": 1,
+          "meta": {
+            "as_of": "4.10.3",
+            "game_version": "4.10.3",
+            "stale": false,
+            "version_comparable": true
+          },
+          "ok": true,
+          "tool": "sc_entity_facts"
+        },
+        {
+          "data": [
+            {
+              "canonical_name": "Area 18 TDD",
+              "display_zh": "",
+              "game_version": "4.10.3",
+              "is_ambiguous": 0,
+              "kind": "terminal",
+              "match_rank": 0,
+              "matched_alias": "Area 18 TDD",
+              "matched_lang": "en",
+              "primary_source": "",
+              "slug": "A18",
+              "sources": null,
+              "uuid": "uex-terminal-1"
+            }
+          ],
+          "meta": {},
+          "ok": true,
+          "tool": "sc_resolve_name"
+        },
+        {
+          "data": [
+            {
+              "canonical_name": "Gold",
+              "display_zh": "",
+              "game_version": "4.10.3",
+              "is_ambiguous": 0,
+              "kind": "commodity",
+              "match_rank": 0,
+              "matched_alias": "Gold",
+              "matched_lang": "en",
+              "primary_source": "",
+              "slug": "gold",
+              "sources": null,
+              "uuid": "uex-commodity-10"
+            }
+          ],
+          "meta": {},
+          "ok": true,
+          "tool": "sc_resolve_name"
+        },
+        {
           "data": [
             {
               "commodity": "Gold",
               "game_version": "4.10.3",
               "price": 9500,
+              "reported_at": null,
+              "scu_available": 100,
               "side": "sell",
               "source": "uex",
               "terminal": "Area 18 TDD"
+            },
+            {
+              "commodity": "Gold",
+              "game_version": "4.10.3",
+              "price": 8800,
+              "reported_at": null,
+              "scu_available": 80,
+              "side": "sell",
+              "source": "uex",
+              "terminal": "Checkmate"
             }
           ],
+          "meta": {
+            "as_of": "4.10.3",
+            "game_version": "4.10.3",
+            "source": "uex",
+            "stale": false,
+            "version_comparable": true
+          },
           "ok": true,
           "tool": "sc_best_prices"
         },
         {
           "data": [
             {
-              "canonical_name": "Area 18 TDD",
-              "kind": "terminal"
+              "commodity": "Gold",
+              "game_version": "4.10.3",
+              "price": 9500,
+              "reported_at": null,
+              "scu_available": 100,
+              "side": "sell",
+              "source": "uex",
+              "terminal": "Area 18 TDD"
             },
             {
-              "canonical_name": "Gold",
-              "kind": "commodity",
-              "zh": "黄金"
+              "commodity": "Quantanium",
+              "game_version": "4.10.3",
+              "price": 8800,
+              "reported_at": null,
+              "scu_available": 40,
+              "side": "sell",
+              "source": "uex",
+              "terminal": "Area 18 TDD"
             }
           ],
+          "meta": {
+            "as_of": "4.10.3",
+            "game_version": "4.10.3",
+            "source": "uex",
+            "stale": false,
+            "version_comparable": true
+          },
           "ok": true,
-          "tool": "sc_resolve_name"
+          "tool": "sc_terminal_prices"
         }
       ],
       "meta": {
-        "as_of": "4.10.3"
+        "as_of": "4.10.3",
+        "game_versions": [
+          "4.10.3",
+          "4.10.3-live.13220821"
+        ],
+        "sources": [
+          "sc_best_prices",
+          "sc_entity_facts",
+          "sc_entity_facts",
+          "sc_resolve_name",
+          "sc_resolve_name",
+          "sc_terminal_prices"
+        ],
+        "stale": false,
+        "stale_sources": []
       },
       "ok": true,
       "path": "mcp_only",
       "primary": "trade",
-      "slots": {},
+      "slots": {
+        "commodity": "Gold",
+        "query_shape": "CompositeChain",
+        "side": "sell",
+        "terminal": "Area 18 TDD"
+      },
       "status": "completed",
       "trace": {
         "events": [
           {
-            "decision": "bypass_answer",
+            "decision": "route_worker",
             "phase": "classify",
             "reason": "trade"
           },
           {
-            "decision": "answer_ok",
-            "phase": "answer",
-            "reason": "prices"
+            "decision": "route_ok",
+            "phase": "route",
+            "reason": "trade"
+          },
+          {
+            "decision": "worker_ok",
+            "phase": "worker",
+            "reason": "trade"
           },
           {
             "decision": "present",
@@ -3115,10 +3420,11 @@
             "reason": "completed"
           }
         ],
-        "mode": "answer_bypass",
+        "mode": "route_worker",
         "phases": [
           "classify",
-          "answer",
+          "route",
+          "worker",
           "present"
         ],
         "replan_count": 0,
@@ -3311,7 +3617,9 @@
       "path": "mcp_only",
       "primary": "trade",
       "slots": {
-        "commodity": "Quantanium"
+        "commodity": "Quantanium",
+        "query_shape": "EntityLookup",
+        "side": "sell"
       },
       "status": "completed",
       "trace": {
@@ -3521,7 +3829,9 @@
       "path": "mcp_only",
       "primary": "trade",
       "slots": {
-        "commodity": "Quantanium"
+        "commodity": "Quantanium",
+        "query_shape": "EntityLookup",
+        "side": "buy"
       },
       "status": "completed",
       "trace": {
@@ -3732,7 +4042,9 @@
       "path": "mcp_only",
       "primary": "trade",
       "slots": {
-        "commodity": "Gold"
+        "commodity": "Gold",
+        "query_shape": "EntityLookup",
+        "side": "buy"
       },
       "status": "completed",
       "trace": {
@@ -3945,7 +4257,9 @@
       "path": "mcp_only",
       "primary": "trade",
       "slots": {
-        "commodity": "Quantanium"
+        "commodity": "Quantanium",
+        "query_shape": "EntityLookup",
+        "side": "sell"
       },
       "status": "completed",
       "trace": {
@@ -4088,8 +4402,12 @@
       "answer_blocks": {
         "facts": [
           {
-            "label": "报价",
-            "value": "Area 18 TDD 8800"
+            "label": "实体",
+            "value": "Quantanium"
+          },
+          {
+            "label": "类型",
+            "value": "commodity"
           },
           {
             "label": "实体",
@@ -4098,12 +4416,34 @@
           {
             "label": "类型",
             "value": "terminal"
+          },
+          {
+            "label": "报价",
+            "value": "Checkmate 9100"
+          },
+          {
+            "label": "报价",
+            "value": "Area 18 TDD 8800"
+          },
+          {
+            "label": "报价",
+            "value": "Area 18 TDD 9500"
+          },
+          {
+            "label": "报价",
+            "value": "Area 18 TDD 8800"
           }
         ],
-        "headline": "报价: Area 18 TDD 8800",
+        "headline": "实体: Quantanium",
+        "sources": [
+          "sc_best_prices",
+          "sc_entity_facts",
+          "sc_resolve_name",
+          "sc_terminal_prices"
+        ],
         "version": "4.10.3"
       },
-      "answer_draft": "【供 Agent 深度整理】有本地证据时：结合 answer_draft 与 evidence 做深度整理，写成更详细的玩家可读说明（结论、分点/小表、版本来源、操作含义）；数值与店名等只能来自证据，勿编造未收录字段。\nQuantanium sell 较优：Area 18 TDD 约 8800 aUEC（Live 4.10.3）。",
+      "answer_draft": "实体: Quantanium。\n- 实体: Quantanium\n- 类型: commodity\n- 实体: Area 18 TDD\n- 类型: terminal\n- 报价: Checkmate 9100\n- 报价: Area 18 TDD 8800\n- 报价: Area 18 TDD 9500\n- 报价: Area 18 TDD 8800\n\n版本对照 Live 4.10.3。",
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -4112,53 +4452,319 @@
       },
       "evidence": [
         {
-          "data": [
-            {
-              "commodity": "Quantanium",
-              "game_version": "4.10.3",
-              "price": 8800,
-              "side": "sell",
-              "source": "uex",
-              "terminal": "Area 18 TDD"
-            }
-          ],
+          "augmented": true,
+          "data": {
+            "aliases": [
+              {
+                "alias": "Area 18 TDD",
+                "lang": "en",
+                "source": "scmdb"
+              }
+            ],
+            "detail": "compact",
+            "docs": [],
+            "entity": {
+              "canonical_name": "Area 18 TDD",
+              "display_zh": "",
+              "game_version": "4.10.3-live.13220821",
+              "kind": "location",
+              "primary_source": "",
+              "slug": null,
+              "uuid": "scmdb-loc-loc-area18"
+            },
+            "facts": [
+              {
+                "game_version": "4.10.3-live.13220821",
+                "key": "location_type",
+                "source": "scmdb",
+                "unit": null,
+                "value_num": null,
+                "value_text": "LandingZone"
+              },
+              {
+                "game_version": "4.10.3-live.13220821",
+                "key": "system",
+                "source": "scmdb",
+                "unit": null,
+                "value_num": null,
+                "value_text": "Stanton"
+              }
+            ],
+            "relations": [
+              {
+                "from_kind": "mission",
+                "from_name": "Bit Zeros Ship Heist",
+                "game_version": "4.10.3-live.13220821",
+                "qty": null,
+                "rel_type": "mission_location",
+                "source": "scmdb",
+                "to_kind": "location",
+                "to_name": "Area 18 TDD"
+              },
+              {
+                "from_kind": "mission",
+                "from_name": "Red Wind Linehaul Junior Delivery",
+                "game_version": "4.10.3-live.13220821",
+                "qty": null,
+                "rel_type": "mission_location",
+                "source": "scmdb",
+                "to_kind": "location",
+                "to_name": "Area 18 TDD"
+              },
+              {
+                "from_kind": "mission",
+                "from_name": "Red Wind Linehaul Senior Haulage",
+                "game_version": "4.10.3-live.13220821",
+                "qty": null,
+                "rel_type": "mission_location",
+                "source": "scmdb",
+                "to_kind": "location",
+                "to_name": "Area 18 TDD"
+              }
+            ],
+            "sources": [
+              {
+                "match_rule": "legacy_projection",
+                "source": "scmdb"
+              }
+            ]
+          },
+          "evidence_weight": 1,
+          "meta": {
+            "as_of": "4.10.3",
+            "game_version": "4.10.3-live.13220821",
+            "stale": false,
+            "version_comparable": true
+          },
           "ok": true,
-          "tool": "sc_best_prices"
+          "tool": "sc_entity_facts"
+        },
+        {
+          "augmented": true,
+          "data": {
+            "aliases": [
+              {
+                "alias": "Quantanium",
+                "lang": "en",
+                "source": "uex"
+              },
+              {
+                "alias": "量子矿",
+                "lang": "zh",
+                "source": "seed"
+              }
+            ],
+            "detail": "compact",
+            "docs": [],
+            "entity": {
+              "canonical_name": "Quantanium",
+              "display_zh": "",
+              "game_version": "4.10.3",
+              "kind": "commodity",
+              "primary_source": "",
+              "slug": "quantanium",
+              "uuid": "uex-commodity-11"
+            },
+            "facts": [],
+            "prices_summary": {
+              "as_of": "4.10.3",
+              "buy": {
+                "as_of": "4.10.3",
+                "game_version": "4.10.3",
+                "price": 6400,
+                "reported_at": "",
+                "scu_available": 60,
+                "source": "uex",
+                "stale": false,
+                "terminal": "Checkmate",
+                "version_comparable": true
+              },
+              "sell": {
+                "as_of": "4.10.3",
+                "game_version": "4.10.3",
+                "price": 9100,
+                "reported_at": "",
+                "scu_available": 60,
+                "source": "uex",
+                "stale": false,
+                "terminal": "Checkmate",
+                "version_comparable": true
+              }
+            },
+            "relations": [],
+            "sources": [
+              {
+                "match_rule": "legacy_projection",
+                "source": "seed"
+              },
+              {
+                "match_rule": "legacy_projection",
+                "source": "uex"
+              }
+            ]
+          },
+          "evidence_weight": 1,
+          "meta": {
+            "as_of": "4.10.3",
+            "game_version": "4.10.3",
+            "stale": false,
+            "version_comparable": true
+          },
+          "ok": true,
+          "tool": "sc_entity_facts"
         },
         {
           "data": [
             {
               "canonical_name": "Area 18 TDD",
-              "kind": "terminal"
-            },
-            {
-              "canonical_name": "Quantanium",
-              "kind": "commodity"
+              "display_zh": "",
+              "game_version": "4.10.3",
+              "is_ambiguous": 0,
+              "kind": "terminal",
+              "match_rank": 0,
+              "matched_alias": "Area 18 TDD",
+              "matched_lang": "en",
+              "primary_source": "",
+              "slug": "A18",
+              "sources": null,
+              "uuid": "uex-terminal-1"
             }
           ],
+          "meta": {},
           "ok": true,
           "tool": "sc_resolve_name"
+        },
+        {
+          "data": [
+            {
+              "canonical_name": "Quantanium",
+              "display_zh": "",
+              "game_version": "4.10.3",
+              "is_ambiguous": 0,
+              "kind": "commodity",
+              "match_rank": 0,
+              "matched_alias": "Quantanium",
+              "matched_lang": "en",
+              "primary_source": "",
+              "slug": "quantanium",
+              "sources": null,
+              "uuid": "uex-commodity-11"
+            }
+          ],
+          "meta": {},
+          "ok": true,
+          "tool": "sc_resolve_name"
+        },
+        {
+          "data": [
+            {
+              "commodity": "Gold",
+              "game_version": "4.10.3",
+              "price": 9500,
+              "reported_at": null,
+              "scu_available": 100,
+              "side": "sell",
+              "source": "uex",
+              "terminal": "Area 18 TDD"
+            },
+            {
+              "commodity": "Quantanium",
+              "game_version": "4.10.3",
+              "price": 8800,
+              "reported_at": null,
+              "scu_available": 40,
+              "side": "sell",
+              "source": "uex",
+              "terminal": "Area 18 TDD"
+            }
+          ],
+          "meta": {
+            "as_of": "4.10.3",
+            "game_version": "4.10.3",
+            "source": "uex",
+            "stale": false,
+            "version_comparable": true
+          },
+          "ok": true,
+          "tool": "sc_terminal_prices"
+        },
+        {
+          "data": [
+            {
+              "commodity": "Quantanium",
+              "game_version": "4.10.3",
+              "price": 9100,
+              "reported_at": null,
+              "scu_available": 60,
+              "side": "sell",
+              "source": "uex",
+              "terminal": "Checkmate"
+            },
+            {
+              "commodity": "Quantanium",
+              "game_version": "4.10.3",
+              "price": 8800,
+              "reported_at": null,
+              "scu_available": 40,
+              "side": "sell",
+              "source": "uex",
+              "terminal": "Area 18 TDD"
+            }
+          ],
+          "meta": {
+            "as_of": "4.10.3",
+            "game_version": "4.10.3",
+            "source": "uex",
+            "stale": false,
+            "version_comparable": true
+          },
+          "ok": true,
+          "tool": "sc_best_prices"
         }
       ],
       "meta": {
-        "as_of": "4.10.3"
+        "as_of": "4.10.3",
+        "game_versions": [
+          "4.10.3",
+          "4.10.3-live.13220821"
+        ],
+        "sources": [
+          "sc_best_prices",
+          "sc_entity_facts",
+          "sc_entity_facts",
+          "sc_resolve_name",
+          "sc_resolve_name",
+          "sc_terminal_prices"
+        ],
+        "stale": false,
+        "stale_sources": []
       },
       "ok": true,
       "path": "mcp_only",
       "primary": "trade",
-      "slots": {},
+      "slots": {
+        "commodity": "Quantanium",
+        "query_shape": "CompositeChain",
+        "side": "sell",
+        "terminal": "Area 18 TDD"
+      },
       "status": "completed",
       "trace": {
         "events": [
           {
-            "decision": "bypass_answer",
+            "decision": "route_worker",
             "phase": "classify",
             "reason": "trade"
           },
           {
-            "decision": "answer_ok",
-            "phase": "answer",
-            "reason": "prices"
+            "decision": "route_ok",
+            "phase": "route",
+            "reason": "trade"
+          },
+          {
+            "decision": "worker_ok",
+            "phase": "worker",
+            "reason": "trade"
           },
           {
             "decision": "present",
@@ -4166,10 +4772,11 @@
             "reason": "completed"
           }
         ],
-        "mode": "answer_bypass",
+        "mode": "route_worker",
         "phases": [
           "classify",
-          "answer",
+          "route",
+          "worker",
           "present"
         ],
         "replan_count": 0,
@@ -4292,8 +4899,12 @@
       "answer_blocks": {
         "facts": [
           {
-            "label": "报价",
-            "value": "Checkmate 8800"
+            "label": "实体",
+            "value": "Gold"
+          },
+          {
+            "label": "类型",
+            "value": "commodity"
           },
           {
             "label": "实体",
@@ -4302,12 +4913,34 @@
           {
             "label": "类型",
             "value": "terminal"
+          },
+          {
+            "label": "报价",
+            "value": "Area 18 TDD 9500"
+          },
+          {
+            "label": "报价",
+            "value": "Checkmate 8800"
+          },
+          {
+            "label": "报价",
+            "value": "Checkmate 8800"
+          },
+          {
+            "label": "报价",
+            "value": "Checkmate 9100"
           }
         ],
-        "headline": "报价: Checkmate 8800",
+        "headline": "实体: Gold",
+        "sources": [
+          "sc_best_prices",
+          "sc_entity_facts",
+          "sc_resolve_name",
+          "sc_terminal_prices"
+        ],
         "version": "4.10.3"
       },
-      "answer_draft": "【供 Agent 深度整理】有本地证据时：结合 answer_draft 与 evidence 做深度整理，写成更详细的玩家可读说明（结论、分点/小表、版本来源、操作含义）；数值与店名等只能来自证据，勿编造未收录字段。\nGold sell 较优：Checkmate 约 8800 aUEC（Live 4.10.3）。",
+      "answer_draft": "实体: Gold。\n- 实体: Gold\n- 类型: commodity\n- 实体: Checkmate\n- 类型: terminal\n- 报价: Area 18 TDD 9500\n- 报价: Checkmate 8800\n- 报价: Checkmate 8800\n- 报价: Checkmate 9100\n\n版本对照 Live 4.10.3。",
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -4316,58 +4949,300 @@
       },
       "evidence": [
         {
-          "data": [
-            {
-              "commodity": "Gold",
-              "game_version": "4.10.3",
-              "price": 8800,
-              "side": "sell",
-              "source": "uex",
-              "terminal": "Checkmate"
-            }
-          ],
+          "augmented": true,
+          "data": {
+            "aliases": [
+              {
+                "alias": "Checkmate",
+                "lang": "en",
+                "source": "scmdb"
+              }
+            ],
+            "detail": "compact",
+            "docs": [],
+            "entity": {
+              "canonical_name": "Checkmate",
+              "display_zh": "",
+              "game_version": "4.10.3-live.13220821",
+              "kind": "location",
+              "primary_source": "",
+              "slug": null,
+              "uuid": "scmdb-loc-loc-checkmate"
+            },
+            "facts": [
+              {
+                "game_version": "4.10.3-live.13220821",
+                "key": "location_type",
+                "source": "scmdb",
+                "unit": null,
+                "value_num": null,
+                "value_text": "Station"
+              },
+              {
+                "game_version": "4.10.3-live.13220821",
+                "key": "system",
+                "source": "scmdb",
+                "unit": null,
+                "value_num": null,
+                "value_text": "Pyro"
+              }
+            ],
+            "relations": [
+              {
+                "from_kind": "mission",
+                "from_name": "Bit Zeros Ship Heist",
+                "game_version": "4.10.3-live.13220821",
+                "qty": null,
+                "rel_type": "mission_location",
+                "source": "scmdb",
+                "to_kind": "location",
+                "to_name": "Checkmate"
+              }
+            ],
+            "sources": [
+              {
+                "match_rule": "legacy_projection",
+                "source": "scmdb"
+              }
+            ]
+          },
+          "evidence_weight": 1,
+          "meta": {
+            "as_of": "4.10.3",
+            "game_version": "4.10.3-live.13220821",
+            "stale": false,
+            "version_comparable": true
+          },
           "ok": true,
-          "tool": "sc_best_prices"
+          "tool": "sc_entity_facts"
+        },
+        {
+          "augmented": true,
+          "data": {
+            "aliases": [
+              {
+                "alias": "Gold",
+                "lang": "en",
+                "source": "uex"
+              },
+              {
+                "alias": "黄金",
+                "lang": "zh",
+                "source": "seed"
+              }
+            ],
+            "detail": "compact",
+            "docs": [],
+            "entity": {
+              "canonical_name": "Gold",
+              "display_zh": "",
+              "game_version": "4.10.3",
+              "kind": "commodity",
+              "primary_source": "",
+              "slug": "gold",
+              "uuid": "uex-commodity-10"
+            },
+            "facts": [],
+            "prices_summary": {
+              "as_of": "4.10.3",
+              "buy": {
+                "as_of": "4.10.3",
+                "game_version": "4.10.3",
+                "price": 7000,
+                "reported_at": "",
+                "scu_available": 100,
+                "source": "uex",
+                "stale": false,
+                "terminal": "Area 18 TDD",
+                "version_comparable": true
+              },
+              "sell": {
+                "as_of": "4.10.3",
+                "game_version": "4.10.3",
+                "price": 9500,
+                "reported_at": "",
+                "scu_available": 100,
+                "source": "uex",
+                "stale": false,
+                "terminal": "Area 18 TDD",
+                "version_comparable": true
+              }
+            },
+            "relations": [],
+            "sources": [
+              {
+                "match_rule": "legacy_projection",
+                "source": "seed"
+              },
+              {
+                "match_rule": "legacy_projection",
+                "source": "uex"
+              }
+            ]
+          },
+          "evidence_weight": 1,
+          "meta": {
+            "as_of": "4.10.3",
+            "game_version": "4.10.3",
+            "stale": false,
+            "version_comparable": true
+          },
+          "ok": true,
+          "tool": "sc_entity_facts"
         },
         {
           "data": [
             {
               "canonical_name": "Checkmate",
-              "kind": "terminal"
-            },
-            {
-              "canonical_name": "Gold",
-              "kind": "commodity",
-              "zh": "黄金"
-            },
-            {
-              "canonical_name": "Checkmate",
-              "kind": "location"
+              "display_zh": "",
+              "game_version": "4.10.3",
+              "is_ambiguous": 0,
+              "kind": "terminal",
+              "match_rank": 0,
+              "matched_alias": "Checkmate",
+              "matched_lang": "en",
+              "primary_source": "",
+              "slug": "CHK",
+              "sources": null,
+              "uuid": "uex-terminal-2"
             }
           ],
+          "meta": {},
           "ok": true,
           "tool": "sc_resolve_name"
+        },
+        {
+          "data": [
+            {
+              "canonical_name": "Gold",
+              "display_zh": "",
+              "game_version": "4.10.3",
+              "is_ambiguous": 0,
+              "kind": "commodity",
+              "match_rank": 0,
+              "matched_alias": "Gold",
+              "matched_lang": "en",
+              "primary_source": "",
+              "slug": "gold",
+              "sources": null,
+              "uuid": "uex-commodity-10"
+            }
+          ],
+          "meta": {},
+          "ok": true,
+          "tool": "sc_resolve_name"
+        },
+        {
+          "data": [
+            {
+              "commodity": "Gold",
+              "game_version": "4.10.3",
+              "price": 8800,
+              "reported_at": null,
+              "scu_available": 80,
+              "side": "sell",
+              "source": "uex",
+              "terminal": "Checkmate"
+            },
+            {
+              "commodity": "Quantanium",
+              "game_version": "4.10.3",
+              "price": 9100,
+              "reported_at": null,
+              "scu_available": 60,
+              "side": "sell",
+              "source": "uex",
+              "terminal": "Checkmate"
+            }
+          ],
+          "meta": {
+            "as_of": "4.10.3",
+            "game_version": "4.10.3",
+            "source": "uex",
+            "stale": false,
+            "version_comparable": true
+          },
+          "ok": true,
+          "tool": "sc_terminal_prices"
+        },
+        {
+          "data": [
+            {
+              "commodity": "Gold",
+              "game_version": "4.10.3",
+              "price": 9500,
+              "reported_at": null,
+              "scu_available": 100,
+              "side": "sell",
+              "source": "uex",
+              "terminal": "Area 18 TDD"
+            },
+            {
+              "commodity": "Gold",
+              "game_version": "4.10.3",
+              "price": 8800,
+              "reported_at": null,
+              "scu_available": 80,
+              "side": "sell",
+              "source": "uex",
+              "terminal": "Checkmate"
+            }
+          ],
+          "meta": {
+            "as_of": "4.10.3",
+            "game_version": "4.10.3",
+            "source": "uex",
+            "stale": false,
+            "version_comparable": true
+          },
+          "ok": true,
+          "tool": "sc_best_prices"
         }
       ],
       "meta": {
-        "as_of": "4.10.3"
+        "as_of": "4.10.3",
+        "game_versions": [
+          "4.10.3",
+          "4.10.3-live.13220821"
+        ],
+        "sources": [
+          "sc_best_prices",
+          "sc_entity_facts",
+          "sc_entity_facts",
+          "sc_resolve_name",
+          "sc_resolve_name",
+          "sc_terminal_prices"
+        ],
+        "stale": false,
+        "stale_sources": []
       },
       "ok": true,
       "path": "mcp_only",
       "primary": "trade",
-      "slots": {},
+      "slots": {
+        "commodity": "Gold",
+        "location": "Checkmate",
+        "query_shape": "CompositeChain",
+        "side": "sell",
+        "terminal": "Checkmate"
+      },
       "status": "completed",
       "trace": {
         "events": [
           {
-            "decision": "bypass_answer",
+            "decision": "route_worker",
             "phase": "classify",
             "reason": "trade"
           },
           {
-            "decision": "answer_ok",
-            "phase": "answer",
-            "reason": "prices"
+            "decision": "route_ok",
+            "phase": "route",
+            "reason": "trade"
+          },
+          {
+            "decision": "worker_ok",
+            "phase": "worker",
+            "reason": "trade"
           },
           {
             "decision": "present",
@@ -4375,10 +5250,11 @@
             "reason": "completed"
           }
         ],
-        "mode": "answer_bypass",
+        "mode": "route_worker",
         "phases": [
           "classify",
-          "answer",
+          "route",
+          "worker",
           "present"
         ],
         "replan_count": 0,
@@ -4584,7 +5460,9 @@
       "path": "mcp_only",
       "primary": "trade",
       "slots": {
-        "commodity": "Gold"
+        "commodity": "Gold",
+        "query_shape": "EntityLookup",
+        "side": "sell"
       },
       "status": "completed",
       "trace": {
@@ -4797,7 +5675,9 @@
       "path": "mcp_only",
       "primary": "trade",
       "slots": {
-        "commodity": "Quantanium"
+        "commodity": "Quantanium",
+        "query_shape": "EntityLookup",
+        "side": "sell"
       },
       "status": "completed",
       "trace": {
@@ -4940,8 +5820,12 @@
       "answer_blocks": {
         "facts": [
           {
-            "label": "报价",
-            "value": "Area 18 TDD 9500"
+            "label": "实体",
+            "value": "Gold"
+          },
+          {
+            "label": "类型",
+            "value": "commodity"
           },
           {
             "label": "实体",
@@ -4950,12 +5834,34 @@
           {
             "label": "类型",
             "value": "terminal"
+          },
+          {
+            "label": "报价",
+            "value": "Area 18 TDD 9500"
+          },
+          {
+            "label": "报价",
+            "value": "Checkmate 8800"
+          },
+          {
+            "label": "报价",
+            "value": "Area 18 TDD 9500"
+          },
+          {
+            "label": "报价",
+            "value": "Area 18 TDD 8800"
           }
         ],
-        "headline": "报价: Area 18 TDD 9500",
+        "headline": "实体: Gold",
+        "sources": [
+          "sc_best_prices",
+          "sc_entity_facts",
+          "sc_resolve_name",
+          "sc_terminal_prices"
+        ],
         "version": "4.10.3"
       },
-      "answer_draft": "【供 Agent 深度整理】有本地证据时：结合 answer_draft 与 evidence 做深度整理，写成更详细的玩家可读说明（结论、分点/小表、版本来源、操作含义）；数值与店名等只能来自证据，勿编造未收录字段。\nGold sell 较优：Area 18 TDD 约 9500 aUEC（Live 4.10.3）。",
+      "answer_draft": "实体: Gold。\n- 实体: Gold\n- 类型: commodity\n- 实体: Area 18 TDD\n- 类型: terminal\n- 报价: Area 18 TDD 9500\n- 报价: Checkmate 8800\n- 报价: Area 18 TDD 9500\n- 报价: Area 18 TDD 8800\n\n版本对照 Live 4.10.3。",
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -4964,54 +5870,319 @@
       },
       "evidence": [
         {
+          "augmented": true,
+          "data": {
+            "aliases": [
+              {
+                "alias": "Area 18 TDD",
+                "lang": "en",
+                "source": "scmdb"
+              }
+            ],
+            "detail": "compact",
+            "docs": [],
+            "entity": {
+              "canonical_name": "Area 18 TDD",
+              "display_zh": "",
+              "game_version": "4.10.3-live.13220821",
+              "kind": "location",
+              "primary_source": "",
+              "slug": null,
+              "uuid": "scmdb-loc-loc-area18"
+            },
+            "facts": [
+              {
+                "game_version": "4.10.3-live.13220821",
+                "key": "location_type",
+                "source": "scmdb",
+                "unit": null,
+                "value_num": null,
+                "value_text": "LandingZone"
+              },
+              {
+                "game_version": "4.10.3-live.13220821",
+                "key": "system",
+                "source": "scmdb",
+                "unit": null,
+                "value_num": null,
+                "value_text": "Stanton"
+              }
+            ],
+            "relations": [
+              {
+                "from_kind": "mission",
+                "from_name": "Bit Zeros Ship Heist",
+                "game_version": "4.10.3-live.13220821",
+                "qty": null,
+                "rel_type": "mission_location",
+                "source": "scmdb",
+                "to_kind": "location",
+                "to_name": "Area 18 TDD"
+              },
+              {
+                "from_kind": "mission",
+                "from_name": "Red Wind Linehaul Junior Delivery",
+                "game_version": "4.10.3-live.13220821",
+                "qty": null,
+                "rel_type": "mission_location",
+                "source": "scmdb",
+                "to_kind": "location",
+                "to_name": "Area 18 TDD"
+              },
+              {
+                "from_kind": "mission",
+                "from_name": "Red Wind Linehaul Senior Haulage",
+                "game_version": "4.10.3-live.13220821",
+                "qty": null,
+                "rel_type": "mission_location",
+                "source": "scmdb",
+                "to_kind": "location",
+                "to_name": "Area 18 TDD"
+              }
+            ],
+            "sources": [
+              {
+                "match_rule": "legacy_projection",
+                "source": "scmdb"
+              }
+            ]
+          },
+          "evidence_weight": 1,
+          "meta": {
+            "as_of": "4.10.3",
+            "game_version": "4.10.3-live.13220821",
+            "stale": false,
+            "version_comparable": true
+          },
+          "ok": true,
+          "tool": "sc_entity_facts"
+        },
+        {
+          "augmented": true,
+          "data": {
+            "aliases": [
+              {
+                "alias": "Gold",
+                "lang": "en",
+                "source": "uex"
+              },
+              {
+                "alias": "黄金",
+                "lang": "zh",
+                "source": "seed"
+              }
+            ],
+            "detail": "compact",
+            "docs": [],
+            "entity": {
+              "canonical_name": "Gold",
+              "display_zh": "",
+              "game_version": "4.10.3",
+              "kind": "commodity",
+              "primary_source": "",
+              "slug": "gold",
+              "uuid": "uex-commodity-10"
+            },
+            "facts": [],
+            "prices_summary": {
+              "as_of": "4.10.3",
+              "buy": {
+                "as_of": "4.10.3",
+                "game_version": "4.10.3",
+                "price": 7000,
+                "reported_at": "",
+                "scu_available": 100,
+                "source": "uex",
+                "stale": false,
+                "terminal": "Area 18 TDD",
+                "version_comparable": true
+              },
+              "sell": {
+                "as_of": "4.10.3",
+                "game_version": "4.10.3",
+                "price": 9500,
+                "reported_at": "",
+                "scu_available": 100,
+                "source": "uex",
+                "stale": false,
+                "terminal": "Area 18 TDD",
+                "version_comparable": true
+              }
+            },
+            "relations": [],
+            "sources": [
+              {
+                "match_rule": "legacy_projection",
+                "source": "seed"
+              },
+              {
+                "match_rule": "legacy_projection",
+                "source": "uex"
+              }
+            ]
+          },
+          "evidence_weight": 1,
+          "meta": {
+            "as_of": "4.10.3",
+            "game_version": "4.10.3",
+            "stale": false,
+            "version_comparable": true
+          },
+          "ok": true,
+          "tool": "sc_entity_facts"
+        },
+        {
+          "data": [
+            {
+              "canonical_name": "Area 18 TDD",
+              "display_zh": "",
+              "game_version": "4.10.3",
+              "is_ambiguous": 0,
+              "kind": "terminal",
+              "match_rank": 0,
+              "matched_alias": "Area 18 TDD",
+              "matched_lang": "en",
+              "primary_source": "",
+              "slug": "A18",
+              "sources": null,
+              "uuid": "uex-terminal-1"
+            }
+          ],
+          "meta": {},
+          "ok": true,
+          "tool": "sc_resolve_name"
+        },
+        {
+          "data": [
+            {
+              "canonical_name": "Gold",
+              "display_zh": "",
+              "game_version": "4.10.3",
+              "is_ambiguous": 0,
+              "kind": "commodity",
+              "match_rank": 0,
+              "matched_alias": "Gold",
+              "matched_lang": "en",
+              "primary_source": "",
+              "slug": "gold",
+              "sources": null,
+              "uuid": "uex-commodity-10"
+            }
+          ],
+          "meta": {},
+          "ok": true,
+          "tool": "sc_resolve_name"
+        },
+        {
           "data": [
             {
               "commodity": "Gold",
               "game_version": "4.10.3",
               "price": 9500,
+              "reported_at": null,
+              "scu_available": 100,
               "side": "sell",
               "source": "uex",
               "terminal": "Area 18 TDD"
+            },
+            {
+              "commodity": "Gold",
+              "game_version": "4.10.3",
+              "price": 8800,
+              "reported_at": null,
+              "scu_available": 80,
+              "side": "sell",
+              "source": "uex",
+              "terminal": "Checkmate"
             }
           ],
+          "meta": {
+            "as_of": "4.10.3",
+            "game_version": "4.10.3",
+            "source": "uex",
+            "stale": false,
+            "version_comparable": true
+          },
           "ok": true,
           "tool": "sc_best_prices"
         },
         {
           "data": [
             {
-              "canonical_name": "Area 18 TDD",
-              "kind": "terminal"
+              "commodity": "Gold",
+              "game_version": "4.10.3",
+              "price": 9500,
+              "reported_at": null,
+              "scu_available": 100,
+              "side": "sell",
+              "source": "uex",
+              "terminal": "Area 18 TDD"
             },
             {
-              "canonical_name": "Gold",
-              "kind": "commodity",
-              "zh": "黄金"
+              "commodity": "Quantanium",
+              "game_version": "4.10.3",
+              "price": 8800,
+              "reported_at": null,
+              "scu_available": 40,
+              "side": "sell",
+              "source": "uex",
+              "terminal": "Area 18 TDD"
             }
           ],
+          "meta": {
+            "as_of": "4.10.3",
+            "game_version": "4.10.3",
+            "source": "uex",
+            "stale": false,
+            "version_comparable": true
+          },
           "ok": true,
-          "tool": "sc_resolve_name"
+          "tool": "sc_terminal_prices"
         }
       ],
       "meta": {
-        "as_of": "4.10.3"
+        "as_of": "4.10.3",
+        "game_versions": [
+          "4.10.3",
+          "4.10.3-live.13220821"
+        ],
+        "sources": [
+          "sc_best_prices",
+          "sc_entity_facts",
+          "sc_entity_facts",
+          "sc_resolve_name",
+          "sc_resolve_name",
+          "sc_terminal_prices"
+        ],
+        "stale": false,
+        "stale_sources": []
       },
       "ok": true,
       "path": "mcp_only",
       "primary": "trade",
-      "slots": {},
+      "slots": {
+        "commodity": "Gold",
+        "query_shape": "CompositeChain",
+        "side": "sell",
+        "terminal": "Area 18 TDD"
+      },
       "status": "completed",
       "trace": {
         "events": [
           {
-            "decision": "bypass_answer",
+            "decision": "route_worker",
             "phase": "classify",
             "reason": "trade"
           },
           {
-            "decision": "answer_ok",
-            "phase": "answer",
-            "reason": "prices"
+            "decision": "route_ok",
+            "phase": "route",
+            "reason": "trade"
+          },
+          {
+            "decision": "worker_ok",
+            "phase": "worker",
+            "reason": "trade"
           },
           {
             "decision": "present",
@@ -5019,10 +6190,11 @@
             "reason": "completed"
           }
         ],
-        "mode": "answer_bypass",
+        "mode": "route_worker",
         "phases": [
           "classify",
-          "answer",
+          "route",
+          "worker",
           "present"
         ],
         "replan_count": 0,
@@ -5215,7 +6387,9 @@
       "path": "mcp_only",
       "primary": "trade",
       "slots": {
-        "commodity": "Quantanium"
+        "commodity": "Quantanium",
+        "query_shape": "EntityLookup",
+        "side": "buy"
       },
       "status": "completed",
       "trace": {
@@ -6626,7 +7800,9 @@
       "path": "mcp_only",
       "primary": "mission_money",
       "slots": {
-        "faction": "Bit Zeros"
+        "faction": "Bit Zeros",
+        "mission": "Bit Zeros Ship Heist",
+        "query_shape": "CompositeChain"
       },
       "status": "completed",
       "trace": {
@@ -8037,7 +9213,8 @@
       "path": "mcp_only",
       "primary": "mission_money",
       "slots": {
-        "faction": "Bit Zeros"
+        "faction": "Bit Zeros",
+        "query_shape": "CompositeChain"
       },
       "status": "completed",
       "trace": {
@@ -9440,7 +10617,8 @@
       "path": "mcp_only",
       "primary": "mission_money",
       "slots": {
-        "faction": "Bit Zeros"
+        "faction": "Bit Zeros",
+        "query_shape": "CompositeChain"
       },
       "status": "completed",
       "trace": {
@@ -10835,7 +12013,9 @@
       "path": "mcp_only",
       "primary": "mission_money",
       "slots": {
-        "faction": "Bit Zeros"
+        "faction": "Bit Zeros",
+        "mission": "Bit Zeros Ship Heist",
+        "query_shape": "CompositeChain"
       },
       "status": "completed",
       "trace": {
@@ -12246,7 +13426,8 @@
       "path": "mcp_only",
       "primary": "mission_money",
       "slots": {
-        "faction": "Bit Zeros"
+        "faction": "Bit Zeros",
+        "query_shape": "CompositeChain"
       },
       "status": "completed",
       "trace": {
@@ -12393,10 +13574,6 @@
           "faction",
           "no_match"
         ],
-        "sources": [
-          "sc_entity_facts",
-          "sc_resolve_name"
-        ],
         "warnings": [
           "retry_exhausted: no new retrieval term for slot_retry",
           "本地未识别势力，勿使用未过滤任务列表作答。",
@@ -12414,17 +13591,17 @@
       },
       "meta": {
         "game_versions": [],
-        "sources": [
-          "sc_entity_facts",
-          "sc_resolve_name"
-        ],
+        "sources": [],
         "stale": false,
         "stale_sources": []
       },
       "ok": true,
       "path": "mcp_only",
       "primary": "mission_money",
-      "slots": {},
+      "slots": {
+        "query_shape": "EntityLookup",
+        "side": "sell"
+      },
       "status": "partial",
       "trace": {
         "events": [
@@ -13846,7 +15023,9 @@
       "path": "mcp_only",
       "primary": "mission_money",
       "slots": {
-        "faction": "Bit Zeros"
+        "faction": "Bit Zeros",
+        "mission": "Bit Zeros Ship Heist",
+        "query_shape": "CompositeChain"
       },
       "status": "completed",
       "trace": {
@@ -15257,7 +16436,10 @@
       "path": "mcp_only",
       "primary": "mission_money",
       "slots": {
-        "faction": "Bit Zeros"
+        "faction": "Bit Zeros",
+        "mission": "Bit Zeros Bounty",
+        "query_shape": "CompositeChain",
+        "side": "buy"
       },
       "status": "completed",
       "trace": {
@@ -16852,7 +18034,8 @@
       "path": "mcp_only",
       "primary": "mission_money",
       "slots": {
-        "faction": "Bit Zeros"
+        "faction": "Bit Zeros",
+        "query_shape": "CompositeChain"
       },
       "status": "completed",
       "trace": {
@@ -17198,7 +18381,8 @@
       "path": "mcp_only",
       "primary": "mission_money",
       "slots": {
-        "faction": "Red Wind Linehaul"
+        "faction": "Red Wind Linehaul",
+        "query_shape": "CompositeChain"
       },
       "status": "completed",
       "trace": {
@@ -18603,7 +19787,8 @@
       "path": "mcp_only",
       "primary": "mission_money",
       "slots": {
-        "faction": "Bit Zeros"
+        "faction": "Bit Zeros",
+        "query_shape": "CompositeChain"
       },
       "status": "completed",
       "trace": {
@@ -20064,7 +21249,10 @@
       "path": "mcp_only",
       "primary": "mission_money",
       "slots": {
-        "faction": "Bit Zeros"
+        "faction": "Bit Zeros",
+        "mission": "Bit Zeros Bounty",
+        "query_shape": "CompositeChain",
+        "sort_by": "reward_uec"
       },
       "status": "completed",
       "trace": {
@@ -21798,7 +22986,8 @@
       "path": "mcp_only",
       "primary": "mission_rep",
       "slots": {
-        "faction": "Bit Zeros"
+        "faction": "Bit Zeros",
+        "query_shape": "EntityLookup"
       },
       "status": "completed",
       "trace": {
@@ -22194,7 +23383,8 @@
       "path": "mcp_only",
       "primary": "mission_rep",
       "slots": {
-        "faction": "Red Wind Linehaul"
+        "faction": "Red Wind Linehaul",
+        "query_shape": "EntityLookup"
       },
       "status": "completed",
       "trace": {
@@ -22549,7 +23739,8 @@
       "path": "mcp_only",
       "primary": "mission_money",
       "slots": {
-        "faction": "Red Wind Linehaul"
+        "faction": "Red Wind Linehaul",
+        "query_shape": "CompositeChain"
       },
       "status": "completed",
       "trace": {
@@ -23969,7 +25160,9 @@
       "path": "mcp_only",
       "primary": "mission_money",
       "slots": {
-        "faction": "Bit Zeros"
+        "faction": "Bit Zeros",
+        "mission": "Bit Zeros Bounty",
+        "query_shape": "CompositeChain"
       },
       "status": "completed",
       "trace": {
@@ -25718,7 +26911,8 @@
       "path": "mcp_only",
       "primary": "mission_money",
       "slots": {
-        "faction": "Bit Zeros"
+        "faction": "Bit Zeros",
+        "query_shape": "CompositeChain"
       },
       "status": "completed",
       "trace": {
@@ -26122,7 +27316,8 @@
       "path": "mcp_only",
       "primary": "mission_money",
       "slots": {
-        "faction": "Red Wind Linehaul"
+        "faction": "Red Wind Linehaul",
+        "query_shape": "CompositeChain"
       },
       "status": "completed",
       "trace": {
@@ -27527,7 +28722,8 @@
       "path": "mcp_only",
       "primary": "mission_rep",
       "slots": {
-        "faction": "Bit Zeros"
+        "faction": "Bit Zeros",
+        "query_shape": "EntityLookup"
       },
       "status": "completed",
       "trace": {
@@ -27720,26 +28916,43 @@
       "answer_blocks": {
         "facts": [
           {
-            "label": "craft_time_seconds",
-            "value": "60"
+            "label": "制造材料",
+            "value": "Agricium ×1.5 SCU、Bexalite ×2 SCU"
           },
           {
-            "label": "craft_time_seconds",
-            "value": "60"
-          },
-          {
-            "label": "实体",
+            "label": "蓝图",
             "value": "Test BP"
           },
           {
-            "label": "类型",
-            "value": "blueprint"
+            "label": "制造时间",
+            "value": "1 分钟"
+          },
+          {
+            "label": "材料 Agricium",
+            "value": "1.5 SCU · 未收录买价（missing_price）"
+          },
+          {
+            "label": "材料 Bexalite",
+            "value": "2 SCU · 未收录买价（missing_price）"
           }
         ],
-        "headline": "craft_time_seconds: 60",
-        "version": "4.10.3"
+        "headline": "Test BP 蓝图链路",
+        "missing": [
+          "Agricium",
+          "Bexalite"
+        ],
+        "sources": [
+          "sc_blueprint_chain",
+          "sc_resolve_name"
+        ],
+        "warnings": [
+          "材料 Agricium 未收录买价（missing_price），勿编造价格。",
+          "材料 Bexalite 未收录买价（missing_price），勿编造价格。",
+          "本地未收录: Agricium",
+          "本地未收录: Bexalite"
+        ]
       },
-      "answer_draft": "【供 Agent 深度整理】蓝图获取/制造：按 evidence.acquisition 组织成文；shop_buyable=unknown 时说明无商店报价、勿断言绝对买不到；有 missions/materials 则引用；刷点/掉率/矿点库无则明说，勿编造。\n实体：Test BP。\n商店报价：本地未找到（shop_buyable=unknown）。\n制造材料：Agricium 1.5 SCU（本地无市场报价）、Bexalite 2 SCU（本地无市场报价）。\n资源类刷点/矿点：库未收录。\n版本参考 Live 4.10.3。",
+      "answer_draft": "Test BP 蓝图链路：制造时间 1 分钟。\n- 制造材料：Agricium ×1.5 SCU、Bexalite ×2 SCU\n- 材料 Agricium：1.5 SCU · 未收录买价（missing_price）\n- 材料 Bexalite：2 SCU · 未收录买价（missing_price）\n注意：材料 Agricium 未收录买价（missing_price），勿编造价格。；材料 Bexalite 未收录买价（missing_price），勿编造价格。；本地未收录: Agricium；本地未收录: Bexalite",
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -27748,52 +28961,101 @@
       },
       "evidence": [
         {
-          "data": {
-            "facts": [
-              {
-                "game_version": "scw-blueprint-live",
-                "key": "craft_time_seconds",
-                "key_zh": "craft_time_seconds",
-                "source": "scw_blueprint",
-                "unit": "s",
-                "value_num": 60,
-                "value_text": null
-              }
-            ]
-          },
-          "ok": true,
-          "tool": "sc_entity_facts"
-        },
-        {
           "data": [
             {
               "canonical_name": "Test BP",
-              "kind": "blueprint"
+              "display_zh": "",
+              "game_version": "scw-blueprint-live",
+              "is_ambiguous": 0,
+              "kind": "blueprint",
+              "match_rank": 0,
+              "matched_alias": "Test BP",
+              "matched_lang": "en",
+              "primary_source": "",
+              "slug": null,
+              "sources": null,
+              "uuid": "scw-bp-bp-test"
             }
           ],
+          "meta": {},
           "ok": true,
           "tool": "sc_resolve_name"
+        },
+        {
+          "data": {
+            "blueprint": {
+              "craft_time_label": "",
+              "craft_time_seconds": 60,
+              "display_zh": "",
+              "name": "Test BP",
+              "output_name": "Test BP",
+              "output_zh": "",
+              "pool_name": ""
+            },
+            "materials": [
+              {
+                "ingredient_kind": "resource",
+                "missing_price": true,
+                "name": "Agricium",
+                "qty": 1.5,
+                "unit": "SCU"
+              },
+              {
+                "ingredient_kind": "resource",
+                "missing_price": true,
+                "name": "Bexalite",
+                "qty": 2,
+                "unit": "SCU"
+              }
+            ],
+            "missing": [
+              "Agricium",
+              "Bexalite"
+            ],
+            "obtain": {
+              "missions": [],
+              "pool_name": ""
+            }
+          },
+          "meta": {},
+          "ok": true,
+          "tool": "sc_blueprint_chain"
         }
       ],
       "meta": {
-        "as_of": "4.10.3"
+        "game_versions": [],
+        "sources": [
+          "sc_blueprint_chain",
+          "sc_resolve_name"
+        ],
+        "stale": false,
+        "stale_sources": []
       },
       "ok": true,
       "path": "mcp_only",
       "primary": "other",
-      "slots": {},
+      "slots": {
+        "blueprint": "Test BP",
+        "query_shape": "CompositeChain",
+        "wants_materials": true
+      },
       "status": "completed",
       "trace": {
         "events": [
           {
-            "decision": "bypass_answer",
+            "decision": "route_worker",
             "phase": "classify",
             "reason": "other"
           },
           {
-            "decision": "answer_ok",
-            "phase": "answer",
-            "reason": "facts"
+            "decision": "route_ok",
+            "phase": "route",
+            "reason": "other"
+          },
+          {
+            "decision": "worker_ok",
+            "phase": "worker",
+            "reason": "other"
           },
           {
             "decision": "present",
@@ -27801,10 +29063,11 @@
             "reason": "completed"
           }
         ],
-        "mode": "answer_bypass",
+        "mode": "route_worker",
         "phases": [
           "classify",
-          "answer",
+          "route",
+          "worker",
           "present"
         ],
         "replan_count": 0,
@@ -27951,26 +29214,43 @@
       "answer_blocks": {
         "facts": [
           {
-            "label": "craft_time_seconds",
-            "value": "60"
+            "label": "制造材料",
+            "value": "Agricium ×1.5 SCU、Bexalite ×2 SCU"
           },
           {
-            "label": "craft_time_seconds",
-            "value": "60"
-          },
-          {
-            "label": "实体",
+            "label": "蓝图",
             "value": "Test BP"
           },
           {
-            "label": "类型",
-            "value": "blueprint"
+            "label": "制造时间",
+            "value": "1 分钟"
+          },
+          {
+            "label": "材料 Agricium",
+            "value": "1.5 SCU · 未收录买价（missing_price）"
+          },
+          {
+            "label": "材料 Bexalite",
+            "value": "2 SCU · 未收录买价（missing_price）"
           }
         ],
-        "headline": "craft_time_seconds: 60",
-        "version": "4.10.3"
+        "headline": "Test BP 蓝图链路",
+        "missing": [
+          "Agricium",
+          "Bexalite"
+        ],
+        "sources": [
+          "sc_blueprint_chain",
+          "sc_resolve_name"
+        ],
+        "warnings": [
+          "材料 Agricium 未收录买价（missing_price），勿编造价格。",
+          "材料 Bexalite 未收录买价（missing_price），勿编造价格。",
+          "本地未收录: Agricium",
+          "本地未收录: Bexalite"
+        ]
       },
-      "answer_draft": "【供 Agent 深度整理】蓝图获取/制造：按 evidence.acquisition 组织成文；shop_buyable=unknown 时说明无商店报价、勿断言绝对买不到；有 missions/materials 则引用；刷点/掉率/矿点库无则明说，勿编造。\n实体：Test BP。\n商店报价：本地未找到（shop_buyable=unknown）。\n制造材料：Agricium 1.5 SCU（本地无市场报价）、Bexalite 2 SCU（本地无市场报价）。\n资源类刷点/矿点：库未收录。\n版本参考 Live 4.10.3。",
+      "answer_draft": "Test BP 蓝图链路：制造时间 1 分钟。\n- 制造材料：Agricium ×1.5 SCU、Bexalite ×2 SCU\n- 材料 Agricium：1.5 SCU · 未收录买价（missing_price）\n- 材料 Bexalite：2 SCU · 未收录买价（missing_price）\n注意：材料 Agricium 未收录买价（missing_price），勿编造价格。；材料 Bexalite 未收录买价（missing_price），勿编造价格。；本地未收录: Agricium；本地未收录: Bexalite",
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -27979,52 +29259,101 @@
       },
       "evidence": [
         {
-          "data": {
-            "facts": [
-              {
-                "game_version": "scw-blueprint-live",
-                "key": "craft_time_seconds",
-                "key_zh": "craft_time_seconds",
-                "source": "scw_blueprint",
-                "unit": "s",
-                "value_num": 60,
-                "value_text": null
-              }
-            ]
-          },
-          "ok": true,
-          "tool": "sc_entity_facts"
-        },
-        {
           "data": [
             {
               "canonical_name": "Test BP",
-              "kind": "blueprint"
+              "display_zh": "",
+              "game_version": "scw-blueprint-live",
+              "is_ambiguous": 0,
+              "kind": "blueprint",
+              "match_rank": 0,
+              "matched_alias": "Test BP",
+              "matched_lang": "en",
+              "primary_source": "",
+              "slug": null,
+              "sources": null,
+              "uuid": "scw-bp-bp-test"
             }
           ],
+          "meta": {},
           "ok": true,
           "tool": "sc_resolve_name"
+        },
+        {
+          "data": {
+            "blueprint": {
+              "craft_time_label": "",
+              "craft_time_seconds": 60,
+              "display_zh": "",
+              "name": "Test BP",
+              "output_name": "Test BP",
+              "output_zh": "",
+              "pool_name": ""
+            },
+            "materials": [
+              {
+                "ingredient_kind": "resource",
+                "missing_price": true,
+                "name": "Agricium",
+                "qty": 1.5,
+                "unit": "SCU"
+              },
+              {
+                "ingredient_kind": "resource",
+                "missing_price": true,
+                "name": "Bexalite",
+                "qty": 2,
+                "unit": "SCU"
+              }
+            ],
+            "missing": [
+              "Agricium",
+              "Bexalite"
+            ],
+            "obtain": {
+              "missions": [],
+              "pool_name": ""
+            }
+          },
+          "meta": {},
+          "ok": true,
+          "tool": "sc_blueprint_chain"
         }
       ],
       "meta": {
-        "as_of": "4.10.3"
+        "game_versions": [],
+        "sources": [
+          "sc_blueprint_chain",
+          "sc_resolve_name"
+        ],
+        "stale": false,
+        "stale_sources": []
       },
       "ok": true,
       "path": "mcp_only",
       "primary": "other",
-      "slots": {},
+      "slots": {
+        "blueprint": "Test BP",
+        "query_shape": "CompositeChain",
+        "wants_materials": true
+      },
       "status": "completed",
       "trace": {
         "events": [
           {
-            "decision": "bypass_answer",
+            "decision": "route_worker",
             "phase": "classify",
             "reason": "other"
           },
           {
-            "decision": "answer_ok",
-            "phase": "answer",
-            "reason": "facts"
+            "decision": "route_ok",
+            "phase": "route",
+            "reason": "other"
+          },
+          {
+            "decision": "worker_ok",
+            "phase": "worker",
+            "reason": "other"
           },
           {
             "decision": "present",
@@ -28032,10 +29361,11 @@
             "reason": "completed"
           }
         ],
-        "mode": "answer_bypass",
+        "mode": "route_worker",
         "phases": [
           "classify",
-          "answer",
+          "route",
+          "worker",
           "present"
         ],
         "replan_count": 0,
@@ -28182,26 +29512,43 @@
       "answer_blocks": {
         "facts": [
           {
-            "label": "craft_time_seconds",
-            "value": "120"
+            "label": "制造材料",
+            "value": "Bexalite ×0.5 SCU、Titanium ×4"
           },
           {
-            "label": "craft_time_seconds",
-            "value": "120"
-          },
-          {
-            "label": "实体",
+            "label": "蓝图",
             "value": "Salvage Rig Blueprint"
           },
           {
-            "label": "类型",
-            "value": "blueprint"
+            "label": "制造时间",
+            "value": "2 分钟"
+          },
+          {
+            "label": "材料 Bexalite",
+            "value": "0.5 SCU · 未收录买价（missing_price）"
+          },
+          {
+            "label": "材料 Titanium",
+            "value": "×4 · 类型 item · 未收录买价（missing_price）"
           }
         ],
-        "headline": "craft_time_seconds: 120",
-        "version": "4.10.3"
+        "headline": "Salvage Rig Blueprint 蓝图链路",
+        "missing": [
+          "Bexalite",
+          "Titanium"
+        ],
+        "sources": [
+          "sc_blueprint_chain",
+          "sc_resolve_name"
+        ],
+        "warnings": [
+          "材料 Bexalite 未收录买价（missing_price），勿编造价格。",
+          "材料 Titanium 未收录买价（missing_price），勿编造价格。",
+          "本地未收录: Bexalite",
+          "本地未收录: Titanium"
+        ]
       },
-      "answer_draft": "【供 Agent 深度整理】蓝图获取/制造：按 evidence.acquisition 组织成文；shop_buyable=unknown 时说明无商店报价、勿断言绝对买不到；有 missions/materials 则引用；刷点/掉率/矿点库无则明说，勿编造。\n实体：Salvage Rig Blueprint。\n商店报价：本地未找到（shop_buyable=unknown）。\n制造材料：Bexalite 0.5 SCU（本地无市场报价）、Titanium ×4（本地无市场报价）。\n资源类刷点/矿点：库未收录。\n版本参考 Live 4.10.3。",
+      "answer_draft": "Salvage Rig Blueprint 蓝图链路：制造时间 2 分钟。\n- 制造材料：Bexalite ×0.5 SCU、Titanium ×4\n- 材料 Bexalite：0.5 SCU · 未收录买价（missing_price）\n- 材料 Titanium：×4 · 类型 item · 未收录买价（missing_price）\n注意：材料 Bexalite 未收录买价（missing_price），勿编造价格。；材料 Titanium 未收录买价（missing_price），勿编造价格。；本地未收录: Bexalite；本地未收录: Titanium",
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -28210,52 +29557,102 @@
       },
       "evidence": [
         {
-          "data": {
-            "facts": [
-              {
-                "game_version": "scw-blueprint-live",
-                "key": "craft_time_seconds",
-                "key_zh": "craft_time_seconds",
-                "source": "scw_blueprint",
-                "unit": "s",
-                "value_num": 120,
-                "value_text": null
-              }
-            ]
-          },
-          "ok": true,
-          "tool": "sc_entity_facts"
-        },
-        {
           "data": [
             {
               "canonical_name": "Salvage Rig Blueprint",
-              "kind": "blueprint"
+              "display_zh": "",
+              "game_version": "scw-blueprint-live",
+              "is_ambiguous": 0,
+              "kind": "blueprint",
+              "match_rank": 0,
+              "matched_alias": "Salvage Rig Blueprint",
+              "matched_lang": "en",
+              "primary_source": "",
+              "slug": null,
+              "sources": null,
+              "uuid": "scw-bp-bp-salvage"
             }
           ],
+          "meta": {},
           "ok": true,
           "tool": "sc_resolve_name"
+        },
+        {
+          "data": {
+            "blueprint": {
+              "craft_time_label": "",
+              "craft_time_seconds": 120,
+              "display_zh": "",
+              "name": "Salvage Rig Blueprint",
+              "output_name": "Salvage Rig Blueprint",
+              "output_zh": "",
+              "pool_name": ""
+            },
+            "materials": [
+              {
+                "ingredient_kind": "resource",
+                "missing_price": true,
+                "name": "Bexalite",
+                "qty": 0.5,
+                "unit": "SCU"
+              },
+              {
+                "ingredient_kind": "item",
+                "missing_price": true,
+                "name": "Titanium",
+                "qty": 4,
+                "unit": "count"
+              }
+            ],
+            "missing": [
+              "Bexalite",
+              "Titanium"
+            ],
+            "obtain": {
+              "missions": [],
+              "pool_name": ""
+            }
+          },
+          "meta": {},
+          "ok": true,
+          "tool": "sc_blueprint_chain"
         }
       ],
       "meta": {
-        "as_of": "4.10.3"
+        "game_versions": [],
+        "sources": [
+          "sc_blueprint_chain",
+          "sc_resolve_name"
+        ],
+        "stale": false,
+        "stale_sources": []
       },
       "ok": true,
       "path": "mcp_only",
       "primary": "other",
-      "slots": {},
+      "slots": {
+        "blueprint": "Salvage Rig Blueprint",
+        "career": "Salvage",
+        "query_shape": "CompositeChain",
+        "wants_materials": true
+      },
       "status": "completed",
       "trace": {
         "events": [
           {
-            "decision": "bypass_answer",
+            "decision": "route_worker",
             "phase": "classify",
             "reason": "other"
           },
           {
-            "decision": "answer_ok",
-            "phase": "answer",
-            "reason": "facts"
+            "decision": "route_ok",
+            "phase": "route",
+            "reason": "other"
+          },
+          {
+            "decision": "worker_ok",
+            "phase": "worker",
+            "reason": "other"
           },
           {
             "decision": "present",
@@ -28263,10 +29660,11 @@
             "reason": "completed"
           }
         ],
-        "mode": "answer_bypass",
+        "mode": "route_worker",
         "phases": [
           "classify",
-          "answer",
+          "route",
+          "worker",
           "present"
         ],
         "replan_count": 0,
@@ -28413,26 +29811,43 @@
       "answer_blocks": {
         "facts": [
           {
-            "label": "craft_time_seconds",
-            "value": "120"
+            "label": "制造材料",
+            "value": "Bexalite ×0.5 SCU、Titanium ×4"
           },
           {
-            "label": "craft_time_seconds",
-            "value": "120"
-          },
-          {
-            "label": "实体",
+            "label": "蓝图",
             "value": "Salvage Rig Blueprint"
           },
           {
-            "label": "类型",
-            "value": "blueprint"
+            "label": "制造时间",
+            "value": "2 分钟"
+          },
+          {
+            "label": "材料 Bexalite",
+            "value": "0.5 SCU · 未收录买价（missing_price）"
+          },
+          {
+            "label": "材料 Titanium",
+            "value": "×4 · 类型 item · 未收录买价（missing_price）"
           }
         ],
-        "headline": "craft_time_seconds: 120",
-        "version": "4.10.3"
+        "headline": "Salvage Rig Blueprint 蓝图链路",
+        "missing": [
+          "Bexalite",
+          "Titanium"
+        ],
+        "sources": [
+          "sc_blueprint_chain",
+          "sc_resolve_name"
+        ],
+        "warnings": [
+          "材料 Bexalite 未收录买价（missing_price），勿编造价格。",
+          "材料 Titanium 未收录买价（missing_price），勿编造价格。",
+          "本地未收录: Bexalite",
+          "本地未收录: Titanium"
+        ]
       },
-      "answer_draft": "【供 Agent 深度整理】蓝图获取/制造：按 evidence.acquisition 组织成文；shop_buyable=unknown 时说明无商店报价、勿断言绝对买不到；有 missions/materials 则引用；刷点/掉率/矿点库无则明说，勿编造。\n实体：Salvage Rig Blueprint。\n商店报价：本地未找到（shop_buyable=unknown）。\n制造材料：Bexalite 0.5 SCU（本地无市场报价）、Titanium ×4（本地无市场报价）。\n资源类刷点/矿点：库未收录。\n版本参考 Live 4.10.3。",
+      "answer_draft": "Salvage Rig Blueprint 蓝图链路：制造时间 2 分钟。\n- 制造材料：Bexalite ×0.5 SCU、Titanium ×4\n- 材料 Bexalite：0.5 SCU · 未收录买价（missing_price）\n- 材料 Titanium：×4 · 类型 item · 未收录买价（missing_price）\n注意：材料 Bexalite 未收录买价（missing_price），勿编造价格。；材料 Titanium 未收录买价（missing_price），勿编造价格。；本地未收录: Bexalite；本地未收录: Titanium",
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -28441,52 +29856,102 @@
       },
       "evidence": [
         {
-          "data": {
-            "facts": [
-              {
-                "game_version": "scw-blueprint-live",
-                "key": "craft_time_seconds",
-                "key_zh": "craft_time_seconds",
-                "source": "scw_blueprint",
-                "unit": "s",
-                "value_num": 120,
-                "value_text": null
-              }
-            ]
-          },
-          "ok": true,
-          "tool": "sc_entity_facts"
-        },
-        {
           "data": [
             {
               "canonical_name": "Salvage Rig Blueprint",
-              "kind": "blueprint"
+              "display_zh": "",
+              "game_version": "scw-blueprint-live",
+              "is_ambiguous": 0,
+              "kind": "blueprint",
+              "match_rank": 0,
+              "matched_alias": "Salvage Rig Blueprint",
+              "matched_lang": "en",
+              "primary_source": "",
+              "slug": null,
+              "sources": null,
+              "uuid": "scw-bp-bp-salvage"
             }
           ],
+          "meta": {},
           "ok": true,
           "tool": "sc_resolve_name"
+        },
+        {
+          "data": {
+            "blueprint": {
+              "craft_time_label": "",
+              "craft_time_seconds": 120,
+              "display_zh": "",
+              "name": "Salvage Rig Blueprint",
+              "output_name": "Salvage Rig Blueprint",
+              "output_zh": "",
+              "pool_name": ""
+            },
+            "materials": [
+              {
+                "ingredient_kind": "resource",
+                "missing_price": true,
+                "name": "Bexalite",
+                "qty": 0.5,
+                "unit": "SCU"
+              },
+              {
+                "ingredient_kind": "item",
+                "missing_price": true,
+                "name": "Titanium",
+                "qty": 4,
+                "unit": "count"
+              }
+            ],
+            "missing": [
+              "Bexalite",
+              "Titanium"
+            ],
+            "obtain": {
+              "missions": [],
+              "pool_name": ""
+            }
+          },
+          "meta": {},
+          "ok": true,
+          "tool": "sc_blueprint_chain"
         }
       ],
       "meta": {
-        "as_of": "4.10.3"
+        "game_versions": [],
+        "sources": [
+          "sc_blueprint_chain",
+          "sc_resolve_name"
+        ],
+        "stale": false,
+        "stale_sources": []
       },
       "ok": true,
       "path": "mcp_only",
       "primary": "other",
-      "slots": {},
+      "slots": {
+        "blueprint": "Salvage Rig Blueprint",
+        "career": "Salvage",
+        "query_shape": "CompositeChain",
+        "wants_materials": true
+      },
       "status": "completed",
       "trace": {
         "events": [
           {
-            "decision": "bypass_answer",
+            "decision": "route_worker",
             "phase": "classify",
             "reason": "other"
           },
           {
-            "decision": "answer_ok",
-            "phase": "answer",
-            "reason": "facts"
+            "decision": "route_ok",
+            "phase": "route",
+            "reason": "other"
+          },
+          {
+            "decision": "worker_ok",
+            "phase": "worker",
+            "reason": "other"
           },
           {
             "decision": "present",
@@ -28494,10 +29959,11 @@
             "reason": "completed"
           }
         ],
-        "mode": "answer_bypass",
+        "mode": "route_worker",
         "phases": [
           "classify",
-          "answer",
+          "route",
+          "worker",
           "present"
         ],
         "replan_count": 0,
@@ -28705,7 +30171,10 @@
       "ok": true,
       "path": "mcp_only",
       "primary": "other",
-      "slots": {},
+      "slots": {
+        "blueprint": "Test BP",
+        "query_shape": "EntityLookup"
+      },
       "status": "completed",
       "trace": {
         "events": [
@@ -28936,7 +30405,10 @@
       "ok": true,
       "path": "mcp_only",
       "primary": "other",
-      "slots": {},
+      "slots": {
+        "blueprint": "Test BP",
+        "query_shape": "EntityLookup"
+      },
       "status": "completed",
       "trace": {
         "events": [
@@ -29106,26 +30578,43 @@
       "answer_blocks": {
         "facts": [
           {
-            "label": "craft_time_seconds",
-            "value": "60"
+            "label": "制造材料",
+            "value": "Agricium ×1.5 SCU、Bexalite ×2 SCU"
           },
           {
-            "label": "craft_time_seconds",
-            "value": "60"
-          },
-          {
-            "label": "实体",
+            "label": "蓝图",
             "value": "Test BP"
           },
           {
-            "label": "类型",
-            "value": "blueprint"
+            "label": "制造时间",
+            "value": "1 分钟"
+          },
+          {
+            "label": "材料 Agricium",
+            "value": "1.5 SCU · 未收录买价（missing_price）"
+          },
+          {
+            "label": "材料 Bexalite",
+            "value": "2 SCU · 未收录买价（missing_price）"
           }
         ],
-        "headline": "craft_time_seconds: 60",
-        "version": "4.10.3"
+        "headline": "Test BP 蓝图链路",
+        "missing": [
+          "Agricium",
+          "Bexalite"
+        ],
+        "sources": [
+          "sc_blueprint_chain",
+          "sc_resolve_name"
+        ],
+        "warnings": [
+          "材料 Agricium 未收录买价（missing_price），勿编造价格。",
+          "材料 Bexalite 未收录买价（missing_price），勿编造价格。",
+          "本地未收录: Agricium",
+          "本地未收录: Bexalite"
+        ]
       },
-      "answer_draft": "【供 Agent 深度整理】蓝图获取/制造：按 evidence.acquisition 组织成文；shop_buyable=unknown 时说明无商店报价、勿断言绝对买不到；有 missions/materials 则引用；刷点/掉率/矿点库无则明说，勿编造。\n实体：Test BP。\n商店报价：本地未找到（shop_buyable=unknown）。\n制造材料：Agricium 1.5 SCU（本地无市场报价）、Bexalite 2 SCU（本地无市场报价）。\n资源类刷点/矿点：库未收录。\n版本参考 Live 4.10.3。",
+      "answer_draft": "Test BP 蓝图链路：制造时间 1 分钟。\n- 制造材料：Agricium ×1.5 SCU、Bexalite ×2 SCU\n- 材料 Agricium：1.5 SCU · 未收录买价（missing_price）\n- 材料 Bexalite：2 SCU · 未收录买价（missing_price）\n注意：材料 Agricium 未收录买价（missing_price），勿编造价格。；材料 Bexalite 未收录买价（missing_price），勿编造价格。；本地未收录: Agricium；本地未收录: Bexalite",
       "browser": {
         "handoff_to_user": false,
         "leave_open": false,
@@ -29134,52 +30623,101 @@
       },
       "evidence": [
         {
-          "data": {
-            "facts": [
-              {
-                "game_version": "scw-blueprint-live",
-                "key": "craft_time_seconds",
-                "key_zh": "craft_time_seconds",
-                "source": "scw_blueprint",
-                "unit": "s",
-                "value_num": 60,
-                "value_text": null
-              }
-            ]
-          },
-          "ok": true,
-          "tool": "sc_entity_facts"
-        },
-        {
           "data": [
             {
               "canonical_name": "Test BP",
-              "kind": "blueprint"
+              "display_zh": "",
+              "game_version": "scw-blueprint-live",
+              "is_ambiguous": 0,
+              "kind": "blueprint",
+              "match_rank": 0,
+              "matched_alias": "Test BP",
+              "matched_lang": "en",
+              "primary_source": "",
+              "slug": null,
+              "sources": null,
+              "uuid": "scw-bp-bp-test"
             }
           ],
+          "meta": {},
           "ok": true,
           "tool": "sc_resolve_name"
+        },
+        {
+          "data": {
+            "blueprint": {
+              "craft_time_label": "",
+              "craft_time_seconds": 60,
+              "display_zh": "",
+              "name": "Test BP",
+              "output_name": "Test BP",
+              "output_zh": "",
+              "pool_name": ""
+            },
+            "materials": [
+              {
+                "ingredient_kind": "resource",
+                "missing_price": true,
+                "name": "Agricium",
+                "qty": 1.5,
+                "unit": "SCU"
+              },
+              {
+                "ingredient_kind": "resource",
+                "missing_price": true,
+                "name": "Bexalite",
+                "qty": 2,
+                "unit": "SCU"
+              }
+            ],
+            "missing": [
+              "Agricium",
+              "Bexalite"
+            ],
+            "obtain": {
+              "missions": [],
+              "pool_name": ""
+            }
+          },
+          "meta": {},
+          "ok": true,
+          "tool": "sc_blueprint_chain"
         }
       ],
       "meta": {
-        "as_of": "4.10.3"
+        "game_versions": [],
+        "sources": [
+          "sc_blueprint_chain",
+          "sc_resolve_name"
+        ],
+        "stale": false,
+        "stale_sources": []
       },
       "ok": true,
       "path": "mcp_only",
       "primary": "other",
-      "slots": {},
+      "slots": {
+        "blueprint": "Test BP",
+        "query_shape": "CompositeChain",
+        "wants_materials": true
+      },
       "status": "completed",
       "trace": {
         "events": [
           {
-            "decision": "bypass_answer",
+            "decision": "route_worker",
             "phase": "classify",
             "reason": "other"
           },
           {
-            "decision": "answer_ok",
-            "phase": "answer",
-            "reason": "facts"
+            "decision": "route_ok",
+            "phase": "route",
+            "reason": "other"
+          },
+          {
+            "decision": "worker_ok",
+            "phase": "worker",
+            "reason": "other"
           },
           {
             "decision": "present",
@@ -29187,10 +30725,11 @@
             "reason": "completed"
           }
         ],
-        "mode": "answer_bypass",
+        "mode": "route_worker",
         "phases": [
           "classify",
-          "answer",
+          "route",
+          "worker",
           "present"
         ],
         "replan_count": 0,
@@ -29361,7 +30900,9 @@
       "ok": true,
       "path": "mcp_only",
       "primary": "other",
-      "slots": {},
+      "slots": {
+        "query_shape": "EntityLookup"
+      },
       "status": "completed",
       "trace": {
         "events": [
@@ -29470,7 +31011,10 @@
       "ok": true,
       "path": "mcp_only",
       "primary": "trade",
-      "slots": {},
+      "slots": {
+        "query_shape": "EntityLookup",
+        "side": "sell"
+      },
       "status": "completed",
       "trace": {
         "events": [
@@ -29595,7 +31139,9 @@
       "ok": true,
       "path": "mcp_only",
       "primary": "other",
-      "slots": {},
+      "slots": {
+        "query_shape": "EntityLookup"
+      },
       "status": "completed",
       "trace": {
         "events": [
@@ -29704,7 +31250,9 @@
       "ok": true,
       "path": "mcp_only",
       "primary": "other",
-      "slots": {},
+      "slots": {
+        "query_shape": "EntityLookup"
+      },
       "status": "completed",
       "trace": {
         "events": [
@@ -29813,7 +31361,10 @@
       "ok": true,
       "path": "mcp_only",
       "primary": "other",
-      "slots": {},
+      "slots": {
+        "query_shape": "EntityLookup",
+        "wants_materials": true
+      },
       "status": "completed",
       "trace": {
         "events": [
@@ -29922,7 +31473,9 @@
       "ok": true,
       "path": "mcp_only",
       "primary": "other",
-      "slots": {},
+      "slots": {
+        "query_shape": "EntityLookup"
+      },
       "status": "completed",
       "trace": {
         "events": [
@@ -30011,10 +31564,6 @@
           "faction",
           "no_match"
         ],
-        "sources": [
-          "sc_entity_facts",
-          "sc_resolve_name"
-        ],
         "warnings": [
           "retry_exhausted: no new retrieval term for slot_retry",
           "本地未识别势力，勿使用未过滤任务列表作答。",
@@ -30032,17 +31581,16 @@
       },
       "meta": {
         "game_versions": [],
-        "sources": [
-          "sc_entity_facts",
-          "sc_resolve_name"
-        ],
+        "sources": [],
         "stale": false,
         "stale_sources": []
       },
       "ok": true,
       "path": "mcp_only",
       "primary": "mission_money",
-      "slots": {},
+      "slots": {
+        "query_shape": "EntityLookup"
+      },
       "status": "partial",
       "trace": {
         "events": [
@@ -30381,6 +31929,7 @@
       "path": "mcp_then_browser",
       "primary": "loadout",
       "slots": {
+        "query_shape": "EntityLookup",
         "ship": "RSI Meteor"
       },
       "status": "awaiting_user",
@@ -30678,7 +32227,10 @@
       "ok": true,
       "path": "mcp_then_browser",
       "primary": "mining",
-      "slots": {},
+      "slots": {
+        "career": "Mining",
+        "query_shape": "EntityLookup"
+      },
       "status": "awaiting_user",
       "trace": {
         "events": [
@@ -31096,7 +32648,9 @@
       "path": "mcp_then_browser",
       "primary": "ship_buy",
       "slots": {
-        "ship": "Anvil Carrack"
+        "query_shape": "EntityLookup",
+        "ship": "Anvil Carrack",
+        "side": "buy"
       },
       "status": "awaiting_user",
       "trace": {
@@ -31343,7 +32897,9 @@
       "ok": true,
       "path": "mcp_then_browser",
       "primary": "client_help",
-      "slots": {},
+      "slots": {
+        "query_shape": "EntityLookup"
+      },
       "status": "awaiting_user",
       "trace": {
         "events": [
@@ -31547,7 +33103,9 @@
       "ok": true,
       "path": "mcp_then_browser",
       "primary": "pledge_meta",
-      "slots": {},
+      "slots": {
+        "query_shape": "EntityLookup"
+      },
       "status": "awaiting_user",
       "trace": {
         "events": [
@@ -31810,7 +33368,9 @@
       "ok": true,
       "path": "mcp_then_browser",
       "primary": "event_guide",
-      "slots": {},
+      "slots": {
+        "query_shape": "EntityLookup"
+      },
       "status": "awaiting_user",
       "trace": {
         "events": [
@@ -32165,7 +33725,9 @@
       "ok": true,
       "path": "mcp_then_browser",
       "primary": "earn_meta",
-      "slots": {},
+      "slots": {
+        "query_shape": "EntityLookup"
+      },
       "status": "awaiting_user",
       "trace": {
         "events": [
@@ -32629,6 +34191,8 @@
       "path": "mcp_then_browser",
       "primary": "loadout",
       "slots": {
+        "manufacturer": "RSI",
+        "query_shape": "EntityLookup",
         "ship": "RSI Meteor"
       },
       "status": "awaiting_user",
@@ -32909,7 +34473,10 @@
       "ok": true,
       "path": "mcp_only",
       "primary": "other",
-      "slots": {},
+      "slots": {
+        "career": "Mining",
+        "query_shape": "EntityLookup"
+      },
       "status": "completed",
       "trace": {
         "events": [
@@ -33117,6 +34684,7 @@
       "path": "mcp_only",
       "primary": "ship_stats",
       "slots": {
+        "query_shape": "EntityLookup",
         "ship": "Anvil Carrack"
       },
       "status": "completed",
@@ -33332,7 +34900,10 @@
       "ok": true,
       "path": "mcp_only",
       "primary": "other",
-      "slots": {},
+      "slots": {
+        "commodity": "Gold",
+        "query_shape": "EntityLookup"
+      },
       "status": "completed",
       "trace": {
         "events": [
@@ -33476,7 +35047,9 @@
       "ok": true,
       "path": "mcp_only",
       "primary": "other",
-      "slots": {},
+      "slots": {
+        "query_shape": "EntityLookup"
+      },
       "status": "completed",
       "trace": {
         "events": [
@@ -33589,7 +35162,9 @@
       "ok": true,
       "path": "mcp_only",
       "primary": "other",
-      "slots": {},
+      "slots": {
+        "query_shape": "EntityLookup"
+      },
       "status": "completed",
       "trace": {
         "events": [
@@ -33704,7 +35279,9 @@
       "ok": true,
       "path": "mcp_only",
       "primary": "other",
-      "slots": {},
+      "slots": {
+        "query_shape": "EntityLookup"
+      },
       "status": "completed",
       "trace": {
         "events": [
@@ -33824,7 +35401,9 @@
       "ok": true,
       "path": "mcp_only",
       "primary": "other",
-      "slots": {},
+      "slots": {
+        "query_shape": "EntityLookup"
+      },
       "status": "completed",
       "trace": {
         "events": [
@@ -33914,6 +35493,1023 @@
         "path": "mcp_only",
         "reason": "本地 ingest 同步时间",
         "stop_if": "同步时间已够则不要开浏览器"
+      }
+    }
+  },
+  {
+    "question": "100 SCU 以上且游戏内能买到的运输船",
+    "ask": {
+      "answer_blocks": {
+        "facts": [
+          {
+            "label": "Anvil Carrack",
+            "value": "厂商 Anvil Aerospace · 货舱 456 SCU · 职业 Exploration · 用途 Exploration, Cargo · 尺寸 Large"
+          }
+        ],
+        "headline": "Anvil Carrack",
+        "sources": [
+          "sc_filter_entities"
+        ]
+      },
+      "answer_draft": "筛选结果（1 条）：\n- Anvil Carrack：厂商 Anvil Aerospace · 货舱 456 SCU · 职业 Exploration · 用途 Exploration, Cargo · 尺寸 Large",
+      "browser": {
+        "handoff_to_user": false,
+        "leave_open": false,
+        "needed": false,
+        "wait_confirm": false
+      },
+      "evidence": [
+        {
+          "data": [
+            {
+              "canonical_name": "Anvil Carrack",
+              "career": "Exploration",
+              "cargo_scu": 456,
+              "display_zh": "",
+              "foci": "Exploration, Cargo",
+              "kind": "ship",
+              "manufacturer": "Anvil Aerospace",
+              "min_buy_price": null,
+              "size": "Large"
+            }
+          ],
+          "meta": {
+            "count": 1
+          },
+          "ok": true,
+          "tool": "sc_filter_entities"
+        }
+      ],
+      "meta": {
+        "game_versions": [],
+        "sources": [
+          "sc_filter_entities"
+        ],
+        "stale": false,
+        "stale_sources": []
+      },
+      "ok": true,
+      "path": "mcp_only",
+      "primary": "ship_stats",
+      "slots": {
+        "buyable_only": true,
+        "career": "Cargo",
+        "kind": "ship",
+        "min_cargo_scu": 100,
+        "query_shape": "AttributeFilter",
+        "side": "buy"
+      },
+      "status": "completed",
+      "trace": {
+        "events": [
+          {
+            "decision": "route_worker",
+            "phase": "classify",
+            "reason": "ship_stats"
+          },
+          {
+            "decision": "route_ok",
+            "phase": "route",
+            "reason": "ship_stats"
+          },
+          {
+            "decision": "worker_ok",
+            "phase": "worker",
+            "reason": "ship_stats"
+          },
+          {
+            "decision": "present",
+            "phase": "present",
+            "reason": "completed"
+          }
+        ],
+        "mode": "route_worker",
+        "phases": [
+          "classify",
+          "route",
+          "worker",
+          "present"
+        ],
+        "replan_count": 0,
+        "slot_retry_count": 0
+      }
+    },
+    "plan": {
+      "browser": {
+        "needed": false
+      },
+      "confidence": "low",
+      "entities": [],
+      "intent": "facts",
+      "mcp_steps": [],
+      "path": "mcp_only",
+      "reason": "无法判断意图；先 resolve",
+      "stop_if": "未解析到实体前不要盲目开浏览器"
+    },
+    "answer": {
+      "answer_draft": "本地知识库未覆盖该问题对应实体；请换标准译名或先 sync。",
+      "browser": {
+        "needed": false
+      },
+      "confidence": "low",
+      "detail_available": false,
+      "evidence": {
+        "docs": [],
+        "entities": [],
+        "facts": [],
+        "missing": [
+          "entity"
+        ],
+        "prices": [],
+        "relations": []
+      },
+      "follow_ups": [
+        "要用浏览器核实吗？"
+      ],
+      "intent": "facts",
+      "live_game_version": "4.10.3",
+      "path": "mcp_only",
+      "plan": {
+        "browser": {
+          "needed": false
+        },
+        "confidence": "low",
+        "entities": [],
+        "intent": "facts",
+        "mcp_steps": [],
+        "path": "mcp_only",
+        "reason": "无法判断意图；先 resolve",
+        "stop_if": "未解析到实体前不要盲目开浏览器"
+      }
+    }
+  },
+  {
+    "question": "Area18 有哪些地点和交易终端",
+    "ask": {
+      "answer_blocks": {
+        "facts": [
+          {
+            "label": "Area 18 TDD",
+            "value": "类型 location · 地点类型 LandingZone · 星系 Stanton"
+          }
+        ],
+        "headline": "Area 18 TDD",
+        "sources": [
+          "sc_locations"
+        ],
+        "version": "4.10.3"
+      },
+      "answer_draft": "筛选结果（1 条）：\n- Area 18 TDD：类型 location · 地点类型 LandingZone · 星系 Stanton\n版本对照 Live 4.10.3。",
+      "browser": {
+        "handoff_to_user": false,
+        "leave_open": false,
+        "needed": false,
+        "wait_confirm": false
+      },
+      "evidence": [
+        {
+          "data": [
+            {
+              "canonical_name": "Area 18 TDD",
+              "display_zh": "",
+              "entity_kind": "location",
+              "game_version": "4.10.3-live.13220821",
+              "location_type": "LandingZone",
+              "moon": null,
+              "planet": null,
+              "system": "Stanton"
+            },
+            {
+              "canonical_name": "Area 18 TDD",
+              "display_zh": "",
+              "entity_kind": "terminal",
+              "game_version": "4.10.3",
+              "location_type": null,
+              "moon": null,
+              "planet": null,
+              "system": "Stanton"
+            }
+          ],
+          "meta": {
+            "as_of": "4.10.3",
+            "game_version": "4.10.3-live.13220821",
+            "stale": false,
+            "version_comparable": true
+          },
+          "ok": true,
+          "tool": "sc_locations"
+        }
+      ],
+      "meta": {
+        "as_of": "4.10.3",
+        "game_versions": [
+          "4.10.3-live.13220821"
+        ],
+        "sources": [
+          "sc_locations"
+        ],
+        "stale": false,
+        "stale_sources": []
+      },
+      "ok": true,
+      "path": "mcp_only",
+      "primary": "other",
+      "slots": {
+        "kind": "location",
+        "location": "Area 18 TDD",
+        "query_shape": "AttributeFilter",
+        "terminal": "Area 18 TDD"
+      },
+      "status": "completed",
+      "trace": {
+        "events": [
+          {
+            "decision": "route_worker",
+            "phase": "classify",
+            "reason": "other"
+          },
+          {
+            "decision": "route_ok",
+            "phase": "route",
+            "reason": "other"
+          },
+          {
+            "decision": "worker_ok",
+            "phase": "worker",
+            "reason": "other"
+          },
+          {
+            "decision": "present",
+            "phase": "present",
+            "reason": "completed"
+          }
+        ],
+        "mode": "route_worker",
+        "phases": [
+          "classify",
+          "route",
+          "worker",
+          "present"
+        ],
+        "replan_count": 0,
+        "slot_retry_count": 0
+      }
+    },
+    "plan": {
+      "browser": {
+        "needed": false
+      },
+      "confidence": "high",
+      "entities": [
+        {
+          "canonical_name": "Area 18 TDD",
+          "kind": "terminal"
+        }
+      ],
+      "intent": "facts",
+      "mcp_steps": [
+        {
+          "args": {
+            "text": "Area 18 TDD"
+          },
+          "tool": "sc_resolve_name"
+        },
+        {
+          "args": {},
+          "tool": "sc_entity_facts"
+        }
+      ],
+      "path": "mcp_only",
+      "reason": "静态实体事实走本地库",
+      "stop_if": "facts 已够答则不要开浏览器"
+    },
+    "answer": {
+      "answer_draft": "本地库有 Area 18 TDD，但未找到匹配字段。",
+      "browser": {
+        "needed": false
+      },
+      "confidence": "medium",
+      "detail_available": false,
+      "evidence": {
+        "docs": [],
+        "entities": [
+          {
+            "canonical_name": "Area 18 TDD",
+            "kind": "terminal"
+          }
+        ],
+        "facts": [
+          {
+            "game_version": "4.10.3-live.13220821",
+            "key": "location_type",
+            "key_zh": "location_type",
+            "source": "scmdb",
+            "unit": null,
+            "value_num": null,
+            "value_text": "LandingZone"
+          },
+          {
+            "game_version": "4.10.3-live.13220821",
+            "key": "scmdb_location_id",
+            "key_zh": "scmdb_location_id",
+            "source": "scmdb",
+            "unit": null,
+            "value_num": null,
+            "value_text": "loc-area18"
+          },
+          {
+            "game_version": "4.10.3-live.13220821",
+            "key": "system",
+            "key_zh": "system",
+            "source": "scmdb",
+            "unit": null,
+            "value_num": null,
+            "value_text": "Stanton"
+          }
+        ],
+        "missing": [
+          "matching_facts"
+        ],
+        "prices": [],
+        "relations": []
+      },
+      "follow_ups": [
+        "要用浏览器核实吗？"
+      ],
+      "intent": "facts",
+      "live_game_version": "4.10.3",
+      "path": "mcp_only",
+      "plan": {
+        "browser": {
+          "needed": false
+        },
+        "confidence": "high",
+        "entities": [
+          {
+            "canonical_name": "Area 18 TDD",
+            "kind": "terminal"
+          }
+        ],
+        "intent": "facts",
+        "mcp_steps": [
+          {
+            "args": {
+              "text": "Area 18 TDD"
+            },
+            "tool": "sc_resolve_name"
+          },
+          {
+            "args": {},
+            "tool": "sc_entity_facts"
+          }
+        ],
+        "path": "mcp_only",
+        "reason": "静态实体事实走本地库",
+        "stop_if": "facts 已够答则不要开浏览器"
+      }
+    }
+  },
+  {
+    "question": "Bexalite 可以用来制造哪些蓝图",
+    "ask": {
+      "answer_blocks": {
+        "facts": [
+          {
+            "label": "需要 Bexalite 的蓝图",
+            "value": "Salvage Rig Blueprint（需 0.5）、Test BP（需 2）"
+          }
+        ],
+        "headline": "Bexalite 的关系（2 条）",
+        "sources": [
+          "sc_query_relations",
+          "sc_resolve_name"
+        ]
+      },
+      "answer_draft": "Bexalite 的关系（2 条）：\n- 需要 Bexalite 的蓝图：Salvage Rig Blueprint（需 0.5）、Test BP（需 2）",
+      "browser": {
+        "handoff_to_user": false,
+        "leave_open": false,
+        "needed": false,
+        "wait_confirm": false
+      },
+      "evidence": [
+        {
+          "data": [
+            {
+              "canonical_name": "Bexalite",
+              "display_zh": "",
+              "game_version": "scw-blueprint-live",
+              "is_ambiguous": 0,
+              "kind": "commodity",
+              "match_rank": 0,
+              "matched_alias": "Bexalite",
+              "matched_lang": "en",
+              "primary_source": "",
+              "slug": null,
+              "sources": null,
+              "uuid": null
+            }
+          ],
+          "meta": {},
+          "ok": true,
+          "tool": "sc_resolve_name"
+        },
+        {
+          "data": [
+            {
+              "direction": "inbound",
+              "from_kind": "blueprint",
+              "from_name": "Salvage Rig Blueprint",
+              "game_version": "scw-blueprint-live",
+              "meta": {
+                "ingredient_kind": "resource",
+                "unit": "SCU"
+              },
+              "qty": 0.5,
+              "rel_type": "blueprint_requires",
+              "source": "scw_blueprint",
+              "to_kind": "commodity",
+              "to_name": "Bexalite"
+            },
+            {
+              "direction": "inbound",
+              "from_kind": "blueprint",
+              "from_name": "Test BP",
+              "game_version": "scw-blueprint-live",
+              "meta": {
+                "ingredient_kind": "resource",
+                "unit": "SCU"
+              },
+              "qty": 2,
+              "rel_type": "blueprint_requires",
+              "source": "scw_blueprint",
+              "to_kind": "commodity",
+              "to_name": "Bexalite"
+            }
+          ],
+          "meta": {
+            "count": 2
+          },
+          "ok": true,
+          "tool": "sc_query_relations"
+        }
+      ],
+      "meta": {
+        "game_versions": [],
+        "sources": [
+          "sc_query_relations",
+          "sc_resolve_name"
+        ],
+        "stale": false,
+        "stale_sources": []
+      },
+      "ok": true,
+      "path": "mcp_only",
+      "primary": "blueprint",
+      "slots": {
+        "commodity": "Bexalite",
+        "direction": "inbound",
+        "entity": "Bexalite",
+        "entity_kind": "commodity",
+        "kind": "blueprint",
+        "query_shape": "RelationTraversal",
+        "rel_type": "blueprint_requires",
+        "wants_materials": true
+      },
+      "status": "completed",
+      "trace": {
+        "events": [
+          {
+            "decision": "route_worker",
+            "phase": "classify",
+            "reason": "blueprint"
+          },
+          {
+            "decision": "route_ok",
+            "phase": "route",
+            "reason": "blueprint"
+          },
+          {
+            "decision": "worker_ok",
+            "phase": "worker",
+            "reason": "blueprint"
+          },
+          {
+            "decision": "present",
+            "phase": "present",
+            "reason": "completed"
+          }
+        ],
+        "mode": "route_worker",
+        "phases": [
+          "classify",
+          "route",
+          "worker",
+          "present"
+        ],
+        "replan_count": 0,
+        "slot_retry_count": 0
+      }
+    },
+    "plan": {
+      "browser": {
+        "needed": false
+      },
+      "confidence": "high",
+      "entities": [
+        {
+          "canonical_name": "Bexalite",
+          "kind": "commodity"
+        }
+      ],
+      "intent": "facts",
+      "mcp_steps": [
+        {
+          "args": {
+            "text": "Bexalite"
+          },
+          "tool": "sc_resolve_name"
+        },
+        {
+          "args": {},
+          "tool": "sc_entity_facts"
+        }
+      ],
+      "path": "mcp_only",
+      "reason": "静态实体事实走本地库",
+      "stop_if": "facts 已够答则不要开浏览器"
+    },
+    "answer": {
+      "answer_draft": "本地库有 Bexalite，但未找到匹配字段。",
+      "browser": {
+        "needed": false
+      },
+      "confidence": "low",
+      "detail_available": false,
+      "evidence": {
+        "docs": [],
+        "entities": [
+          {
+            "canonical_name": "Bexalite",
+            "kind": "commodity"
+          }
+        ],
+        "facts": [],
+        "missing": [
+          "matching_facts"
+        ],
+        "prices": [],
+        "relations": []
+      },
+      "follow_ups": [
+        "要用浏览器核实吗？"
+      ],
+      "intent": "facts",
+      "live_game_version": "4.10.3",
+      "path": "mcp_only",
+      "plan": {
+        "browser": {
+          "needed": false
+        },
+        "confidence": "high",
+        "entities": [
+          {
+            "canonical_name": "Bexalite",
+            "kind": "commodity"
+          }
+        ],
+        "intent": "facts",
+        "mcp_steps": [
+          {
+            "args": {
+              "text": "Bexalite"
+            },
+            "tool": "sc_resolve_name"
+          },
+          {
+            "args": {},
+            "tool": "sc_entity_facts"
+          }
+        ],
+        "path": "mcp_only",
+        "reason": "静态实体事实走本地库",
+        "stop_if": "facts 已够答则不要开浏览器"
+      }
+    }
+  },
+  {
+    "question": "Checkmate 周围能接到什么任务",
+    "ask": {
+      "answer_blocks": {
+        "facts": [
+          {
+            "label": "在 Checkmate 可接的任务",
+            "value": "Bit Zeros Ship Heist"
+          }
+        ],
+        "headline": "Checkmate 的关系（1 条）",
+        "sources": [
+          "sc_query_relations",
+          "sc_resolve_name"
+        ]
+      },
+      "answer_draft": "Checkmate 的关系（1 条）：\n- 在 Checkmate 可接的任务：Bit Zeros Ship Heist",
+      "browser": {
+        "handoff_to_user": false,
+        "leave_open": false,
+        "needed": false,
+        "wait_confirm": false
+      },
+      "evidence": [
+        {
+          "data": [
+            {
+              "canonical_name": "Checkmate",
+              "display_zh": "",
+              "game_version": "4.10.3-live.13220821",
+              "is_ambiguous": 0,
+              "kind": "location",
+              "match_rank": 0,
+              "matched_alias": "Checkmate",
+              "matched_lang": "en",
+              "primary_source": "",
+              "slug": null,
+              "sources": null,
+              "uuid": "scmdb-loc-loc-checkmate"
+            }
+          ],
+          "meta": {},
+          "ok": true,
+          "tool": "sc_resolve_name"
+        },
+        {
+          "data": [
+            {
+              "direction": "inbound",
+              "from_kind": "mission",
+              "from_name": "Bit Zeros Ship Heist",
+              "game_version": "4.10.3-live.13220821",
+              "qty": null,
+              "rel_type": "mission_location",
+              "source": "scmdb",
+              "to_kind": "location",
+              "to_name": "Checkmate"
+            }
+          ],
+          "meta": {
+            "count": 1
+          },
+          "ok": true,
+          "tool": "sc_query_relations"
+        }
+      ],
+      "meta": {
+        "game_versions": [],
+        "sources": [
+          "sc_query_relations",
+          "sc_resolve_name"
+        ],
+        "stale": false,
+        "stale_sources": []
+      },
+      "ok": true,
+      "path": "mcp_only",
+      "primary": "mission_money",
+      "slots": {
+        "direction": "inbound",
+        "entity": "Checkmate",
+        "entity_kind": "location",
+        "kind": "mission",
+        "location": "Checkmate",
+        "query_shape": "RelationTraversal",
+        "rel_type": "mission_location",
+        "terminal": "Checkmate"
+      },
+      "status": "completed",
+      "trace": {
+        "events": [
+          {
+            "decision": "route_worker",
+            "phase": "classify",
+            "reason": "mission_money"
+          },
+          {
+            "decision": "route_ok",
+            "phase": "route",
+            "reason": "mission_money"
+          },
+          {
+            "decision": "worker_ok",
+            "phase": "worker",
+            "reason": "mission_money"
+          },
+          {
+            "decision": "present",
+            "phase": "present",
+            "reason": "completed"
+          }
+        ],
+        "mode": "route_worker",
+        "phases": [
+          "classify",
+          "route",
+          "worker",
+          "present"
+        ],
+        "replan_count": 0,
+        "slot_retry_count": 0
+      }
+    },
+    "plan": {
+      "browser": {
+        "needed": false
+      },
+      "confidence": "high",
+      "entities": [
+        {
+          "canonical_name": "Checkmate",
+          "kind": "location"
+        },
+        {
+          "canonical_name": "Checkmate",
+          "kind": "terminal"
+        }
+      ],
+      "intent": "facts",
+      "mcp_steps": [
+        {
+          "args": {
+            "text": "Checkmate"
+          },
+          "tool": "sc_resolve_name"
+        },
+        {
+          "args": {},
+          "tool": "sc_entity_facts"
+        }
+      ],
+      "path": "mcp_only",
+      "reason": "静态实体事实走本地库",
+      "stop_if": "facts 已够答则不要开浏览器"
+    },
+    "answer": {
+      "answer_draft": "本地库有 Checkmate，但未找到匹配字段。",
+      "browser": {
+        "needed": false
+      },
+      "confidence": "medium",
+      "detail_available": false,
+      "evidence": {
+        "docs": [],
+        "entities": [
+          {
+            "canonical_name": "Checkmate",
+            "kind": "location"
+          },
+          {
+            "canonical_name": "Checkmate",
+            "kind": "terminal"
+          }
+        ],
+        "facts": [
+          {
+            "game_version": "4.10.3-live.13220821",
+            "key": "location_type",
+            "key_zh": "location_type",
+            "source": "scmdb",
+            "unit": null,
+            "value_num": null,
+            "value_text": "Station"
+          },
+          {
+            "game_version": "4.10.3-live.13220821",
+            "key": "scmdb_location_id",
+            "key_zh": "scmdb_location_id",
+            "source": "scmdb",
+            "unit": null,
+            "value_num": null,
+            "value_text": "loc-checkmate"
+          },
+          {
+            "game_version": "4.10.3-live.13220821",
+            "key": "system",
+            "key_zh": "system",
+            "source": "scmdb",
+            "unit": null,
+            "value_num": null,
+            "value_text": "Pyro"
+          }
+        ],
+        "missing": [
+          "matching_facts"
+        ],
+        "prices": [],
+        "relations": []
+      },
+      "follow_ups": [
+        "要用浏览器核实吗？"
+      ],
+      "intent": "facts",
+      "live_game_version": "4.10.3",
+      "path": "mcp_only",
+      "plan": {
+        "browser": {
+          "needed": false
+        },
+        "confidence": "high",
+        "entities": [
+          {
+            "canonical_name": "Checkmate",
+            "kind": "location"
+          },
+          {
+            "canonical_name": "Checkmate",
+            "kind": "terminal"
+          }
+        ],
+        "intent": "facts",
+        "mcp_steps": [
+          {
+            "args": {
+              "text": "Checkmate"
+            },
+            "tool": "sc_resolve_name"
+          },
+          {
+            "args": {},
+            "tool": "sc_entity_facts"
+          }
+        ],
+        "path": "mcp_only",
+        "reason": "静态实体事实走本地库",
+        "stop_if": "facts 已够答则不要开浏览器"
+      }
+    }
+  },
+  {
+    "question": "耗时 5 分钟以内的蓝图有哪些",
+    "ask": {
+      "answer_blocks": {
+        "facts": [
+          {
+            "label": "Test BP",
+            "value": "制造时间 1 分钟"
+          },
+          {
+            "label": "Salvage Rig Blueprint",
+            "value": "制造时间 2 分钟"
+          }
+        ],
+        "headline": "Test BP 等 2 条筛选结果",
+        "sources": [
+          "sc_filter_entities"
+        ]
+      },
+      "answer_draft": "筛选结果（2 条）：\n- Test BP：制造时间 1 分钟\n- Salvage Rig Blueprint：制造时间 2 分钟",
+      "browser": {
+        "handoff_to_user": false,
+        "leave_open": false,
+        "needed": false,
+        "wait_confirm": false
+      },
+      "evidence": [
+        {
+          "data": [
+            {
+              "canonical_name": "Test BP",
+              "craft_time_label": null,
+              "craft_time_seconds": 60,
+              "kind": "blueprint"
+            },
+            {
+              "canonical_name": "Salvage Rig Blueprint",
+              "craft_time_label": null,
+              "craft_time_seconds": 120,
+              "kind": "blueprint"
+            }
+          ],
+          "meta": {
+            "count": 2
+          },
+          "ok": true,
+          "tool": "sc_filter_entities"
+        }
+      ],
+      "meta": {
+        "game_versions": [],
+        "sources": [
+          "sc_filter_entities"
+        ],
+        "stale": false,
+        "stale_sources": []
+      },
+      "ok": true,
+      "path": "mcp_only",
+      "primary": "other",
+      "slots": {
+        "kind": "blueprint",
+        "max_craft_seconds": 300,
+        "query_shape": "AttributeFilter"
+      },
+      "status": "completed",
+      "trace": {
+        "events": [
+          {
+            "decision": "route_worker",
+            "phase": "classify",
+            "reason": "blueprint"
+          },
+          {
+            "decision": "route_ok",
+            "phase": "route",
+            "reason": "blueprint"
+          },
+          {
+            "decision": "retry_signal",
+            "phase": "worker",
+            "reason": "replan_suggested"
+          },
+          {
+            "decision": "replan",
+            "phase": "retry",
+            "reason": "other"
+          },
+          {
+            "decision": "route_ok",
+            "phase": "route",
+            "reason": "other"
+          },
+          {
+            "decision": "worker_ok",
+            "phase": "worker",
+            "reason": "other"
+          },
+          {
+            "decision": "present",
+            "phase": "present",
+            "reason": "completed"
+          }
+        ],
+        "mode": "route_worker",
+        "phases": [
+          "classify",
+          "route",
+          "worker",
+          "retry",
+          "route",
+          "worker",
+          "present"
+        ],
+        "replan_count": 1,
+        "slot_retry_count": 0
+      }
+    },
+    "plan": {
+      "browser": {
+        "needed": false
+      },
+      "confidence": "low",
+      "entities": [],
+      "intent": "facts",
+      "mcp_steps": [],
+      "path": "mcp_only",
+      "reason": "无法判断意图；先 resolve",
+      "stop_if": "未解析到实体前不要盲目开浏览器"
+    },
+    "answer": {
+      "answer_draft": "本地知识库未覆盖该问题对应实体；请换标准译名或先 sync。",
+      "browser": {
+        "needed": false
+      },
+      "confidence": "low",
+      "detail_available": false,
+      "evidence": {
+        "docs": [],
+        "entities": [],
+        "facts": [],
+        "missing": [
+          "entity"
+        ],
+        "prices": [],
+        "relations": []
+      },
+      "follow_ups": [
+        "要用浏览器核实吗？"
+      ],
+      "intent": "facts",
+      "live_game_version": "4.10.3",
+      "path": "mcp_only",
+      "plan": {
+        "browser": {
+          "needed": false
+        },
+        "confidence": "low",
+        "entities": [],
+        "intent": "facts",
+        "mcp_steps": [],
+        "path": "mcp_only",
+        "reason": "无法判断意图；先 resolve",
+        "stop_if": "未解析到实体前不要盲目开浏览器"
       }
     }
   }
