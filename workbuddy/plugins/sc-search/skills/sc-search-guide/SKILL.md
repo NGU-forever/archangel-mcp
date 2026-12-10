@@ -9,11 +9,18 @@ description: 当用户询问《星际公民》（Star Citizen / SC）的游戏�
 
 ## 使用步骤
 
-1. 事实类问题一律先用 `sc_ask` 入口（`question` 传用户原话）。它负责分类、检索本地证据并返回中文草稿。
-2. 以本地证据为事实锚点：数值、价格、手续费、冷却、店名、材料、版本只能来自工具返回的证据。库里没有就明确说明，不要编造具体数字。回答带 `stale=true` 时标明快照版本，但不要喧宾夺主。
-3. 方案与推导可以放开：基于证据算账、给路线和取舍，引用通用 SC 机制；若库未精确命中（`no_match` / `partial`），说明缺失字段后给通用思路，并标注「通用思路，具体数值以当前 Live 为准」。
-4. 跨领域问题（如「刷任务 + 卖货 / 路线 / 避坑」）可补调关联工具（`sc_best_prices`、`sc_locations`、`sc_data_freshness` 等）拼齐证据再成文；线索型问题可手调 `sc_query_relations`（配方原料/任务地点/敌舰反查）、`sc_filter_entities`（按货舱/厂家/预算筛船或任务）、`sc_blueprint_chain`（蓝图→材料价→掉落任务一跳全链）。
-5. 回答开头用一行粗体结论，再展开关键数据、算账对比、实操避坑和可选下一步。
+1. **取证**：事实类问题一律先用 `sc_ask` 入口（`question` 传用户原话）。它负责分类、检索本地证据并返回中文草稿。
+2. **核对 `audit`**：先看 `bound_entities`（实体是否绑对、有无歧义候选）、`filter_audit.relaxed_or_dropped`（被放宽/丢弃的条件）、`claim_gaps`（缺失字段/价格）、`next_calls`（可直接执行的补查建议）、`verify_sources`（外校站点 + 英文 `search_term`）。`answer_draft` 只是草稿，不得盲信；`verification_ok=false` 时必须按上述字段核对后再成文。
+3. **补查 / 外校**：优先按 `next_calls` 用英文标准名或明确 `slots` 本地复查 1–2 次；仍需实时价格、配装、版本或 `stale=true` 时，按 `verify_sources` 的 URL + `search_term` 定向外部核对，并遵守 BrowserGate（`browser.wait_confirm=true` 先征得用户确认）。
+4. **分层标注成文**：以本地证据为事实锚点，按「已核实 / 快照滞后 / 待 Live 确认」标注。数值、价格、手续费、冷却、店名、材料、版本只能来自工具返回的证据；库里没有就明确说明，不要编造具体数字。回答带 `stale=true` 时标明快照版本，但不要喧宾夺主。
+5. 方案与推导可以放开：基于证据算账、给路线和取舍，引用通用 SC 机制；若库未精确命中（`no_match` / `partial`），说明缺失字段后给通用思路，并标注「通用思路，具体数值以当前 Live 为准」。
+6. 跨领域问题（如「刷任务 + 卖货 / 路线 / 避坑」）可补调关联工具（`sc_best_prices`、`sc_locations`、`sc_data_freshness` 等）拼齐证据再成文；线索型问题可手调 `sc_query_relations`（配方原料/任务地点/敌舰反查）、`sc_filter_entities`（按货舱/厂家/预算筛船或任务）、`sc_blueprint_chain`（蓝图→材料价→掉落任务一跳全链）。
+7. 回答开头用一行粗体结论，再展开关键数据、算账对比、实操避坑和可选下一步。
+
+## 证据分层与公私边界
+
+- **公共结构化库**（本机 SQLite）是硬事实与英文标准名锚点；`SOURCES.md` / `community_guides.json` 只决定去哪核对；本机 `TIPS.md` 只补个人经验，不覆盖库内数值；外部实时源按最新版本/时间核对并标注。
+- `TIPS.md` 为用户私有，不写入公共库；`SOURCES.md` 为公共导航，可随插件分发。
 
 ## 边界
 

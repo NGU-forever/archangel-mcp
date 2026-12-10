@@ -1,6 +1,6 @@
 {
   "name": "@local/sc-search-mcp",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "type": "module",
   "description": "Connects the local sc-search MCP server (Star Citizen knowledge base) over stdio.",
   "exports": {

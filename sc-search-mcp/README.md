@@ -3,7 +3,7 @@
 配置型 bundle：插入一行 `@deepseek-ai/dsh-mcp-client`，用 stdio 启动本机的 `sc-search`，
 把工具注册为 `mcp__sc-search__<tool>`。自身不含任何 JavaScript，也不含二进制。
 
-> 版本号跟随主项目的 release tag（当前 **v0.1.4**），不单独排版本。
+> 版本号跟随主项目的 release tag（当前 **v0.1.5**），不单独排版本。
 
 ## 前置条件
 
