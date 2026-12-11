@@ -3,6 +3,7 @@
 在 [豆包](https://www.doubao.com/)（豆包工作）/[WorkBuddy](https://www.workbuddy.cn/)或 Cursor 等支持 MCP 的 AI 客户端里，用**本地数据库**查《星际公民》物价、任务/蓝图、飞船参数和中英俗称。
 
 普通用户：**下载 Release zip 即可，不必安装 Go。** 包内已含可执行文件和知识库。
+若本机已有 Node.js ≥ 18，也可以完全跳过下载与解压，直接用 `npx -y sc-search-mcp`。
 
 ---
 
@@ -131,7 +132,65 @@ DeepSeek Harness（DSH）也只装插件即可。插件同样只负责「接线�
 
 > **注意**：同上，本机若已用 `.mcp.json` 手动配过 `sc-search`，先移除那条——同名服务会让插件加载失败。
 
-### 4. 可以怎么问
+#### 方式 F：npx 零配置（Node.js ≥ 18）
+
+不用下载 zip、不用配 `PATH`、不用填 SQLite 路径。首次启动会自动拉取当前平台运行时并校验 SHA256，
+之后直接复用缓存：
+
+```json
+{
+  "mcpServers": {
+    "sc-search": {
+      "command": "npx",
+      "args": ["-y", "sc-search-mcp"]
+    }
+  }
+}
+```
+
+- 国内镜像：设 `SC_SEARCH_RELEASE_BASE=https://你的镜像/releases/v{version}`（目录需含 `SHA256SUMS.txt` 与平台 zip）。
+- 已解压过 Release：在其目录执行一次 `./go/sc-search install`，写好的全局配置会被 npx 直接复用。
+- 细节与排错：[`packages/sc-search-mcp/README.md`](packages/sc-search-mcp/README.md)。
+
+### 4. 本机自检与群机器人网关（可选）
+
+拿到可执行文件后（Release 解压或源码构建均可）：
+
+```bash
+# 写全局配置 ~/.config/sc-search/config.json（Windows 为 %APPDATA%\sc-search\config.json）
+./go/sc-search install
+
+# 五项体检：二进制/配置、知识库、数据新鲜度与 overlay、私有记忆、宿主同名冲突
+./go/sc-search doctor
+./go/sc-search doctor --json
+
+# 只读 HTTP 网关：本机回环默认免 Token，供 Koishi / NoneBot / AstrBot 调用
+./go/sc-search serve --addr 127.0.0.1:8787
+
+# 非回环地址必须设置 Token，否则拒绝启动
+SC_SEARCH_HTTP_TOKEN="your-org-secret" ./go/sc-search serve --addr 0.0.0.0:8787
+```
+
+接口（全部只读，无写库/写文件入口）：
+
+| 方法 | 路径 | 说明 |
+| :--- | :--- | :--- |
+| `POST` | `/v1/ask` | 契约 A 结构化提问，支持 `session_id` 多群友焦点隔离（LRU 512 / TTL 15m） |
+| `GET` | `/v1/meta` | 知识库版本、来源同步时间、Overlay、实体计数 |
+| `GET` | `/v1/health` | `SELECT 1` 探活 |
+
+```bash
+curl -s http://127.0.0.1:8787/v1/ask \
+  -H 'Content-Type: application/json' \
+  -d '{"question":"200万本金开金牛座在斯坦顿跑什么货最赚？","intent":"trade_plan",
+       "constraints":{"max_budget":2000000,"system":"stanton"},
+       "format":"markdown","session_id":"kook_channel_8812_user_42"}'
+```
+
+安全边界：非回环无 Token 拒绝启动、`Authorization: Bearer` 鉴权、单请求 5s 超时、
+请求体 `64KB` 上限、只读 SQLite。**不要把网关直接暴露到公网而省掉反向代理与 TLS。**
+
+### 5. 可以怎么问
 
 直接用自然语言即可，例如：
 
@@ -155,7 +214,7 @@ Agent / MCP 默认入口是 **`sc_ask`**（见 [AGENTS.md](AGENTS.md)）。开�
 
 > 调试工具默认不暴露；需要手调时用 `./go/sc-search mcp --tools=full` 或 `SC_MCP_TOOLS=full` 启动 17 工具全量模式。`sc_filter_entities` 已吸收地点/任务筛选，`sc_best_prices` 已吸收终端查价。
 
-### 5. 游戏大版本更新后（可选）
+### 6. 游戏大版本更新后（可选）
 
 Release 包里的库是发布时的快照。要刷新到最新：
 
@@ -248,7 +307,7 @@ chmod +x scripts/*.sh
 - Go 状态机编排设计：[`docs/state_machine_orchestration_design.md`](docs/state_machine_orchestration_design.md)
 - Go 说明：[`go/README.md`](go/README.md)
 - 站点清单：[`SOURCES.md`](SOURCES.md)
-- 测试：`cd go && go test ./...`
+- 测试：`cd go && go test -race -count=1 ./...` / `cd packages/sc-search-mcp && npm test`
 
 ---
 
