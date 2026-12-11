@@ -323,6 +323,31 @@ CREATE TABLE IF NOT EXISTS ship_profiles (
 CREATE INDEX IF NOT EXISTS idx_ship_profiles_cargo ON ship_profiles(cargo_scu);
 CREATE INDEX IF NOT EXISTS idx_ship_profiles_mfr ON ship_profiles(manufacturer COLLATE NOCASE);
 
+-- ---------------------------------------------------------------------------
+-- Layer 3b: ship components / FPS weapons & armor (offline Python factory).
+-- Legacy databases get the table from the embedded schema; the Go runtime
+-- treats an empty or absent table as "no item knowledge" and degrades.
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS item_profiles (
+  entity_id        INTEGER PRIMARY KEY REFERENCES entities(id) ON DELETE CASCADE,
+  canonical_name   TEXT NOT NULL,
+  zh_name          TEXT,
+  item_type        TEXT NOT NULL,
+  sub_type         TEXT,
+  manufacturer     TEXT,
+  size             INTEGER,
+  grade            TEXT,
+  class            TEXT,
+  key_stats_json   TEXT,
+  min_buy_price    REAL,
+  min_buy_terminal TEXT,
+  buy_shop_count   INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_item_profiles_filter
+  ON item_profiles(item_type, size, class, grade);
+CREATE INDEX IF NOT EXISTS idx_item_profiles_mfr
+  ON item_profiles(manufacturer COLLATE NOCASE);
+
 CREATE TABLE IF NOT EXISTS mission_profiles (
   entity_id INTEGER PRIMARY KEY REFERENCES entities(id) ON DELETE CASCADE,
   debug_name TEXT NOT NULL,
@@ -381,10 +406,17 @@ CREATE TABLE IF NOT EXISTS location_directory (
   moon TEXT,
   parent_location_id INTEGER,
   has_trade_prices INTEGER NOT NULL DEFAULT 0,
-  mission_count INTEGER NOT NULL DEFAULT 0
+  mission_count INTEGER NOT NULL DEFAULT 0,
+  -- Four-level spatial tree (offline Python topology_builder): a normalized
+  -- path such as /stanton/crusader/yela/grim_hex and depth 0..4. Legacy rows
+  -- keep NULL and every reader must still work (subtree rollup is optional).
+  ancestry_path TEXT,
+  depth INTEGER
 );
 CREATE INDEX IF NOT EXISTS idx_location_dir_sys_kind
   ON location_directory(system COLLATE NOCASE, entity_kind);
+CREATE INDEX IF NOT EXISTS idx_location_dir_ancestry
+  ON location_directory(ancestry_path, entity_kind);
 
 -- ---------------------------------------------------------------------------
 -- Public verification navigation (parsed from SOURCES.md by SyncSources).
@@ -401,3 +433,35 @@ CREATE TABLE IF NOT EXISTS verify_sources (
 );
 
 CREATE INDEX IF NOT EXISTS idx_verify_sources_domain ON verify_sources(domain, priority);
+
+-- ---------------------------------------------------------------------------
+-- Layer 4: offline-baked hybrid-retrieval tables (contract B).
+-- Python writes these once per release; the Go runtime only reads them. Absent
+-- or empty tables are a supported state (falls back to SQL-only resolution).
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS alias_phonetics (
+  entity_id     INTEGER NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
+  kind          TEXT NOT NULL,
+  alias_text    TEXT NOT NULL,
+  pinyin_full   TEXT NOT NULL,
+  pinyin_abbr   TEXT NOT NULL,
+  PRIMARY KEY (entity_id, alias_text)
+);
+CREATE INDEX IF NOT EXISTS idx_phonetics_full ON alias_phonetics(pinyin_full);
+CREATE INDEX IF NOT EXISTS idx_phonetics_abbr ON alias_phonetics(pinyin_abbr);
+
+CREATE TABLE IF NOT EXISTS vocab_embeddings (
+  token         TEXT PRIMARY KEY,
+  idf           REAL NOT NULL,
+  vec_int8      BLOB NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS entity_embeddings (
+  entity_id     INTEGER PRIMARY KEY REFERENCES entities(id) ON DELETE CASCADE,
+  kind          TEXT NOT NULL,
+  model_id      TEXT NOT NULL,
+  dim           INTEGER NOT NULL DEFAULT 128,
+  scale         REAL NOT NULL,
+  vec_int8      BLOB NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_entity_embeddings_kind ON entity_embeddings(kind);

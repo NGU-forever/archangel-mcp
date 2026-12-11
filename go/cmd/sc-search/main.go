@@ -33,6 +33,11 @@ func main() {
 			fmt.Fprintf(os.Stderr, "sc-search ingest: %v\n", err)
 			os.Exit(1)
 		}
+	case "ask":
+		if err := runAsk(os.Args[2:]); err != nil {
+			fmt.Fprintf(os.Stderr, "sc-search ask: %v\n", err)
+			os.Exit(1)
+		}
 	case "mcp-config":
 		// Hidden helper for setup_mcp: renders MCP configs with absolute paths.
 		// No Python/Go toolchain needed on the user's machine.
@@ -54,7 +59,7 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintf(os.Stderr, "usage: sc-search <mcp|ingest|mcp-config|help>\n")
+	fmt.Fprintf(os.Stderr, "usage: sc-search <mcp|ask|ingest|mcp-config|help>\n")
 	fmt.Fprintf(os.Stderr, "  mcp [--tools=orthogonal|full]  start stdio MCP server (default orthogonal: 5 tools)\n")
 	fmt.Fprintf(os.Stderr, "  ingest init            create/apply schema\n")
 	fmt.Fprintf(os.Stderr, "  ingest status          show recent ingest_runs\n")

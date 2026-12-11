@@ -1002,7 +1002,8 @@
             "entity_kinds": [
               "ship",
               "blueprint",
-              "mission"
+              "mission",
+              "item"
             ]
           }
         },

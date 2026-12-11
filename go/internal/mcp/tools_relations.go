@@ -11,7 +11,7 @@ import (
 func registerQueryRelationsTool(server *mcp.Server, d serverDeps) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "sc_query_relations",
-		Description: "Query inbound/outbound entity relations (blueprint materials, mission locations/rewards, ship spawns) from the local DB.",
+		Description: "Query inbound/outbound entity relations (blueprint materials, mission locations/rewards, ship spawns). Optional location scopes edges to a planet subtree via ancestry_path.",
 	}, func(ctx context.Context, req *mcp.CallToolRequest, input QueryRelationsIn) (*mcp.CallToolResult, map[string]any, error) {
 		if d.db == nil {
 			return d.requireDB()
@@ -20,7 +20,7 @@ func registerQueryRelationsTool(server *mcp.Server, d serverDeps) {
 		if limit <= 0 {
 			limit = 25
 		}
-		data, err := query.QueryRelationsByKind(d.db, input.Entity, input.EntityKind, input.RelType, input.Direction, input.System, limit)
+		data, err := query.QueryRelationsByKindInLocation(d.db, input.Entity, input.EntityKind, input.RelType, input.Direction, input.System, input.Location, limit)
 		if err != nil {
 			return d.envResult(errEnv(err.Error()), true)
 		}
@@ -34,7 +34,7 @@ func registerQueryRelationsTool(server *mcp.Server, d serverDeps) {
 func registerFilterEntitiesTool(server *mcp.Server, d serverDeps) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "sc_filter_entities",
-		Description: "Filter ships/missions/blueprints/locations by attributes (cargo, manufacturer, price, career, system, name query, location_type, faction, rank_keyword). Absorbs sc_locations and sc_list_missions.",
+		Description: "Filter ships/missions/blueprints/locations/items by attributes (cargo, manufacturer, price, career, system, name query, location_type, faction, rank_keyword, item_type/size/grade/class). Absorbs sc_locations and sc_list_missions.",
 	}, func(ctx context.Context, req *mcp.CallToolRequest, input FilterEntitiesIn) (*mcp.CallToolResult, map[string]any, error) {
 		if d.db == nil {
 			return d.requireDB()
@@ -52,6 +52,10 @@ func registerFilterEntitiesTool(server *mcp.Server, d serverDeps) {
 			MaxPrice:     input.MaxPrice,
 			BuyableOnly:  input.BuyableOnly,
 			SortBy:       input.SortBy,
+			ItemType:     input.ItemType,
+			Size:         input.Size,
+			Grade:        input.Grade,
+			Class:        input.Class,
 			Limit:        input.Limit,
 		})
 		if err != nil {

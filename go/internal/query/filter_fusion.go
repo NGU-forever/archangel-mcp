@@ -38,6 +38,13 @@ func FilterEntitiesWithMeta(db *sql.DB, p FilterEntitiesParams) ([]map[string]an
 	case "location":
 		rows, err := filterLocations(db, p)
 		return rows, nil, err
+	case "item":
+		if hasRows(db, "item_profiles") {
+			rows, err := filterItemsFromProfiles(db, p)
+			return rows, nil, err
+		}
+		rows, err := filterItemsFromFacts(db, p)
+		return rows, nil, err
 	default:
 		return []map[string]any{}, nil, nil
 	}

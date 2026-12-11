@@ -67,6 +67,7 @@ var kindSlotKeys = map[string]string{
 var filterToolArgs = map[string]struct{}{
 	"min_cargo_scu": {}, "max_price": {}, "buyable_only": {},
 	"manufacturer": {}, "career": {}, "system": {},
+	"item_type": {}, "size": {}, "grade": {}, "class": {},
 }
 
 // buildAudit assembles the report after PhasePresent; nil for not_fact.
@@ -145,9 +146,13 @@ func buildBoundEntities(st *State) []EntityBindingAudit {
 		if raw == "" {
 			raw = anyx.First(asString(first["matched_alias"]), canonical)
 		}
+		source := asString(first["match_source"])
+		if source == "" {
+			source = "sc_resolve_name"
+		}
 		addBinding(&out, seen, EntityBindingAudit{
 			RawTerm: raw, Kind: asString(first["kind"]), CanonicalName: canonical,
-			MatchSource: "sc_resolve_name", AmbiguousCandidates: candidateNames(rows),
+			MatchSource: source, AmbiguousCandidates: candidateNames(rows),
 		})
 	}
 	if st.Route != nil {
@@ -166,9 +171,13 @@ func buildBoundEntities(st *State) []EntityBindingAudit {
 			if canonical == "" {
 				continue
 			}
+			source := asString(first["match_source"])
+			if source == "" {
+				source = "route.entities_by_kind"
+			}
 			addBinding(&out, seen, EntityBindingAudit{
 				RawTerm: anyx.First(asString(first["zh"]), canonical), Kind: kind,
-				CanonicalName: canonical, MatchSource: "route.entities_by_kind",
+				CanonicalName: canonical, MatchSource: source,
 				AmbiguousCandidates: candidateNames(rows),
 			})
 		}

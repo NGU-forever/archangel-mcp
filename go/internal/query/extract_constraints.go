@@ -46,21 +46,6 @@ var systemConstraintREs = []struct {
 	{regexp.MustCompile(`(?i)\bnyx\b|尼克斯`), "nyx"},
 }
 
-var manufacturerConstraintREs = []struct {
-	re   *regexp.Regexp
-	name string
-}{
-	{regexp.MustCompile(`(?i)crusader|十字军|\bcrus\b`), "Crusader"},
-	{regexp.MustCompile(`(?i)anvil|铁砧|\banvl\b`), "Anvil"},
-	{regexp.MustCompile(`(?i)aegis|圣盾|\baegs\b`), "Aegis"},
-	{regexp.MustCompile(`(?i)drake|德雷克|\bdrak\b`), "Drake"},
-	{regexp.MustCompile(`(?i)\borigin\b|原点|\borig\b`), "Origin"},
-	{regexp.MustCompile(`(?i)\brsi\b|roberts\s*space|银河`), "RSI"},
-	{regexp.MustCompile(`(?i)\bmisc\b|杂项`), "MISC"},
-	{regexp.MustCompile(`(?i)\bargo\b|南船`), "Argo"},
-	{regexp.MustCompile(`(?i)consolidated\s*outland|联合外域|\bcnou\b`), "Consolidated Outland"},
-}
-
 var careerConstraintREs = []struct {
 	re   *regexp.Regexp
 	name string
@@ -148,12 +133,6 @@ func extractConstraints(q string) map[string]any {
 	for _, s := range systemConstraintREs {
 		if s.re.MatchString(q) {
 			out["system"] = s.key
-			break
-		}
-	}
-	for _, m := range manufacturerConstraintREs {
-		if m.re.MatchString(q) {
-			out["manufacturer"] = m.name
 			break
 		}
 	}

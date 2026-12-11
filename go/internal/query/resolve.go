@@ -120,24 +120,18 @@ func ResolveNameByKinds(db Queryer, text string, kinds []string) ([]map[string]a
 	}
 
 	// 4b) space/punctuation-insensitive canonical_key match (e.g. "Area18" -> "TDD - ... - Area 18").
-	if nk := normalizeQueryKey(q); len([]rune(nk)) >= 3 {
-		normArgs := append([]any{"%" + nk + "%"}, kindArgs...)
-		rows, err = db.Query(base+`, e.canonical_name AS matched_alias, 'en' AS matched_lang,
-			       0 AS is_ambiguous, 3 AS match_rank
-			FROM entities e
-			WHERE e.canonical_key != '' AND e.canonical_key LIKE ?`+kindSQL+`
-			LIMIT 50`, normArgs...)
-		if err != nil {
-			return nil, err
-		}
-		items, err = scanMaps(rows)
-		rows.Close()
-		if err != nil {
-			return nil, err
-		}
-		if len(items) > 0 {
-			return rankResolveRows(items, 25), nil
-		}
+	if normItems, err := resolveCanonicalKeyMatch(db, base, q, kindSQL, kindArgs); err != nil {
+		return nil, err
+	} else if len(normItems) > 0 {
+		return rankResolveRows(normItems, 25), nil
+	}
+
+	// 4c) v0.2 hybrid waterfall (Tier 2 dictionary/token, Tier 3
+	// pinyin/edit-distance, Tier 4 int8 vector). Runs after the legacy exact
+	// and LIKE paths so old behavior is preserved, and before the dictionary
+	// fallback so a real canonical fuzzy hit wins over a pseudo-entity.
+	if fuzzy, ok := resolveViaSearchIndex(db, q, kinds); ok {
+		return fuzzy, nil
 	}
 
 	// 5) bilingual dictionary fallback (equipment not in the canonical graph).
@@ -145,6 +139,24 @@ func ResolveNameByKinds(db Queryer, text string, kinds []string) ([]map[string]a
 		return dict, nil
 	}
 	return []map[string]any{}, nil
+}
+
+func resolveCanonicalKeyMatch(db Queryer, base, q, kindSQL string, kindArgs []any) ([]map[string]any, error) {
+	nk := normalizeQueryKey(q)
+	if len([]rune(nk)) < 3 {
+		return nil, nil
+	}
+	normArgs := append([]any{"%" + nk + "%"}, kindArgs...)
+	rows, err := db.Query(base+`, e.canonical_name AS matched_alias, 'en' AS matched_lang,
+		       0 AS is_ambiguous, 3 AS match_rank
+		FROM entities e
+		WHERE e.canonical_key != '' AND e.canonical_key LIKE ?`+kindSQL+`
+		LIMIT 50`, normArgs...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	return scanMaps(rows)
 }
 
 func normalizeQueryKey(raw string) string {

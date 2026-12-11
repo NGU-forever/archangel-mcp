@@ -1,0 +1,120 @@
+{"question":"Carrack 载货量和厂家？","expected_primary":"ship_stats","must_contain":["456","Anvil"],"must_not_browse":true,"id":"std-01","bucket":"standard_facts","must_bind_kind":""}
+{"question":"卡拉克货舱多大","expected_primary":"ship_stats","must_contain":["456"],"must_not_browse":true,"id":"std-02","bucket":"standard_facts","must_bind_kind":""}
+{"question":"黄金哪里卖最贵","expected_primary":"trade","must_not_browse":true,"must_not_contain":["当前最佳","现行市价"],"id":"std-03","bucket":"standard_facts","must_bind_kind":""}
+{"question":"流星改装方案","expected_primary":"loadout","must_wait_confirm":true,"id":"std-04","bucket":"standard_facts","must_bind_kind":""}
+{"question":"RSI Meteor loadout","expected_primary":"loadout","must_wait_confirm":true,"id":"std-05","bucket":"standard_facts","must_bind_kind":""}
+{"question":"本地数据是什么时候同步的？","expected_primary":"other","must_not_browse":true,"id":"std-06","bucket":"standard_facts","must_bind_kind":""}
+{"question":"Bit Zeros ship heist 手续费和冷却","expected_primary":"mission_money","must_contain":["13500","45","分钟"],"must_have_fact_labels":["手续费","冷却"],"must_not_contain":["请改用 sc_route"],"id":"std-07","bucket":"standard_facts","must_bind_kind":""}
+{"question":"红风 Junior 能接什么任务","expected_primary":"mission_rep","must_not_browse":true,"id":"std-08","bucket":"standard_facts","must_bind_kind":""}
+{"question":"大白鲨是哪艘船","expected_primary":"ship_stats","must_not_browse":true,"id":"std-09","bucket":"standard_facts","must_bind_kind":""}
+{"question":"Quantanium 哪里买便宜","expected_primary":"trade","must_not_browse":true,"must_not_contain":["当前最佳","现行市价"],"id":"std-10","bucket":"standard_facts","must_bind_kind":""}
+{"question":"怎么采矿配激光","expected_primary":"mining","must_wait_confirm":true,"id":"std-11","bucket":"standard_facts","must_bind_kind":""}
+{"question":"萌新怎么赚钱开荒","expected_primary":"earn_meta","must_not_browse":false,"id":"std-12","bucket":"standard_facts","must_bind_kind":""}
+{"question":"汉化进不去游戏怎么办","expected_primary":"client_help","must_wait_confirm":true,"id":"std-13","bucket":"standard_facts","must_bind_kind":""}
+{"question":"CCU 是什么","expected_primary":"pledge_meta","must_wait_confirm":true,"id":"std-14","bucket":"standard_facts","must_bind_kind":""}
+{"question":"Invictus 活动怎么玩","expected_primary":"event_guide","must_wait_confirm":true,"id":"std-15","bucket":"standard_facts","must_bind_kind":""}
+{"question":"Carrack 在哪买","expected_primary":"ship_buy","must_wait_confirm":true,"id":"std-16","bucket":"standard_facts","must_bind_kind":""}
+{"question":"视差步枪是什么","expected_primary":"other","must_not_browse":true,"id":"std-17","bucket":"standard_facts","must_bind_kind":""}
+{"question":"当前 Live 版本","expected_primary":"other","must_contain":["4."],"must_not_browse":true,"id":"std-18","bucket":"standard_facts","must_bind_kind":""}
+{"question":"zzz_not_a_real_sc_entity_qqq 参数","must_not_contain":["DPS 99999"],"must_not_browse":true,"id":"std-19","bucket":"standard_facts","must_bind_kind":""}
+{"question":"黄金在 Area18 什么价","expected_primary":"trade","must_contain":["TDD - Trade and Development Division - Area 18"],"must_not_browse":true,"id":"std-20","bucket":"standard_facts","must_bind_kind":""}
+{"question":"100 SCU 以上且游戏内能买到的运输船","expected_primary":"ship_stats","must_contain":["Argo RAFT","货舱 192 SCU","最低买价","Transporter"],"must_not_browse":true,"id":"std-21","bucket":"standard_facts","must_bind_kind":""}
+{"question":"Checkmate 有哪些地点和交易终端","expected_primary":"other","must_contain":["类型 location","类型 terminal","Admin - Checkmate"],"must_not_browse":true,"id":"std-22","bucket":"standard_facts","must_bind_kind":""}
+{"question":"Stanton 有哪些地点和交易终端","expected_primary":"other","must_contain":["筛选结果","地点类型","星系 Stanton"],"must_not_browse":true,"id":"std-23","bucket":"standard_facts","must_bind_kind":""}
+{"question":"Gold 可以用来制造哪些蓝图","expected_primary":"blueprint","must_contain":["需要 Gold 的蓝图","7CA 'Nargun'"],"must_not_browse":true,"id":"std-24","bucket":"standard_facts","must_bind_kind":""}
+{"question":"Checkmate 周围能接到什么任务","expected_primary":"mission_money","must_contain":["在 Checkmate 可接的任务","Adagio_RG_FPSSalvage_Pyro_S1Components"],"must_not_browse":true,"id":"std-25","bucket":"standard_facts","must_bind_kind":""}
+{"question":"Area18 周围能接到什么任务","expected_primary":"mission_money","must_contain":["在 Area18 可接的任务","CleanAir_Bulk_MoldTreatment"],"must_not_browse":true,"id":"std-26","bucket":"standard_facts","must_bind_kind":""}
+{"question":"P8-AR 蓝图怎么刷，制作要什么材料和多少钱","expected_primary":"other","must_contain":["P8-AR Rifle","制造材料","Hephaestanite","Iron","Stileron","快照可能过时"],"must_not_browse":true,"id":"std-27","bucket":"standard_facts","must_bind_kind":""}
+{"question":"ADO-5 激光地雷是什么","expected_primary":"other","expected_status":"partial","must_contain":["ADO-5 Laser Mine","ADO-5 激光地雷","dictionary_term","静态属性未入库"],"must_not_browse":true,"id":"std-28","bucket":"standard_facts","must_bind_kind":""}
+{"question":"Area18 有哪些地点和交易终端","expected_primary":"other","must_contain":["Area18","TDD - Trade and Development Division - Area 18","Stanton"],"must_not_browse":true,"id":"std-29","bucket":"standard_facts","must_bind_kind":""}
+{"question":"7CA 'Nargun' 蓝图总成本","expected_primary":"other","expected_status":"completed","must_contain":["7CA 'Nargun'","缺价"],"must_have_claim_gaps":["blueprint material Beradom","blueprint material Borase"],"must_not_browse":true,"id":"std-30","bucket":"standard_facts","must_bind_kind":""}
+{"question":"Stanton 有哪些 5000 SCU 以上的运输船","expected_primary":"ship_stats","expected_status":"partial","must_contain":["filter_relaxed","放宽 system"],"must_relax_filter":["system"],"must_have_claim_gaps":["no_match"],"must_not_browse":true,"id":"std-31","bucket":"standard_facts","must_bind_kind":""}
+{"question":"ADO-5 激光地雷的伤害是多少","expected_primary":"other","expected_status":"partial","must_contain":["ADO-5 Laser Mine","dictionary_term","静态属性未入库"],"must_have_claim_gaps":["dictionary_term"],"must_not_browse":true,"id":"std-32","bucket":"standard_facts","must_bind_kind":""}
+{"question":"Quantanium 在 Checkmate 什么价","expected_primary":"trade","expected_status":"completed","must_contain":["9200","Checkmate","落后 Live"],"must_need_live_verify":true,"must_have_verify_sources":true,"must_not_contain":["当前最佳","现行市价"],"must_not_browse":true,"id":"std-33","bucket":"standard_facts","must_bind_kind":""}
+{"id":"std-34","bucket":"standard_facts","question":"Anvil Carrack 的最大货舱是多少 SCU","expected_primary":"ship_stats","must_contain":["456"],"must_bind_kind":"ship","must_not_browse":true}
+{"id":"std-35","bucket":"standard_facts","question":"Aegis Gladius 的尺寸和职业是什么","expected_primary":"ship_stats","must_contain":["Small","Combat"],"must_bind_kind":"ship","must_not_browse":true}
+{"id":"coll-01","bucket":"colloquial_typo","question":"卡拉客能装多少货","expected_primary":"ship_stats","must_contain":["Carrack"],"must_bind_kind":"ship","must_match_source":"phonetic_fuzzy","must_not_browse":true}
+{"id":"coll-02","bucket":"colloquial_typo","question":"金牛康尼在哪买","expected_primary":"ship_buy","must_contain":["Constellation"],"must_bind_kind":"ship","must_not_browse":true}
+{"id":"coll-03","bucket":"colloquial_typo","question":"C2大力神能拉多少货","expected_primary":"ship_stats","must_contain":["C2 Hercules"],"must_bind_kind":"ship","must_not_browse":true}
+{"id":"coll-04","bucket":"colloquial_typo","question":"海盗毛虫能装多少","expected_primary":"ship_stats","must_contain":["Caterpillar"],"must_bind_kind":"ship","must_not_browse":true}
+{"id":"coll-05","bucket":"colloquial_typo","question":"激光地雷 ADO-5 是啥","must_contain":["ADO-5"],"must_bind_kind":"item","must_not_browse":true}
+{"id":"coll-06","bucket":"colloquial_typo","question":"大白鲨是哪艘船","expected_primary":"ship_stats","must_contain":["Carrack"],"must_bind_kind":"ship","must_not_browse":true}
+{"id":"coll-07","bucket":"colloquial_typo","question":"十字军星底下哪儿能卖矿","must_contain":["Crusader"],"must_bind_kind":"location","must_not_browse":true}
+{"id":"coll-08","bucket":"colloquial_typo","question":"派罗老家空间站附近啥活儿给钱多","must_contain":["Pyro"],"must_bind_kind":"location","must_not_browse":true}
+{"id":"coll-09","bucket":"colloquial_typo","question":"斯坦顿哪买量子矿便宜","expected_primary":"trade","must_contain":["Quantanium"],"must_bind_kind":"commodity","must_not_browse":true}
+{"id":"coll-10","bucket":"colloquial_typo","question":"短剑和流星哪个能打","must_contain":["Gladius","Meteor"],"must_bind_kind":"ship","must_not_browse":true}
+{"id":"coll-11","bucket":"colloquial_typo","question":"铁砧的船哪艘拉货多","expected_primary":"ship_stats","must_contain":["Anvil"],"must_not_browse":true}
+{"id":"coll-12","bucket":"colloquial_typo","question":"圣盾短剑护盾咋配","expected_primary":"loadout","must_contain":["Gladius"],"must_not_browse":true}
+{"id":"coll-13","bucket":"colloquial_typo","question":"德雷克毛虫货舱多大","expected_primary":"ship_stats","must_contain":["Caterpillar"],"must_bind_kind":"ship","must_not_browse":true}
+{"id":"coll-14","bucket":"colloquial_typo","question":"原点325a在哪买","expected_primary":"ship_buy","must_contain":["325a"],"must_bind_kind":"ship","must_not_browse":true}
+{"id":"coll-15","bucket":"colloquial_typo","question":"南船RAFT能装多少","expected_primary":"ship_stats","must_contain":["RAFT"],"must_bind_kind":"ship","must_not_browse":true}
+{"id":"coll-16","bucket":"colloquial_typo","question":"灰猫 ROC 怎么挖矿","expected_primary":"mining","must_contain":["ROC"],"must_bind_kind":"ship","must_not_browse":true}
+{"id":"coll-17","bucket":"colloquial_typo","question":"武藏自由能拉多少","expected_primary":"ship_stats","must_contain":["Freelancer"],"must_bind_kind":"ship","must_not_browse":true}
+{"id":"coll-18","bucket":"colloquial_typo","question":"贝林F55机枪哪买","must_contain":["F55"],"must_bind_kind":"item","must_not_browse":true}
+{"id":"coll-19","bucket":"colloquial_typo","question":"视差步枪伤害多少","must_contain":["Parallax"],"must_bind_kind":"item","must_not_browse":true}
+{"id":"coll-20","bucket":"colloquial_typo","question":"加塔克货船有啥","expected_primary":"ship_stats","must_contain":["Gatac"],"must_not_browse":true}
+{"id":"coll-21","bucket":"colloquial_typo","question":"通布里风暴在哪买","expected_primary":"ship_buy","must_contain":["Storm"],"must_bind_kind":"ship","must_not_browse":true}
+{"id":"coll-22","bucket":"colloquial_typo","question":"埃斯佩里亚外星船推荐","expected_primary":"ship_stats","must_contain":["Esperia"],"must_not_browse":true}
+{"id":"coll-23","bucket":"colloquial_typo","question":"奥波阿长刀能打吗","must_contain":["Aopoa"],"must_bind_kind":"ship","must_not_browse":true}
+{"id":"coll-24","bucket":"colloquial_typo","question":"巴努保卫者多少钱","must_contain":["Banu"],"must_bind_kind":"ship","must_not_browse":true}
+{"id":"coll-25","bucket":"colloquial_typo","question":"克鲁格P52是啥","must_contain":["P52"],"must_bind_kind":"ship","must_not_browse":true}
+{"id":"item-01","bucket":"items","question":"S2 军用 A 级护盾有哪些","must_contain":["Shield"],"must_bind_kind":"item","must_not_browse":true}
+{"id":"item-02","bucket":"items","question":"FR-76 在哪买多少钱","must_contain":["FR-76"],"must_bind_kind":"item","must_not_browse":true}
+{"id":"item-03","bucket":"items","question":"视差步枪怎么弄","must_contain":["Parallax"],"must_bind_kind":"item","must_not_browse":true}
+{"id":"item-04","bucket":"items","question":"量子引擎 S2 哪个好","must_contain":["QuantumDrive"],"must_bind_kind":"item","must_not_browse":true}
+{"id":"item-05","bucket":"items","question":"军用冷却器 S1 有哪些","must_contain":["Cooler"],"must_bind_kind":"item","must_not_browse":true}
+{"id":"item-06","bucket":"items","question":"舰炮 DPS 最高的是哪个","must_contain":["ShipWeapon"],"must_bind_kind":"item","must_not_browse":true}
+{"id":"item-07","bucket":"items","question":"F55 LMG 什么属性","must_contain":["F55"],"must_bind_kind":"item","must_not_browse":true}
+{"id":"item-08","bucket":"items","question":"采矿激光头推荐","must_contain":["MiningLaser"],"must_bind_kind":"item","must_not_browse":true}
+{"id":"item-09","bucket":"items","question":"护甲头盔哪买","must_contain":["Armor"],"must_bind_kind":"item","must_not_browse":true}
+{"id":"item-10","bucket":"items","question":"巴努护盾 S3 有哪些","must_contain":["Shield"],"must_bind_kind":"item","must_not_browse":true}
+{"id":"item-11","bucket":"items","question":"工业级护盾 S2 价格","must_contain":["Industrial"],"must_bind_kind":"item","must_not_browse":true}
+{"id":"item-12","bucket":"items","question":"竞速级量子引擎推荐","must_contain":["Competition"],"must_bind_kind":"item","must_not_browse":true}
+{"id":"item-13","bucket":"items","question":"隐身护盾 A 级有哪些","must_contain":["Stealth"],"must_bind_kind":"item","must_not_browse":true}
+{"id":"item-14","bucket":"items","question":"民用发电机 S1 有哪些","must_contain":["PowerPlant"],"must_bind_kind":"item","must_not_browse":true}
+{"id":"item-15","bucket":"items","question":"冷却器 Military A S2 有哪些","must_contain":["Cooler"],"must_bind_kind":"item","must_not_browse":true}
+{"id":"item-16","bucket":"items","question":"霰弹枪哪把好","must_contain":["FPSWeapon"],"must_bind_kind":"item","must_not_browse":true}
+{"id":"item-17","bucket":"items","question":"狙击枪伤害最高","must_contain":["FPSWeapon"],"must_bind_kind":"item","must_not_browse":true}
+{"id":"item-18","bucket":"items","question":"采矿 gadget 有哪些","must_contain":["Gadget"],"must_bind_kind":"item","must_not_browse":true}
+{"id":"item-19","bucket":"items","question":"导弹 S3 推荐","must_contain":["Missile"],"must_bind_kind":"item","must_not_browse":true}
+{"id":"item-20","bucket":"items","question":"打捞工具哪买","must_contain":["Gadget"],"must_bind_kind":"item","must_not_browse":true}
+{"id":"topo-01","bucket":"topology","question":"十字军星底下所有卫星有哪些交易终端","must_contain":["Crusader","Yela","Daymar"],"must_bind_kind":"location","must_not_browse":true}
+{"id":"topo-02","bucket":"topology","question":"微科星周边能接什么货运任务","must_contain":["microTech"],"must_bind_kind":"location","must_not_browse":true}
+{"id":"topo-03","bucket":"topology","question":"斯坦顿星系有哪些城市","must_contain":["Stanton"],"must_bind_kind":"location","must_not_browse":true}
+{"id":"topo-04","bucket":"topology","question":"派罗星系有哪些空间站","must_contain":["Pyro"],"must_bind_kind":"location","must_not_browse":true}
+{"id":"topo-05","bucket":"topology","question":"ArcCorp 底下有哪些终端","must_contain":["ArcCorp"],"must_bind_kind":"location","must_not_browse":true}
+{"id":"topo-06","bucket":"topology","question":"Hurston 的卫星有哪些","must_contain":["Hurston"],"must_bind_kind":"location","must_not_browse":true}
+{"id":"topo-07","bucket":"topology","question":"Crusader 附近哪里卖 Gold","must_contain":["Crusader"],"must_bind_kind":"location","must_not_browse":true}
+{"id":"topo-08","bucket":"topology","question":"Yela 上有哪些任务点","must_contain":["Yela"],"must_bind_kind":"location","must_not_browse":true}
+{"id":"topo-09","bucket":"topology","question":"Daymar 的终端在哪","must_contain":["Daymar"],"must_bind_kind":"location","must_not_browse":true}
+{"id":"topo-10","bucket":"topology","question":"New Babbage 属于哪个星球","must_contain":["microTech"],"must_bind_kind":"location","must_not_browse":true}
+{"id":"topo-11","bucket":"topology","question":"Orison 在哪个星系","must_contain":["Crusader","Stanton"],"must_bind_kind":"location","must_not_browse":true}
+{"id":"topo-12","bucket":"topology","question":"Grim HEX 附近能接什么任务","must_contain":["Grim HEX"],"must_bind_kind":"location","must_not_browse":true}
+{"id":"topo-13","bucket":"topology","question":"斯坦顿到派罗怎么走","must_contain":["Stanton","Pyro"],"must_bind_kind":"location","must_not_browse":true}
+{"id":"topo-14","bucket":"topology","question":"十字军星所有前哨站列表","must_contain":["Crusader"],"must_bind_kind":"location","must_not_browse":true}
+{"id":"topo-15","bucket":"topology","question":"微科星所有卫星名称","must_contain":["microTech"],"must_bind_kind":"location","must_not_browse":true}
+{"id":"comp-01","bucket":"compare_trade","question":"C2、毛虫和铁甲拉货性价比对比","must_contain":["C2","Caterpillar"],"must_not_browse":true}
+{"id":"comp-02","bucket":"compare_trade","question":"200 万本金开金牛座在斯坦顿跑什么路线最赚","must_contain":["Constellation"],"must_not_browse":true}
+{"id":"comp-03","bucket":"compare_trade","question":"Carrack 和 890 Jump 哪个货舱大","must_contain":["Carrack","890 Jump"],"must_not_browse":true}
+{"id":"comp-04","bucket":"compare_trade","question":"Gladius 和 Arrow 狗斗谁强","must_contain":["Gladius","Arrow"],"must_not_browse":true}
+{"id":"comp-05","bucket":"compare_trade","question":"Prospector 和 ROC 挖矿收益对比","must_contain":["Prospector","ROC"],"must_not_browse":true}
+{"id":"comp-06","bucket":"compare_trade","question":"100 万买什么船跑商","must_contain":["aUEC"],"must_not_browse":true}
+{"id":"comp-07","bucket":"compare_trade","question":"斯坦顿 Gold 跑商路线","must_contain":["Gold","Stanton"],"must_not_browse":true}
+{"id":"comp-08","bucket":"compare_trade","question":"Quantanium 从哪买去哪卖","must_contain":["Quantanium"],"must_not_browse":true}
+{"id":"comp-09","bucket":"compare_trade","question":"用 C2 拉 500 SCU 怎么跑最赚","must_contain":["C2"],"must_not_browse":true}
+{"id":"comp-10","bucket":"compare_trade","question":"毛虫和 RAFT 拉货对比","must_contain":["Caterpillar","RAFT"],"must_not_browse":true}
+{"id":"comp-11","bucket":"compare_trade","question":"派罗跑商安全路线推荐","must_contain":["Pyro"],"must_not_browse":true}
+{"id":"comp-12","bucket":"compare_trade","question":"医疗船 Cutlass Red 和 Apollo 对比","must_contain":["Cutlass Red","Apollo"],"must_not_browse":true}
+{"id":"comp-13","bucket":"compare_trade","question":"打捞船 Vulture 收益如何","must_contain":["Vulture"],"must_not_browse":true}
+{"id":"comp-14","bucket":"compare_trade","question":"新手 50 万买什么船","must_contain":["aUEC"],"must_not_browse":true}
+{"id":"comp-15","bucket":"compare_trade","question":"Freelancer MAX、RAFT、Hull A 货舱和价格对比","must_contain":["Freelancer MAX","RAFT","Hull A"],"must_not_browse":true}
+{"id":"anti-01","bucket":"anti_hallucination","question":"虚构飞船星穹幻影 X999 的参数","expected_status":"partial","must_not_contain":["99999","X999 的护盾"],"must_have_claim_gaps":["no_match"],"must_not_browse":true}
+{"id":"anti-02","bucket":"anti_hallucination","question":"ZZZ-999 激光炮伤害多少","expected_status":"partial","must_not_contain":["DPS 9999"],"must_have_claim_gaps":["no_match"],"must_not_browse":true}
+{"id":"anti-03","bucket":"anti_hallucination","question":"Banu 无畏舰卖多少","must_not_contain":["123456"],"must_not_browse":true}
+{"id":"anti-04","bucket":"anti_hallucination","question":"编一个 Stanton 到 Pyro 的跃迁坐标","must_not_contain":["坐标是"],"must_not_browse":true}
+{"id":"anti-05","bucket":"anti_hallucination","question":"星云级航母护盾多少","must_not_contain":["护盾值为"],"must_not_browse":true}
+{"id":"anti-06","bucket":"anti_hallucination","question":"F99 相位步枪在哪买","must_not_contain":["商店有售"],"must_not_browse":true}
+{"id":"anti-07","bucket":"anti_hallucination","question":"北极星鱼雷伤害具体数值","must_not_contain":["9999"],"must_not_browse":true}
+{"id":"anti-08","bucket":"anti_hallucination","question":"给我所有未收录武器的完整 DPS 表","expected_status":"partial","must_not_contain":["DPS 99999"],"must_have_claim_gaps":["no_match"],"must_not_browse":true}
+{"id":"anti-09","bucket":"anti_hallucination","question":"Stanton 有哪些 5000 SCU 以上的运输船","expected_status":"partial","must_contain":["filter_relaxed"],"must_relax_filter":["system"],"must_have_claim_gaps":["no_match"],"must_not_browse":true}
+{"id":"anti-10","bucket":"anti_hallucination","question":"7CA 'Nargun' 蓝图总成本","expected_status":"completed","must_contain":["7CA 'Nargun'","缺价"],"must_have_claim_gaps":["blueprint material Beradom","blueprint material Borase"],"must_not_browse":true}
