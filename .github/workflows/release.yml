@@ -100,6 +100,11 @@ jobs:
           print(f"price gate OK: prices={price_rows}, uex={uex!r}, scmdb={scmdb!r}, allow_stale_uex={allow_stale}")
           PYGATE
 
+      - name: Enhance DB offline indexes
+        run: |
+          python3 -m pip install --quiet pypinyin || true
+          PYTHONPATH=tools/offline python3 -m sc_offline.cli enhance-all --db data/sc_knowledge.sqlite
+
       - name: Upload DB bundle
         uses: actions/upload-artifact@v4
         with:

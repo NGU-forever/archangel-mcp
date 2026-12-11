@@ -1,6 +1,6 @@
 {
   "name": "sc-search-mcp",
-  "version": "0.2.0",
+  "version": "0.1.6",
   "description": "Zero-config npx launcher for the local sc-search Star Citizen MCP server (downloads and verifies the platform runtime, then proxies stdio).",
   "type": "module",
   "bin": {
