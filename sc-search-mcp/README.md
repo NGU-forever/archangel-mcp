@@ -14,8 +14,8 @@ bundle 只是「接线」，被接的 MCP 服务要先在机器上存在：
 2. **知识库快照** `<root>/data/sc_knowledge.sqlite`，由仓库的同步脚本生成
    （`./scripts/sync_all.sh`，或单源 `./go/sc-search ingest sync <source>`）。
 
-二进制会自己找快照：先按仓库根目录探测，再回落到「二进制上一级目录/data/sc_knowledge.sqlite」。
-所以 release 布局
+二进制会按契约 D 找快照：`SC_SEARCH_DB` → Release 相邻目录 → 全局
+`~/.config/sc-search/config.json` 的 `db_path`。所以 release 布局
 
 ```
 SC_Search/
@@ -23,8 +23,12 @@ SC_Search/
 └── data/sc_knowledge.sqlite
 ```
 
-不需要任何配置。把二进制放进 `PATH`（例如在 `~/.local/bin` 放一个软链或包装脚本），
-默认的 `command: sc-search` 就能解析到。
+不需要任何配置。在解压目录执行一次 `./go/sc-search install`，会写全局配置并在
+`~/.local/bin/sc-search` 注册用户级入口；把该目录放进 `PATH` 后，默认的
+`command: sc-search` 就能解析到。`./go/sc-search doctor` 可自检五项环境。
+
+> 不想管理二进制/`PATH` 的客户端也可改用 `npx -y sc-search-mcp`，
+> 见 [`packages/sc-search-mcp`](../../packages/sc-search-mcp/README.md)。
 
 ## 配置
 
@@ -33,7 +37,7 @@ SC_Search/
 | 变量 | 默认值 | 作用 |
 |---|---|---|
 | `SC_SEARCH_BIN` | `sc-search` | 二进制的绝对路径，优先于 `PATH` 查找 |
-| `SC_SEARCH_DB` | `<root>/data/sc_knowledge.sqlite` | 快照的绝对路径 |
+| `SC_SEARCH_DB` | 依次回退到 config/Release 目录 | 快照的绝对路径 |
 
 MCP 客户端启动子进程前会清掉 `DSH_*` 以及匹配 `/KEY|PASSWORD|SECRET|TOKEN/i` 的环境变量，
 这两个变量会原样传递。

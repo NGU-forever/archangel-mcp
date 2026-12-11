@@ -80,7 +80,9 @@ git push origin main
 | 索引整个被拒 | JSON 结构不合法，错误里带 JSON 路径 |
 | 同名 server 冲突 | 用户同时用 `.mcp.json` 配了 `sc-search`，二者只能留一个 |
 
-## 后续（可选）
+## 与 npx 分发的关系
 
-想再上 npm 的话：包名去掉 `@local/`、`dsh-bundle/sc-search-mcp` 独立成包发布，
-索引里把该版本的 `source` 改成 `{ "type": "npm" }` 即可；二进制仍建议由用户自行安装在 PATH。
+本 bundle 仍是「接线层」，运行时由用户本机提供。v0.2 新增了独立的
+[`packages/sc-search-mcp`](../packages/sc-search-mcp/README.md) npm 引导包
+（`npx -y sc-search-mcp`）：它自己下载/校验/缓存 Go 二进制与知识库，再以 stdio 托管。
+两者定位不同，可并存；同一宿主里不要同时注册两个名为 `sc-search` 的 MCP 服务。

@@ -20,7 +20,9 @@ WorkBuddy 插件只负责「接线」，不携带运行时。用户机器必须�
 1. `sc-search` 命令在 `PATH`（从 [Releases](https://github.com/NGU-forever/archangel-mcp/releases) 下载，或 `cd go && go build -o sc-search ./cmd/sc-search`）；
 2. `data/sc_knowledge.sqlite` 快照（`./scripts/sync_all.sh`，release 包内已预置）。
 
-安装后在连接表单填 `SC_SEARCH_DB` 绝对路径。留空时二进制按自身目录自动探测。
+安装后在连接表单填 `SC_SEARCH_DB` 绝对路径。留空时二进制按契约 D 自动探测
+（Release 相邻目录 → `~/.config/sc-search/config.json`）。建议先在解压目录执行
+`./go/sc-search install` 写好全局配置与用户级入口，再运行 `./go/sc-search doctor` 体检。
 本机若已用 `.mcp.json` / `~/.workbuddy/mcp.json` 配过 `sc-search`，先移除，避免服务名冲突。
 
 ## 两类安装入口
