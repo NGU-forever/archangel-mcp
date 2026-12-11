@@ -8,7 +8,7 @@ import (
 	"github.com/frankxiong/sc-search/internal/query"
 )
 
-func registerMissionTools(server *mcp.Server, d serverDeps) {
+func registerListMissionsTool(server *mcp.Server, d serverDeps) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "sc_list_missions",
 		Description: "List missions filtered by faction/system/type from the local DB.",
@@ -33,7 +33,9 @@ func registerMissionTools(server *mcp.Server, d serverDeps) {
 		meta["limit"] = list.Limit
 		return d.envResult(okEnv(list.Rows, meta), false)
 	})
+}
 
+func registerLocationsTool(server *mcp.Server, d serverDeps) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "sc_locations",
 		Description: "List locations/terminals (optionally by system) from the local DB.",

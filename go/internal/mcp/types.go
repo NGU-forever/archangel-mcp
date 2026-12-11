@@ -8,8 +8,9 @@ type ResolveNameIn struct {
 }
 
 type BestPricesIn struct {
-	Commodity string  `json:"commodity" jsonschema:"Commodity name (CN/EN/alias)"`
-	Side      string  `json:"side,omitempty" jsonschema:"buy or sell; default sell"`
+	Commodity string  `json:"commodity,omitempty" jsonschema:"Commodity name (CN/EN/alias); optional when terminal is provided"`
+	Terminal  string  `json:"terminal,omitempty" jsonschema:"Optional terminal/shop display name; lists that terminal's prices when commodity is omitted, or filters commodity prices at that terminal"`
+	Side      string  `json:"side,omitempty" jsonschema:"buy or sell; default sell (terminal-only mode lists both when omitted)"`
 	System    string  `json:"system,omitempty" jsonschema:"Optional star system filter (Stanton/Pyro/Nyx or 中文)"`
 	Limit     int     `json:"limit,omitempty" jsonschema:"Max rows; default 10"`
 	CargoSCU  float64 `json:"cargo_scu,omitempty" jsonschema:"Optional cargo capacity in SCU; computes trade_profit in meta"`
@@ -77,7 +78,7 @@ type WorkerRunIn struct {
 
 type AskIn struct {
 	Question    string         `json:"question" jsonschema:"User question"`
-	Primary     string         `json:"primary,omitempty" jsonschema:"Optional primary override"`
+	Primary     string         `json:"primary,omitempty" jsonschema:"Optional primary override. Valid values: trade, trade_route, ship_stats, ship_buy, mission_rep, mission_money, blueprint, crafting, loadout, mining, bug_tip, client_help, howto, earn_meta, pledge_meta, event_guide, lore_docs, patch_live, other"`
 	Slots       map[string]any `json:"slots,omitempty" jsonschema:"Optional slot overrides"`
 	SlotsJSON   string         `json:"slots_json,omitempty" jsonschema:"Legacy JSON string form of slots"`
 	DetailLevel string         `json:"detail_level,omitempty" jsonschema:"brief (default) or full"`
@@ -94,6 +95,10 @@ type QueryRelationsIn struct {
 
 type FilterEntitiesIn struct {
 	Kind         string   `json:"kind" jsonschema:"ship | mission | blueprint | location"`
+	Query        string   `json:"query,omitempty" jsonschema:"Optional name substring for kind=location (absorbs sc_locations.query); also a mission keyword fallback"`
+	LocationType string   `json:"location_type,omitempty" jsonschema:"Optional location type filter for kind=location (location/terminal or LandingZone/Station/...)"`
+	Faction      string   `json:"faction,omitempty" jsonschema:"Optional faction/contractor filter for kind=mission (absorbs sc_list_missions.faction)"`
+	RankKeyword  string   `json:"rank_keyword,omitempty" jsonschema:"Optional rank/activity keyword for kind=mission (absorbs sc_list_missions.rank_keyword)"`
 	Manufacturer string   `json:"manufacturer,omitempty" jsonschema:"Manufacturer filter (ships)"`
 	System       string   `json:"system,omitempty" jsonschema:"Star system filter"`
 	Career       string   `json:"career,omitempty" jsonschema:"Career/role filter"`

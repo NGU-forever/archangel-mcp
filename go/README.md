@@ -2,10 +2,24 @@
 
 Go-only MCP server + ingest CLI for the Star Citizen local knowledge base.
 
-**MCP tools:** resolve, prices, freshness, entity facts, missions, locations, docs,
-relation graph (`sc_query_relations`), attribute filter (`sc_filter_entities`),
-blueprint chain (`sc_blueprint_chain`), intents, route, worker, query_plan,
-and full `sc_answer`.
+**MCP tools (default, 5 orthogonal):** `sc_ask` (one-shot orchestration),
+`sc_entity_facts` (point lookup), `sc_filter_entities` (ships / missions /
+blueprints / locations), `sc_best_prices` (commodity and/or terminal UEX
+prices), `sc_query_relations` (relation graph).
+
+- `sc_filter_entities` absorbs `sc_locations` and `sc_list_missions`:
+  `kind=location` accepts `query` / `location_type` / `system`; `kind=mission`
+  accepts `faction` / `rank_keyword` / `system` (`query` also works as a mission
+  keyword fallback) and returns `meta.total` / `meta.truncated`.
+- `sc_best_prices` absorbs `sc_terminal_prices`: pass `terminal` with or without
+  `commodity`. Terminal-only lists that terminal's shelf (buy+sell); both fields
+  cross-check one commodity there. `commodity` + `terminal` both empty returns
+  `isError=true`.
+- The other 12 tools (`sc_resolve_name`, `sc_search_docs`, `sc_terminal_prices`,
+  `sc_list_missions`, `sc_locations`, `sc_data_freshness`, `sc_intents`,
+  `sc_route`, `sc_worker_run`, `sc_answer`, `sc_query_plan`,
+  `sc_blueprint_chain`) are hidden by default but remain available in full
+  debug mode. The internal worker registry keeps all 14 native tools either way.
 
 **Ingest:** `sc-search ingest init|status|sync|consolidate`.
 
@@ -42,7 +56,9 @@ End users: download a GitHub Release zip (binary + SQLite) and run `../scripts/s
 ## Run MCP (stdio)
 
 ```bash
-./go/sc-search mcp
+./go/sc-search mcp                    # default: 5 orthogonal tools
+./go/sc-search mcp --tools=full       # debug: all 17 tools
+SC_MCP_TOOLS=full ./go/sc-search mcp  # same via env (CLI --tools wins)
 # or
 ./scripts/run_mcp.sh
 ./scripts/setup_mcp.sh   # write config/mcp_config.json + .mcp.json / .cursor/mcp.json

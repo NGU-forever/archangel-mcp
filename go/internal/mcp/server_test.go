@@ -3,7 +3,7 @@ package mcp
 import (
 	"context"
 	"database/sql"
-	"reflect"
+	"strings"
 	"testing"
 
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
@@ -11,6 +11,24 @@ import (
 	"github.com/frankxiong/sc-search/internal/query"
 	"github.com/frankxiong/sc-search/internal/testfixture"
 )
+
+// orthogonalToolNames is the default 5-tool surface.
+var orthogonalToolNames = []string{
+	"sc_ask",
+	"sc_entity_facts",
+	"sc_filter_entities",
+	"sc_best_prices",
+	"sc_query_relations",
+}
+
+// orthogonalDBToolNames are the orthogonal tools that require a database.
+var orthogonalDBToolNames = []string{
+	"sc_ask",
+	"sc_entity_facts",
+	"sc_filter_entities",
+	"sc_best_prices",
+	"sc_query_relations",
+}
 
 var allToolNames = []string{
 	"sc_resolve_name",
@@ -51,10 +69,9 @@ var dbToolNames = []string{
 	"sc_blueprint_chain",
 }
 
-func connectServer(t *testing.T, db *sql.DB) *sdk.ClientSession {
+func connectSession(t *testing.T, server *sdk.Server) *sdk.ClientSession {
 	t.Helper()
 	ctx := context.Background()
-	server := NewServer(db)
 	serverTransport, clientTransport := sdk.NewInMemoryTransports()
 	serverSession, err := server.Connect(ctx, serverTransport, nil)
 	if err != nil {
@@ -70,6 +87,18 @@ func connectServer(t *testing.T, db *sql.DB) *sdk.ClientSession {
 	return clientSession
 }
 
+// connectServer exposes the requested mode explicitly.
+func connectServer(t *testing.T, db *sql.DB, mode ToolMode) *sdk.ClientSession {
+	t.Helper()
+	return connectSession(t, NewServerWithMode(db, mode))
+}
+
+// connectDefaultServer exercises the NewServer(db) default path.
+func connectDefaultServer(t *testing.T, db *sql.DB) *sdk.ClientSession {
+	t.Helper()
+	return connectSession(t, NewServer(db))
+}
+
 func callTool(t *testing.T, session *sdk.ClientSession, name string, args any) (*sdk.CallToolResult, map[string]any) {
 	t.Helper()
 	res, err := session.CallTool(context.Background(), &sdk.CallToolParams{Name: name, Arguments: args})
@@ -83,19 +112,47 @@ func callTool(t *testing.T, session *sdk.ClientSession, name string, args any) (
 	return res, env
 }
 
-// toolArgs returns a valid input for each tool. sc_worker_run is derived from
-// sc_route's plan so the contract test exercises both tools end to end.
-func toolArgs(t *testing.T, session *sdk.ClientSession) map[string]any {
+func listToolNames(t *testing.T, session *sdk.ClientSession) map[string]bool {
 	t.Helper()
-	_, routeEnv := callTool(t, session, "sc_route", map[string]any{
-		"question": "卡拉克货舱多大",
-		"primary":  "ship_stats",
-	})
-	plan, _ := routeEnv["data"].(map[string]any)
-	if plan == nil {
-		t.Fatal("sc_route returned no plan data")
+	res, err := session.ListTools(context.Background(), nil)
+	if err != nil {
+		t.Fatalf("ListTools: %v", err)
 	}
-	return map[string]any{
+	got := make(map[string]bool, len(res.Tools))
+	for _, tool := range res.Tools {
+		got[tool.Name] = true
+	}
+	return got
+}
+
+func assertToolNames(t *testing.T, got map[string]bool, want []string) {
+	t.Helper()
+	if len(got) != len(want) {
+		t.Fatalf("listed %d tools, want %d: %v", len(got), len(want), got)
+	}
+	for _, name := range want {
+		if !got[name] {
+			t.Errorf("missing tool %q", name)
+		}
+	}
+}
+
+func assertNoExtraTools(t *testing.T, got map[string]bool, want []string) {
+	t.Helper()
+	allowed := make(map[string]bool, len(want))
+	for _, name := range want {
+		allowed[name] = true
+	}
+	for name := range got {
+		if !allowed[name] {
+			t.Errorf("unexpected tool %q", name)
+		}
+	}
+}
+
+func toolArgs(t *testing.T, session *sdk.ClientSession, names []string) map[string]any {
+	t.Helper()
+	args := map[string]any{
 		"sc_resolve_name":    map[string]any{"text": "卡拉克"},
 		"sc_entity_facts":    map[string]any{"name_or_id": "Anvil Carrack"},
 		"sc_search_docs":     map[string]any{"query": "Quantanium"},
@@ -107,34 +164,77 @@ func toolArgs(t *testing.T, session *sdk.ClientSession) map[string]any {
 		"sc_intents":         map[string]any{},
 		"sc_ask":             map[string]any{"question": "卡拉克货舱多大"},
 		"sc_route":           map[string]any{"question": "卡拉克货舱多大", "primary": "ship_stats"},
-		"sc_worker_run":      map[string]any{"plan": plan},
 		"sc_answer":          map[string]any{"question": "卡拉克货舱多大"},
 		"sc_query_plan":      map[string]any{"question": "卡拉克货舱多大"},
 		"sc_query_relations": map[string]any{"entity": "Test BP", "rel_type": "blueprint_requires", "direction": "outbound"},
 		"sc_filter_entities": map[string]any{"kind": "ship", "min_cargo_scu": 100},
 		"sc_blueprint_chain": map[string]any{"blueprint": "Test BP"},
 	}
+	// sc_worker_run is derived from sc_route's plan so the full-mode contract
+	// test exercises both tools end to end.
+	if containsTool(names, "sc_worker_run") {
+		_, routeEnv := callTool(t, session, "sc_route", map[string]any{
+			"question": "卡拉克货舱多大",
+			"primary":  "ship_stats",
+		})
+		plan, _ := routeEnv["data"].(map[string]any)
+		if plan == nil {
+			t.Fatal("sc_route returned no plan data")
+		}
+		args["sc_worker_run"] = map[string]any{"plan": plan}
+	}
+	return args
 }
 
-func TestServerListsAllTools(t *testing.T) {
-	query.SetGuidesRoot(testfixture.Root(t))
-	session := connectServer(t, testfixture.New(t))
-	res, err := session.ListTools(context.Background(), nil)
-	if err != nil {
-		t.Fatalf("ListTools: %v", err)
-	}
-	got := make(map[string]bool, len(res.Tools))
-	for _, tool := range res.Tools {
-		got[tool.Name] = true
-	}
-	if len(got) != len(allToolNames) {
-		t.Fatalf("listed %d tools, want %d: %v", len(got), len(allToolNames), got)
-	}
-	for _, name := range allToolNames {
-		if !got[name] {
-			t.Errorf("missing tool %q", name)
+func containsTool(names []string, want string) bool {
+	for _, name := range names {
+		if name == want {
+			return true
 		}
 	}
+	return false
+}
+
+func dataRows(t *testing.T, env map[string]any) []map[string]any {
+	t.Helper()
+	switch rows := env["data"].(type) {
+	case []map[string]any:
+		return rows
+	case []any:
+		out := make([]map[string]any, 0, len(rows))
+		for _, row := range rows {
+			m, ok := row.(map[string]any)
+			if !ok {
+				t.Fatalf("data row type %T, want map[string]any", row)
+			}
+			out = append(out, m)
+		}
+		return out
+	default:
+		t.Fatalf("data type %T, want array", env["data"])
+		return nil
+	}
+}
+
+func TestServerDefaultOrthogonalTools(t *testing.T) {
+	query.SetGuidesRoot(testfixture.Root(t))
+	session := connectDefaultServer(t, testfixture.New(t))
+	got := listToolNames(t, session)
+	assertToolNames(t, got, orthogonalToolNames)
+	assertNoExtraTools(t, got, orthogonalToolNames)
+}
+
+func TestServerFullToolsMode(t *testing.T) {
+	query.SetGuidesRoot(testfixture.Root(t))
+	session := connectServer(t, testfixture.New(t), ToolModeFull)
+	got := listToolNames(t, session)
+	assertToolNames(t, got, allToolNames)
+}
+
+func TestServerInvalidModeFallsBack(t *testing.T) {
+	query.SetGuidesRoot(testfixture.Root(t))
+	session := connectServer(t, testfixture.New(t), ToolMode("bogus"))
+	assertToolNames(t, listToolNames(t, session), orthogonalToolNames)
 }
 
 func TestServerToolEnvelope(t *testing.T) {
@@ -146,25 +246,36 @@ func TestServerToolEnvelope(t *testing.T) {
 		{name: "fresh", opts: testfixture.Options{UEXGameVersion: testfixture.FreshUEXVersion}},
 		{name: "stale", opts: testfixture.Options{UEXGameVersion: testfixture.StaleUEXVersion}},
 	}
-	for _, eng := range engines {
-		eng := eng
-		t.Run(eng.name, func(t *testing.T) {
-			session := connectServer(t, testfixture.NewWithOptions(t, eng.opts))
-			args := toolArgs(t, session)
-			for _, name := range allToolNames {
-				name := name
-				t.Run(name, func(t *testing.T) {
-					res, env := callTool(t, session, name, args[name])
-					if res.IsError {
-						t.Fatalf("IsError=true env=%v", env)
-					}
-					assertEnvelope(t, env)
-					if env["ok"] != true {
-						t.Fatalf("ok=%v env=%v", env["ok"], env)
-					}
-				})
-			}
-		})
+	modes := []struct {
+		name  string
+		mode  ToolMode
+		tools []string
+	}{
+		{name: "orthogonal", mode: ToolModeOrthogonal, tools: orthogonalToolNames},
+		{name: "full", mode: ToolModeFull, tools: allToolNames},
+	}
+	for _, mode := range modes {
+		mode := mode
+		for _, eng := range engines {
+			eng := eng
+			t.Run(mode.name+"/"+eng.name, func(t *testing.T) {
+				session := connectServer(t, testfixture.NewWithOptions(t, eng.opts), mode.mode)
+				args := toolArgs(t, session, mode.tools)
+				for _, name := range mode.tools {
+					name := name
+					t.Run(name, func(t *testing.T) {
+						res, env := callTool(t, session, name, args[name])
+						if res.IsError {
+							t.Fatalf("IsError=true env=%v", env)
+						}
+						assertEnvelope(t, env)
+						if env["ok"] != true {
+							t.Fatalf("ok=%v env=%v", env["ok"], env)
+						}
+					})
+				}
+			})
+		}
 	}
 }
 
@@ -172,7 +283,7 @@ func TestServerPriceStaleMeta(t *testing.T) {
 	query.SetGuidesRoot(testfixture.Root(t))
 	session := connectServer(t, testfixture.NewWithOptions(t, testfixture.Options{
 		UEXGameVersion: testfixture.StaleUEXVersion,
-	}))
+	}), ToolModeOrthogonal)
 	res, env := callTool(t, session, "sc_best_prices", map[string]any{"commodity": "黄金", "side": "sell"})
 	if res.IsError {
 		t.Fatalf("IsError=true env=%v", env)
@@ -189,7 +300,7 @@ func TestServerPriceStaleMeta(t *testing.T) {
 
 func TestServerBestPricesTradeProfitMeta(t *testing.T) {
 	query.SetGuidesRoot(testfixture.Root(t))
-	session := connectServer(t, testfixture.New(t))
+	session := connectServer(t, testfixture.New(t), ToolModeOrthogonal)
 	res, env := callTool(t, session, "sc_best_prices", map[string]any{
 		"commodity": "黄金", "side": "sell", "cargo_scu": 10, "max_budget": 35000,
 	})
@@ -197,8 +308,8 @@ func TestServerBestPricesTradeProfitMeta(t *testing.T) {
 		t.Fatalf("IsError=true env=%v", env)
 	}
 	assertEnvelope(t, env)
-	if kind := reflect.TypeOf(env["data"]).Kind(); kind != reflect.Slice {
-		t.Fatalf("data must stay an array, got %s (%T)", kind, env["data"])
+	if rows := dataRows(t, env); len(rows) == 0 {
+		t.Fatalf("data must stay a non-empty array: %v", env["data"])
 	}
 	meta, _ := env["meta"].(map[string]any)
 	profit, ok := meta["trade_profit"].(map[string]any)
@@ -210,9 +321,185 @@ func TestServerBestPricesTradeProfitMeta(t *testing.T) {
 	}
 }
 
+func TestServerBestPricesTerminalMode(t *testing.T) {
+	query.SetGuidesRoot(testfixture.Root(t))
+	t.Run("terminal_only_lists_shelf", func(t *testing.T) {
+		session := connectServer(t, testfixture.NewWithOptions(t, testfixture.Options{
+			UEXGameVersion: testfixture.StaleUEXVersion,
+		}), ToolModeOrthogonal)
+		res, env := callTool(t, session, "sc_best_prices", map[string]any{"terminal": "Area 18 TDD"})
+		if res.IsError {
+			t.Fatalf("IsError=true env=%v", env)
+		}
+		assertEnvelope(t, env)
+		rows := dataRows(t, env)
+		if len(rows) == 0 {
+			t.Fatalf("terminal-only query returned no rows: %v", env)
+		}
+		sides := map[string]bool{}
+		for _, row := range rows {
+			if row["terminal"] != "Area 18 TDD" {
+				t.Fatalf("row terminal=%v, want Area 18 TDD", row["terminal"])
+			}
+			if side, _ := row["side"].(string); side != "" {
+				sides[side] = true
+			}
+		}
+		if !sides["buy"] || !sides["sell"] {
+			t.Fatalf("terminal-only default must list buy+sell, got %v", sides)
+		}
+		meta, _ := env["meta"].(map[string]any)
+		if meta["source"] != "uex" {
+			t.Fatalf("meta.source=%v, want uex", meta["source"])
+		}
+		if meta["stale"] != true {
+			t.Fatalf("meta.stale=%v, want true for stale fixture", meta["stale"])
+		}
+	})
+	t.Run("commodity_at_terminal", func(t *testing.T) {
+		session := connectServer(t, testfixture.New(t), ToolModeOrthogonal)
+		res, env := callTool(t, session, "sc_best_prices", map[string]any{
+			"commodity": "黄金", "terminal": "Area 18 TDD", "cargo_scu": 10, "max_budget": 35000,
+		})
+		if res.IsError {
+			t.Fatalf("IsError=true env=%v", env)
+		}
+		assertEnvelope(t, env)
+		rows := dataRows(t, env)
+		if len(rows) == 0 {
+			t.Fatalf("cross query returned no rows: %v", env)
+		}
+		for _, row := range rows {
+			if row["commodity"] != "Gold" {
+				t.Fatalf("row commodity=%v, want Gold", row["commodity"])
+			}
+			if row["terminal"] != "Area 18 TDD" {
+				t.Fatalf("row terminal=%v, want Area 18 TDD", row["terminal"])
+			}
+		}
+		meta, _ := env["meta"].(map[string]any)
+		if meta["source"] != "uex" {
+			t.Fatalf("meta.source=%v, want uex", meta["source"])
+		}
+		if meta["stale"] != false {
+			t.Fatalf("meta.stale=%v, want false for fresh fixture", meta["stale"])
+		}
+		if _, ok := meta["trade_profit"]; !ok {
+			t.Fatalf("cross query with cargo_scu must keep meta.trade_profit: %v", meta)
+		}
+	})
+}
+
+func TestServerBestPricesRequiresCommodityOrTerminal(t *testing.T) {
+	query.SetGuidesRoot(testfixture.Root(t))
+	session := connectServer(t, testfixture.New(t), ToolModeOrthogonal)
+	res, env := callTool(t, session, "sc_best_prices", map[string]any{})
+	if !res.IsError {
+		t.Fatalf("IsError=false env=%v, want true", env)
+	}
+	assertEnvelope(t, env)
+	if env["ok"] != false {
+		t.Fatalf("ok=%v, want false", env["ok"])
+	}
+	msg, _ := env["error"].(string)
+	if !strings.Contains(msg, "commodity or terminal is required") {
+		t.Fatalf("error=%q, want commodity/terminal requirement", msg)
+	}
+}
+
+func TestServerFilterEntitiesAbsorbsLocationAndMission(t *testing.T) {
+	query.SetGuidesRoot(testfixture.Root(t))
+	session := connectServer(t, testfixture.New(t), ToolModeOrthogonal)
+
+	t.Run("location_query_and_type", func(t *testing.T) {
+		res, env := callTool(t, session, "sc_filter_entities", map[string]any{
+			"kind": "location", "query": "Area", "location_type": "terminal", "system": "Stanton", "limit": 10,
+		})
+		if res.IsError {
+			t.Fatalf("IsError=true env=%v", env)
+		}
+		assertEnvelope(t, env)
+		rows := dataRows(t, env)
+		if len(rows) == 0 {
+			t.Fatalf("location filter returned no rows: %v", env)
+		}
+		for _, row := range rows {
+			if row["entity_kind"] != "terminal" {
+				t.Fatalf("entity_kind=%v, want terminal", row["entity_kind"])
+			}
+			if row["system"] != "Stanton" {
+				t.Fatalf("system=%v, want Stanton", row["system"])
+			}
+			name, _ := row["canonical_name"].(string)
+			if !strings.Contains(strings.ToLower(name), "area") {
+				t.Fatalf("canonical_name=%q, want Area substring", name)
+			}
+		}
+		meta, _ := env["meta"].(map[string]any)
+		if _, ok := meta["stale"]; !ok {
+			t.Fatalf("location meta must carry freshness: %v", meta)
+		}
+	})
+
+	t.Run("mission_faction", func(t *testing.T) {
+		res, env := callTool(t, session, "sc_filter_entities", map[string]any{
+			"kind": "mission", "faction": "Red Wind Linehaul", "limit": 10,
+		})
+		if res.IsError {
+			t.Fatalf("IsError=true env=%v", env)
+		}
+		assertEnvelope(t, env)
+		rows := dataRows(t, env)
+		if len(rows) != 2 {
+			t.Fatalf("mission faction rows=%d, want 2: %v", len(rows), rows)
+		}
+		for _, row := range rows {
+			if row["contractor"] != "Red Wind Linehaul" {
+				t.Fatalf("contractor=%v, want Red Wind Linehaul", row["contractor"])
+			}
+		}
+		meta, _ := env["meta"].(map[string]any)
+		if _, ok := meta["total"]; !ok {
+			t.Fatalf("mission meta missing total: %v", meta)
+		}
+		if _, ok := meta["truncated"]; !ok {
+			t.Fatalf("mission meta missing truncated: %v", meta)
+		}
+	})
+
+	t.Run("mission_rank_keyword", func(t *testing.T) {
+		res, env := callTool(t, session, "sc_filter_entities", map[string]any{
+			"kind": "mission", "faction": "Red Wind Linehaul", "rank_keyword": "Senior", "limit": 10,
+		})
+		if res.IsError {
+			t.Fatalf("IsError=true env=%v", env)
+		}
+		rows := dataRows(t, env)
+		if len(rows) != 1 {
+			t.Fatalf("mission rank rows=%d, want 1: %v", len(rows), rows)
+		}
+		name, _ := rows[0]["canonical_name"].(string)
+		if !strings.Contains(name, "Senior") {
+			t.Fatalf("canonical_name=%q, want Senior", name)
+		}
+	})
+
+	t.Run("mission_query_fallback", func(t *testing.T) {
+		res, env := callTool(t, session, "sc_filter_entities", map[string]any{
+			"kind": "mission", "query": "Senior", "limit": 10,
+		})
+		if res.IsError {
+			t.Fatalf("IsError=true env=%v", env)
+		}
+		rows := dataRows(t, env)
+		if len(rows) != 1 {
+			t.Fatalf("mission query rows=%d, want 1: %v", len(rows), rows)
+		}
+	})
+}
+
 func TestServerNilDB(t *testing.T) {
 	query.SetGuidesRoot(testfixture.Root(t))
-	session := connectServer(t, nil)
 	args := map[string]any{
 		"sc_resolve_name":    map[string]any{"text": "卡拉克"},
 		"sc_entity_facts":    map[string]any{"name_or_id": "Anvil Carrack"},
@@ -230,19 +517,33 @@ func TestServerNilDB(t *testing.T) {
 		"sc_filter_entities": map[string]any{"kind": "ship"},
 		"sc_blueprint_chain": map[string]any{"blueprint": "Test BP"},
 	}
-	for _, name := range dbToolNames {
-		name := name
-		t.Run(name, func(t *testing.T) {
-			res, env := callTool(t, session, name, args[name])
-			if !res.IsError {
-				t.Fatalf("IsError=false env=%v", env)
-			}
-			assertEnvelope(t, env)
-			if env["ok"] != false {
-				t.Fatalf("ok=%v env=%v", env["ok"], env)
-			}
-			if msg, _ := env["error"].(string); msg == "" {
-				t.Fatalf("missing error message: %v", env)
+	modes := []struct {
+		name  string
+		mode  ToolMode
+		tools []string
+	}{
+		{name: "orthogonal", mode: ToolModeOrthogonal, tools: orthogonalDBToolNames},
+		{name: "full", mode: ToolModeFull, tools: dbToolNames},
+	}
+	for _, mode := range modes {
+		mode := mode
+		t.Run(mode.name, func(t *testing.T) {
+			session := connectServer(t, nil, mode.mode)
+			for _, name := range mode.tools {
+				name := name
+				t.Run(name, func(t *testing.T) {
+					res, env := callTool(t, session, name, args[name])
+					if !res.IsError {
+						t.Fatalf("IsError=false env=%v", env)
+					}
+					assertEnvelope(t, env)
+					if env["ok"] != false {
+						t.Fatalf("ok=%v env=%v", env["ok"], env)
+					}
+					if msg, _ := env["error"].(string); msg == "" {
+						t.Fatalf("missing error message: %v", env)
+					}
+				})
 			}
 		})
 	}
@@ -250,7 +551,7 @@ func TestServerNilDB(t *testing.T) {
 
 func TestAskToolReturnsAudit(t *testing.T) {
 	query.SetGuidesRoot(testfixture.Root(t))
-	session := connectServer(t, testfixture.New(t))
+	session := connectDefaultServer(t, testfixture.New(t))
 	_, env := callTool(t, session, "sc_ask", map[string]any{"question": "卡拉克货舱多大"})
 	data, _ := env["data"].(map[string]any)
 	audit, ok := data["audit"].(map[string]any)
@@ -272,7 +573,7 @@ func TestAskToolReturnsAudit(t *testing.T) {
 
 func TestAskToolBriefSlimsRedundantPayload(t *testing.T) {
 	query.SetGuidesRoot(testfixture.Root(t))
-	session := connectServer(t, testfixture.New(t))
+	session := connectDefaultServer(t, testfixture.New(t))
 	_, briefEnv := callTool(t, session, "sc_ask", map[string]any{
 		"question": "货舱 100 SCU 以上且游戏内能买到的运输船",
 	})

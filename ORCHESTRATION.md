@@ -83,7 +83,17 @@ question
 
 ## 调试细粒度工具
 
-仅在调试或显式覆盖时手调：`sc_route` → `sc_worker_run`，或直接 `sc_answer`。细粒度证据工具：`sc_filter_entities` / `sc_locations` / `sc_query_relations` / `sc_blueprint_chain` / `sc_terminal_prices`（已注册到 worker 原生分发器，并已接入 `sc_ask` 的条件 DAG）。合法 `primary` 以 `sc_intents` / `intent_tools.json` 为准，勿在 Markdown 里维护第二份剧本表。
+默认 MCP 仅暴露 **5 个正交工具**：`sc_ask` / `sc_entity_facts` / `sc_filter_entities` / `sc_best_prices` / `sc_query_relations`。`sc_locations` 与 `sc_list_missions` 已并入 `sc_filter_entities(kind=location|mission, ...)`，`sc_terminal_prices` 已并入 `sc_best_prices(terminal=...)`，默认不可直接调用；`sc_resolve_name` / `sc_search_docs` / `sc_data_freshness` / `sc_blueprint_chain` / `sc_answer` / `sc_route` / `sc_worker_run` / `sc_query_plan` / `sc_intents` 也已转内部或仅作研发调试。worker 原生分发器的 14 个工具保持不变，`sc_ask` 内部 DAG 能力零删减。
+
+需要手调 `sc_route` / `sc_worker_run` / `sc_query_plan` / `sc_intents` / `sc_answer` 等全量工具时，用调试模式启动：
+
+```bash
+SC_MCP_TOOLS=full ./go/sc-search mcp
+# 或（CLI 优先于环境变量）
+./go/sc-search mcp --tools=full
+```
+
+不带参数默认启动 5 工具正交模式。合法 `primary` 以 `sc_intents` / `intent_tools.json` 为准，勿在 Markdown 里维护第二份剧本表。
 
 回退信号：`replan_suggested`（改 primary/slots）；`slot_retry_suggested`（改检索词）。`sc_ask` 已自动各最多执行 1 次。
 

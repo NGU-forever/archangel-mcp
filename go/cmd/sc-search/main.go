@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
@@ -23,7 +24,7 @@ func main() {
 	}
 	switch os.Args[1] {
 	case "mcp":
-		if err := runMCP(); err != nil {
+		if err := runMCP(os.Args[2:]); err != nil {
 			fmt.Fprintf(os.Stderr, "sc-search mcp: %v\n", err)
 			os.Exit(1)
 		}
@@ -54,13 +55,30 @@ func main() {
 
 func usage() {
 	fmt.Fprintf(os.Stderr, "usage: sc-search <mcp|ingest|mcp-config|help>\n")
+	fmt.Fprintf(os.Stderr, "  mcp [--tools=orthogonal|full]  start stdio MCP server (default orthogonal: 5 tools)\n")
 	fmt.Fprintf(os.Stderr, "  ingest init            create/apply schema\n")
 	fmt.Fprintf(os.Stderr, "  ingest status          show recent ingest_runs\n")
 	fmt.Fprintf(os.Stderr, "  ingest sync aliases|wiki|localization|uex|scmdb|scw|scw-blueprints|sources\n")
 	fmt.Fprintf(os.Stderr, "  ingest consolidate [--report]  rebuild canonical entities + serving tables\n")
 }
 
-func runMCP() error {
+// mcpToolMode resolves the MCP surface: CLI --tools wins over SC_MCP_TOOLS,
+// which wins over the orthogonal default. Unknown values fall back inside
+// mcp.NewServerWithMode.
+func mcpToolMode(args []string) scmcp.ToolMode {
+	mode := scmcp.ToolModeOrthogonal
+	if env := strings.TrimSpace(os.Getenv("SC_MCP_TOOLS")); env != "" {
+		mode = scmcp.ToolMode(strings.ToLower(env))
+	}
+	for _, arg := range args {
+		if val, ok := strings.CutPrefix(arg, "--tools="); ok {
+			mode = scmcp.ToolMode(strings.ToLower(strings.TrimSpace(val)))
+		}
+	}
+	return mode
+}
+
+func runMCP(args []string) error {
 	// MCP hosts only guarantee command+args+env; cwd is not part of the stdio
 	// contract, so never require a repo root here. SC_SEARCH_DB is enough, and
 	// a release zip still works with no env at all via its own directory.
@@ -81,7 +99,7 @@ func runMCP() error {
 		return fmt.Errorf("open DB: %w (set SC_SEARCH_DB to data/sc_knowledge.sqlite or run: sc-search ingest init)", err)
 	}
 	defer sqlDB.Close()
-	server := scmcp.NewServer(sqlDB)
+	server := scmcp.NewServerWithMode(sqlDB, mcpToolMode(args))
 	return server.Run(context.Background(), &mcp.StdioTransport{})
 }
 

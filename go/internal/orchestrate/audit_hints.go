@@ -10,6 +10,16 @@ import (
 	"github.com/frankxiong/sc-search/internal/query"
 )
 
+// orthogonalToolWhitelist is the default MCP surface. next_calls must never
+// recommend a tool hidden from hosts in orthogonal mode.
+var orthogonalToolWhitelist = map[string]bool{
+	"sc_ask":             true,
+	"sc_entity_facts":    true,
+	"sc_filter_entities": true,
+	"sc_best_prices":     true,
+	"sc_query_relations": true,
+}
+
 func buildNextCalls(st *State, rep *AuditReport) []NextCallHint {
 	if st == nil || rep == nil {
 		return nil
@@ -27,7 +37,19 @@ func buildNextCalls(st *State, rep *AuditReport) []NextCallHint {
 	if st.Status == StatusPartial && len(out) < 2 {
 		out = append(out, partialNextCall(st))
 	}
-	return uniqueHints(out, 2)
+	return uniqueHints(whitelistedHints(out), 2)
+}
+
+// whitelistedHints drops any hint pointing at a tool that orthogonal mode does
+// not expose, so audit never sends hosts to an unregistered tool.
+func whitelistedHints(in []NextCallHint) []NextCallHint {
+	out := in[:0]
+	for _, h := range in {
+		if orthogonalToolWhitelist[h.Tool] {
+			out = append(out, h)
+		}
+	}
+	return out
 }
 
 func firstAmbiguousBinding(bs []EntityBindingAudit) (EntityBindingAudit, bool) {

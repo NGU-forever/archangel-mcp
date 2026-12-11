@@ -140,6 +140,10 @@ func queryRelationsForID(db *sql.DB, entityID int64, relType, direction string, 
 // FilterEntitiesParams is the multi-criteria entity filter.
 type FilterEntitiesParams struct {
 	Kind         string
+	Query        string
+	LocationType string
+	Faction      string
+	RankKeyword  string
 	Manufacturer string
 	System       string
 	Career       string
@@ -153,33 +157,8 @@ type FilterEntitiesParams struct {
 // FilterEntities answers attribute questions ("cargo > 100 SCU and buyable")
 // through the serving tables, falling back to fact lookups on unconsolidated DBs.
 func FilterEntities(db *sql.DB, p FilterEntitiesParams) ([]map[string]any, error) {
-	if p.Limit <= 0 {
-		p.Limit = 20
-	}
-	if p.Limit > 100 {
-		p.Limit = 100
-	}
-	switch p.Kind {
-	case "ship":
-		if hasRows(db, "ship_profiles") {
-			return filterShipsFromProfiles(db, p)
-		}
-		return filterShipsFromFacts(db, p)
-	case "mission":
-		if hasRows(db, "mission_profiles") {
-			return filterMissionsFromProfiles(db, p)
-		}
-		return filterMissionsFromFacts(db, p)
-	case "blueprint":
-		if hasRows(db, "blueprint_profiles") {
-			return filterBlueprintsFromProfiles(db, p)
-		}
-		return filterBlueprintsFromFacts(db, p)
-	case "location":
-		return filterLocations(db, p)
-	default:
-		return []map[string]any{}, nil
-	}
+	rows, _, err := FilterEntitiesWithMeta(db, p)
+	return rows, err
 }
 
 // careerFilterTerms expands a normalized career family into every label the
@@ -392,11 +371,10 @@ func filterBlueprintsFromFacts(db *sql.DB, p FilterEntitiesParams) ([]map[string
 	return scanMaps(rows)
 }
 
+// filterLocations delegates to ListLocations so sc_filter_entities(kind=location)
+// is lossless with the former sc_locations tool.
 func filterLocations(db *sql.DB, p FilterEntitiesParams) ([]map[string]any, error) {
-	if hasRows(db, "location_directory") {
-		return listLocationsFromDirectory(db, "", p.System, "", p.Limit)
-	}
-	return listLocationsLegacy(db, "", p.System, "", p.Limit)
+	return ListLocations(db, p.Query, p.System, p.LocationType, p.Limit)
 }
 
 // BlueprintChain resolves a blueprint name then delegates to BlueprintChainByID.

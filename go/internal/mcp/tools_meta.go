@@ -8,7 +8,7 @@ import (
 	"github.com/frankxiong/sc-search/internal/query"
 )
 
-func registerMetaTools(server *mcp.Server, d serverDeps) {
+func registerDataFreshnessTool(server *mcp.Server, d serverDeps) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "sc_data_freshness",
 		Description: "Show last ingest_runs freshness (game_version and sync time) per source.",
@@ -23,7 +23,9 @@ func registerMetaTools(server *mcp.Server, d serverDeps) {
 		annotated, meta := query.AnnotateFreshnessRows(d.db, data)
 		return d.envResult(okEnv(annotated, meta), false)
 	})
+}
 
+func registerIntentsTool(server *mcp.Server, d serverDeps) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "sc_intents",
 		Description: "List valid Router primaries, slots, tools, and paths (machine-readable playbook).",

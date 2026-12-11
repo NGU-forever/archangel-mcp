@@ -13,14 +13,6 @@ import (
 	"github.com/frankxiong/sc-search/internal/worker"
 )
 
-func registerOrchestrationTools(server *mcp.Server, d serverDeps) {
-	registerAskTool(server, d)
-	registerRouteTool(server, d)
-	registerWorkerRunTool(server, d)
-	registerAnswerTool(server, d)
-	registerQueryPlanTool(server, d)
-}
-
 func registerAskTool(server *mcp.Server, d serverDeps) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "sc_ask",

@@ -9,7 +9,7 @@ import (
 	"github.com/frankxiong/sc-search/internal/query"
 )
 
-func registerEntityTools(server *mcp.Server, d serverDeps) {
+func registerResolveNameTool(server *mcp.Server, d serverDeps) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "sc_resolve_name",
 		Description: "Resolve Star Citizen Chinese/English/slang names to entities in the local DB.",
@@ -29,7 +29,9 @@ func registerEntityTools(server *mcp.Server, d serverDeps) {
 		}
 		return d.envResult(okEnv(data, map[string]any{}), false)
 	})
+}
 
+func registerEntityFactsTool(server *mcp.Server, d serverDeps) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "sc_entity_facts",
 		Description: "Facts and relations for a mission, blueprint, ship, item, or faction from local DB.",
@@ -54,7 +56,9 @@ func registerEntityTools(server *mcp.Server, d serverDeps) {
 		}
 		return d.envResult(okEnv(data, query.AttachFreshness(d.db, meta)), false)
 	})
+}
 
+func registerSearchDocsTool(server *mcp.Server, d serverDeps) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "sc_search_docs",
 		Description: "Search local Wiki/doc snippets.",

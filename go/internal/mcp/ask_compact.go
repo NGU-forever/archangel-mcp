@@ -105,6 +105,9 @@ func compactDraft(res orchestrate.AskResult) string {
 	return res.AnswerDraft
 }
 
+// compactEvidence labels each evidence row with its internal worker node name
+// (e.g. sc_resolve_name, sc_locations, sc_blueprint_chain). The tool field is a
+// provenance label only; it does not require that tool to be exposed over MCP.
 func compactEvidence(res orchestrate.AskResult) []map[string]any {
 	if len(res.Evidence) == 0 {
 		return nil

@@ -183,3 +183,100 @@ func hasNextCall(hints []NextCallHint, tool string) bool {
 	}
 	return false
 }
+
+// TestAuditNextCallsStayWithinOrthogonalTools locks the hard invariant that
+// audit.next_calls only recommends tools exposed by the default 5-tool MCP
+// surface. Covered samples: ambiguous binding, relaxed location filter, and a
+// partial answer with a location slot.
+func TestAuditNextCallsStayWithinOrthogonalTools(t *testing.T) {
+	whitelist := map[string]bool{
+		"sc_ask":             true,
+		"sc_entity_facts":    true,
+		"sc_filter_entities": true,
+		"sc_best_prices":     true,
+		"sc_query_relations": true,
+	}
+	conn := testfixture.New(t)
+	samples := []struct {
+		name string
+		st   *State
+	}{
+		{
+			name: "ambiguous_binding",
+			st: &State{
+				Question: "流星是哪艘船",
+				Primary:  "ship_stats",
+				Status:   StatusCompleted,
+				Slots:    map[string]any{"ship": "流星"},
+				Evidence: []map[string]any{{
+					"id": "r1", "tool": "sc_resolve_name", "ok": true,
+					"data": []map[string]any{
+						{"canonical_name": "RSI Meteor", "kind": "ship", "matched_alias": "流星"},
+						{"canonical_name": "Anvil Carrack", "kind": "ship", "matched_alias": "卡拉克"},
+					},
+				}},
+			},
+		},
+		{
+			name: "relaxed_location_filter",
+			st: &State{
+				Question:           "Nyx 有哪些交易终端",
+				Primary:            "other",
+				Status:             StatusPartial,
+				Slots:              map[string]any{"location": "Nyx"},
+				RelaxedConstraints: []string{"system"},
+			},
+		},
+		{
+			name: "partial_location_slot",
+			st: &State{
+				Question: "Nyx 哪里能接任务",
+				Primary:  "other",
+				Status:   StatusPartial,
+				Slots:    map[string]any{"location": "Nyx"},
+			},
+		},
+	}
+	for _, sample := range samples {
+		sample := sample
+		t.Run(sample.name, func(t *testing.T) {
+			rep := buildAudit(conn, sample.st)
+			if rep == nil {
+				t.Fatal("audit is nil")
+			}
+			if len(rep.NextCalls) == 0 {
+				t.Fatalf("next_calls empty for %s", sample.name)
+			}
+			for _, hint := range rep.NextCalls {
+				if !whitelist[hint.Tool] {
+					t.Fatalf("next_calls tool %q is outside the orthogonal whitelist: %+v", hint.Tool, rep.NextCalls)
+				}
+			}
+			if sample.name == "relaxed_location_filter" {
+				if !hasNextCall(rep.NextCalls, "sc_filter_entities") {
+					t.Fatalf("next_calls=%+v want sc_filter_entities", rep.NextCalls)
+				}
+				for _, hint := range rep.NextCalls {
+					if hint.Tool == "sc_filter_entities" && hint.Args["kind"] != "location" {
+						t.Fatalf("location next_call kind=%v, want location", hint.Args["kind"])
+					}
+				}
+			}
+		})
+	}
+
+	// End-to-end relaxed filter path from sc_ask.
+	eng := testEngine(t)
+	res := eng.Ask(context.Background(), AskInput{Question: "Nyx 有哪些交易终端", TraceLevel: "full"})
+	if res.Audit == nil {
+		t.Fatal("audit is nil for a fact answer")
+	}
+	if len(res.Audit.NextCalls) == 0 {
+		t.Fatalf("next_calls empty: %+v", res.Audit)
+	}
+	for _, hint := range res.Audit.NextCalls {
+		if !whitelist[hint.Tool] {
+			t.Fatalf("next_calls tool %q is outside the orthogonal whitelist: %+v", hint.Tool, res.Audit.NextCalls)
+		}
+	}
+}

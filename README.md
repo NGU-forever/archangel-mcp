@@ -141,22 +141,19 @@ DeepSeek Harness（DSH）也只装插件即可。插件同样只负责「接线�
 - 「红风 Junior 能接什么任务？」
 - 「本地数据是什么时候同步的？」
 
-Agent / MCP 默认入口是 **`sc_ask`**（见 [AGENTS.md](AGENTS.md)）。开发说明：[ORCHESTRATION.md](ORCHESTRATION.md)。常见工具对应关系：
+Agent / MCP 默认入口是 **`sc_ask`**（见 [AGENTS.md](AGENTS.md)）。开发说明：[ORCHESTRATION.md](ORCHESTRATION.md)。默认只暴露 **5 个正交工具**，常见对应关系：
 
 | 你想问的 | 大致会用到的工具 |
 | :--- | :--- |
 | 默认事实问答 | `sc_ask` |
-| 简单事实/物价（调试旁路） | `sc_answer` |
-| 复杂题（调试） | `sc_route` → `sc_worker_run` |
-| 最高卖价/最低买价 | `sc_best_prices` |
-| 中英俗称解析 | `sc_resolve_name` |
-| 飞船参数 | `sc_entity_facts` |
-| 任务/蓝图列表 | `sc_list_missions` |
+| 点查实体（参数 / 别名 / 关系摘要） | `sc_entity_facts` |
+| 多条件筛船 / 任务 / 蓝图 / 地点 | `sc_filter_entities` |
+| 最高卖价 / 最低买价 / 终端货架 / 货物×终端比价 | `sc_best_prices` |
 | 关系反查（配方原料 / 任务地点 / 敌舰） | `sc_query_relations` |
-| 多条件筛船 / 任务 / 蓝图 | `sc_filter_entities` |
-| 蓝图全链（材料 + 市场价 + 掉落任务） | `sc_blueprint_chain` |
-| 地点 + 交易终端名录 | `sc_locations` |
-| 数据新鲜度 | `sc_data_freshness` |
+| 调试：简单事实旁路 / 路由 DAG / 意图 | `sc_answer` / `sc_route` / `sc_worker_run` / `sc_query_plan` / `sc_intents` |
+| 调试：俗称解析 / 任务列表 / 地点名录 / 蓝图全链 / 数据新鲜度 | `sc_resolve_name` / `sc_list_missions` / `sc_locations` / `sc_blueprint_chain` / `sc_data_freshness` |
+
+> 调试工具默认不暴露；需要手调时用 `./go/sc-search mcp --tools=full` 或 `SC_MCP_TOOLS=full` 启动 17 工具全量模式。`sc_filter_entities` 已吸收地点/任务筛选，`sc_best_prices` 已吸收终端查价。
 
 ### 5. 游戏大版本更新后（可选）
 

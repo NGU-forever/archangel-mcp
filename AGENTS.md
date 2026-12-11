@@ -8,10 +8,18 @@
 事实题默认先调 sc_ask(question=用户原话)。
 非事实题（问候、感谢、闲聊、「星际公民好玩吗」这类主观感受）不调用 sc_ask，直接自然对话；若误调返回 `status=not_fact`，同样直接对话，不引用本地库、不提 sync。
 跨领域问题（如刷任务+卖货/路线/避坑）可补调关联工具（如 sc_best_prices）并顺手查阅 TIPS.md，拼齐证据再成文。
-线索型问题可手调 sc_query_relations（配方原料/任务地点/敌舰反查）、sc_filter_entities（按货舱/厂家/预算筛船）、sc_blueprint_chain（蓝图→材料价→掉落任务一跳全链）。
+线索型问题可手调 sc_query_relations（配方原料/任务地点/敌舰反查）、sc_filter_entities（按货舱/厂家/预算筛船，或按 query/location_type 查地点、按 faction/rank_keyword 查任务）、sc_best_prices（按货物或 terminal 查价）。
 以本地证据为事实锚点，结合 SC 机制与用户上下文展开成可执行的玩家方案（勿机械复读 answer_draft）。
 browser.wait_confirm=true 时先征得用户确认。
 ```
+
+### MCP 工具面（默认 5 个正交工具）
+
+默认只暴露 **5 个正交工具**：`sc_ask`（端到端编排）、`sc_entity_facts`（点查）、`sc_filter_entities`（面筛）、`sc_best_prices`（市场）、`sc_query_relations`（关系边）。`sc_route` / `sc_worker_run` / `sc_query_plan` / `sc_intents` / `sc_answer` / `sc_locations` / `sc_list_missions` / `sc_terminal_prices` / `sc_blueprint_chain` 等已转内部或合并且默认不暴露；`sc_ask` 内部 DAG 仍完整使用 worker 的 14 个原生工具，能力零删减。
+
+- `sc_filter_entities` 已无损吸收 `sc_locations` 与 `sc_list_missions`：`kind="location"` 支持 `query` / `location_type` / `system`；`kind="mission"` 支持 `faction` / `rank_keyword` / `system`（`query` 可作任务关键字兜底）；船只仍支持 `min_cargo_scu` / `manufacturer` / `max_price` / `career` / `buyable_only`。任务结果 `meta` 透传 `total` / `truncated` / `limit`。
+- `sc_best_prices` 已无损吸收 `sc_terminal_prices`：`commodity` 与 `terminal` 至少填一个；只填 `terminal` 列该终端货架（买卖全列），两者都填做「某货在某终端」交叉比价，可继续附带 `cargo_scu` / `max_budget` 计算 `meta.trade_profit`。两者都为空返回 `isError=true`。
+- 调试需要旧细粒度工具时，用 `SC_MCP_TOOLS=full` 或 `./go/sc-search mcp --tools=full` 启动 17 工具全量模式；默认不要建议用户手拼 DAG。
 
 ### 验真闭环（事实题 4 步，`sc_ask` 返回后必走）
 

@@ -9,21 +9,65 @@ import (
 	"github.com/frankxiong/sc-search/internal/query"
 )
 
-// NewServer builds the stdio MCP server. db must be non-nil.
+// ToolMode selects which MCP tool surface the server exposes.
+type ToolMode string
+
+const (
+	// ToolModeOrthogonal is the default 5-tool surface: sc_ask,
+	// sc_entity_facts, sc_filter_entities, sc_best_prices, sc_query_relations.
+	ToolModeOrthogonal ToolMode = "orthogonal"
+	// ToolModeFull is the debug surface with all 17 tools.
+	ToolModeFull ToolMode = "full"
+)
+
+// NewServer builds the stdio MCP server with the default orthogonal tool
+// surface. db must be non-nil.
 func NewServer(db *sql.DB) *mcp.Server {
+	return NewServerWithMode(db, ToolModeOrthogonal)
+}
+
+// NewServerWithMode builds the stdio MCP server for the requested surface.
+// Empty or unknown modes fall back to ToolModeOrthogonal. db must be non-nil.
+func NewServerWithMode(db *sql.DB, mode ToolMode) *mcp.Server {
+	if mode != ToolModeFull {
+		mode = ToolModeOrthogonal
+	}
 	server := mcp.NewServer(&mcp.Implementation{
 		Name:    "sc-search",
 		Version: "1.1.0-go",
 	}, nil)
 
 	d := serverDeps{db: db}
-	registerEntityTools(server, d)
-	registerPriceTools(server, d)
-	registerMissionTools(server, d)
-	registerRelationTools(server, d)
-	registerMetaTools(server, d)
-	registerOrchestrationTools(server, d)
+	registerCoreTools(server, d)
+	if mode == ToolModeFull {
+		registerExtendedTools(server, d)
+	}
 	return server
+}
+
+// registerCoreTools registers the 5 orthogonal default tools.
+func registerCoreTools(server *mcp.Server, d serverDeps) {
+	registerAskTool(server, d)
+	registerEntityFactsTool(server, d)
+	registerFilterEntitiesTool(server, d)
+	registerBestPricesTool(server, d)
+	registerQueryRelationsTool(server, d)
+}
+
+// registerExtendedTools registers the 12 debug-only tools enabled by full mode.
+func registerExtendedTools(server *mcp.Server, d serverDeps) {
+	registerResolveNameTool(server, d)
+	registerSearchDocsTool(server, d)
+	registerTerminalPricesTool(server, d)
+	registerListMissionsTool(server, d)
+	registerLocationsTool(server, d)
+	registerDataFreshnessTool(server, d)
+	registerIntentsTool(server, d)
+	registerRouteTool(server, d)
+	registerWorkerRunTool(server, d)
+	registerAnswerTool(server, d)
+	registerQueryPlanTool(server, d)
+	registerBlueprintChainTool(server, d)
 }
 
 // serverDeps carries the shared state used by every tool registration group.
