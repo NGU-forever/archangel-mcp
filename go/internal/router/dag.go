@@ -27,7 +27,9 @@ var resolveSlotKeys = []string{
 // routing context before the DAG can consume it.
 var sharedRoutingSlots = map[string]struct{}{
 	"query_shape": {}, "min_cargo_scu": {}, "max_price": {}, "max_craft_seconds": {},
-	"buyable_only": {}, "manufacturer": {}, "career": {}, "system": {}, "side": {},
+	"buyable_only": {}, "manufacturer": {}, "exclude_manufacturer": {}, "career": {},
+	"system": {}, "side": {}, "exclude_illegal": {}, "round_trip": {}, "same_system_only": {},
+	"max_budget": {}, "cargo_scu": {},
 	"location_type": {}, "sort_by": {}, "rel_type": {}, "direction": {}, "entity": {},
 	"location": {}, "kind": {}, "entity_kind": {}, "mission": {}, "wants_materials": {},
 	"can_be_shared": {}, "has_blueprint_reward": {}, "limit": {},

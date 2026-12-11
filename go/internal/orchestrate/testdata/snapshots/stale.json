@@ -35,6 +35,22 @@
           {
             "label": "career_zh",
             "value": "勘探"
+          },
+          {
+            "label": "foci",
+            "value": "Exploration, Cargo"
+          },
+          {
+            "label": "foci_zh",
+            "value": "勘探, 运输"
+          },
+          {
+            "label": "实体",
+            "value": "Anvil Carrack"
+          },
+          {
+            "label": "类型",
+            "value": "ship"
           }
         ],
         "headline": "cargo_scu: 456",
@@ -158,6 +174,11 @@
             "reason": "facts"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "ship_stats"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -167,6 +188,7 @@
         "phases": [
           "classify",
           "answer",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -344,6 +366,22 @@
           {
             "label": "manufacturer_code",
             "value": "ANVL"
+          },
+          {
+            "label": "career",
+            "value": "Exploration"
+          },
+          {
+            "label": "career_zh",
+            "value": "勘探"
+          },
+          {
+            "label": "实体",
+            "value": "Anvil Carrack"
+          },
+          {
+            "label": "类型",
+            "value": "ship"
           }
         ],
         "headline": "cargo_scu: 456",
@@ -466,6 +504,11 @@
             "reason": "facts"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "ship_stats"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -475,6 +518,7 @@
         "phases": [
           "classify",
           "answer",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -649,6 +693,22 @@
           {
             "label": "career_zh",
             "value": "打击"
+          },
+          {
+            "label": "foci",
+            "value": "Combat, Exploration"
+          },
+          {
+            "label": "foci_zh",
+            "value": "战斗, 勘探"
+          },
+          {
+            "label": "实体",
+            "value": "Aegis Gladius"
+          },
+          {
+            "label": "类型",
+            "value": "ship"
           }
         ],
         "headline": "cargo_scu: 0",
@@ -772,6 +832,11 @@
             "reason": "facts"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "ship_stats"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -781,6 +846,7 @@
         "phases": [
           "classify",
           "answer",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -958,6 +1024,22 @@
           {
             "label": "career_zh",
             "value": "打击"
+          },
+          {
+            "label": "foci",
+            "value": "Combat"
+          },
+          {
+            "label": "foci_zh",
+            "value": "战斗"
+          },
+          {
+            "label": "实体",
+            "value": "RSI Meteor"
+          },
+          {
+            "label": "类型",
+            "value": "ship"
           }
         ],
         "headline": "cargo_scu: 0",
@@ -1081,6 +1163,11 @@
             "reason": "facts"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "ship_stats"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -1090,6 +1177,7 @@
         "phases": [
           "classify",
           "answer",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -1267,6 +1355,22 @@
           {
             "label": "career",
             "value": "Exploration"
+          },
+          {
+            "label": "career_zh",
+            "value": "勘探"
+          },
+          {
+            "label": "cargo_scu",
+            "value": "456"
+          },
+          {
+            "label": "实体",
+            "value": "Anvil Carrack"
+          },
+          {
+            "label": "类型",
+            "value": "ship"
           }
         ],
         "headline": "manufacturer: Anvil Aerospace",
@@ -1389,6 +1493,11 @@
             "reason": "facts"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "ship_stats"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -1398,6 +1507,7 @@
         "phases": [
           "classify",
           "answer",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -1572,6 +1682,22 @@
           {
             "label": "career",
             "value": "Combat"
+          },
+          {
+            "label": "career_zh",
+            "value": "打击"
+          },
+          {
+            "label": "cargo_scu",
+            "value": "0"
+          },
+          {
+            "label": "实体",
+            "value": "Aegis Gladius"
+          },
+          {
+            "label": "类型",
+            "value": "ship"
           }
         ],
         "headline": "manufacturer: Aegis Dynamics",
@@ -1695,6 +1821,11 @@
             "reason": "facts"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "ship_stats"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -1704,6 +1835,7 @@
         "phases": [
           "classify",
           "answer",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -1881,6 +2013,22 @@
           {
             "label": "career_zh",
             "value": "勘探"
+          },
+          {
+            "label": "foci",
+            "value": "Exploration, Cargo"
+          },
+          {
+            "label": "foci_zh",
+            "value": "勘探, 运输"
+          },
+          {
+            "label": "实体",
+            "value": "Anvil Carrack"
+          },
+          {
+            "label": "类型",
+            "value": "ship"
           }
         ],
         "headline": "cargo_scu: 456",
@@ -2004,6 +2152,11 @@
             "reason": "facts"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "ship_stats"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -2013,6 +2166,7 @@
         "phases": [
           "classify",
           "answer",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -2190,6 +2344,22 @@
           {
             "label": "career_zh",
             "value": "勘探"
+          },
+          {
+            "label": "foci",
+            "value": "Exploration, Cargo"
+          },
+          {
+            "label": "foci_zh",
+            "value": "勘探, 运输"
+          },
+          {
+            "label": "实体",
+            "value": "Anvil Carrack"
+          },
+          {
+            "label": "类型",
+            "value": "ship"
           }
         ],
         "headline": "cargo_scu: 456",
@@ -2320,6 +2490,11 @@
             "reason": "facts"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "ship_stats"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -2329,6 +2504,7 @@
         "phases": [
           "classify",
           "answer",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -2503,6 +2679,22 @@
           {
             "label": "career_zh",
             "value": "勘探"
+          },
+          {
+            "label": "foci",
+            "value": "Exploration, Cargo"
+          },
+          {
+            "label": "foci_zh",
+            "value": "勘探, 运输"
+          },
+          {
+            "label": "实体",
+            "value": "Anvil Carrack"
+          },
+          {
+            "label": "类型",
+            "value": "ship"
           }
         ],
         "headline": "cargo_scu: 456",
@@ -2625,6 +2817,11 @@
             "reason": "facts"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "ship_stats"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -2634,6 +2831,7 @@
         "phases": [
           "classify",
           "answer",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -2895,6 +3093,11 @@
             "reason": "prices"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "trade"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -2904,6 +3107,7 @@
         "phases": [
           "classify",
           "answer",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -3150,6 +3354,11 @@
             "reason": "prices"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "trade"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -3159,6 +3368,7 @@
         "phases": [
           "classify",
           "answer",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -3318,6 +3528,14 @@
           {
             "label": "报价",
             "value": "Area 18 TDD 8800"
+          },
+          {
+            "label": "location_type",
+            "value": "LandingZone"
+          },
+          {
+            "label": "system",
+            "value": "Stanton"
           }
         ],
         "headline": "实体: Gold",
@@ -3332,7 +3550,7 @@
           "本地快照可能过时（stale），来源: uex, sc_entity_facts；价格可能落后 Live，仅作非当前 Live 报价参考；勿把旧 game_version 当成当前 Live。"
         ]
       },
-      "answer_draft": "实体: Gold。\n- 实体: Gold\n- 类型: commodity\n- 实体: Area 18 TDD\n- 类型: terminal\n- 报价: Area 18 TDD 9500\n- 报价: Checkmate 8800\n- 报价: Area 18 TDD 9500\n- 报价: Area 18 TDD 8800\n\n版本对照 Live 4.10.3。\n注意：本地快照可能过时（stale），来源: uex, sc_entity_facts；价格可能落后 Live，仅作非当前 Live 报价参考；勿把旧 game_version 当成当前 Live。",
+      "answer_draft": "实体: Gold。\n- 实体: Gold\n- 类型: commodity\n- 实体: Area 18 TDD\n- 类型: terminal\n- 报价: Area 18 TDD 9500\n- 报价: Checkmate 8800\n- 报价: Area 18 TDD 9500\n- 报价: Area 18 TDD 8800\n- location_type: LandingZone\n- system: Stanton\n\n版本对照 Live 4.10.3。\n注意：本地快照可能过时（stale），来源: uex, sc_entity_facts；价格可能落后 Live，仅作非当前 Live 报价参考；勿把旧 game_version 当成当前 Live。",
       "audit": {
         "bound_entities": [
           {
@@ -3689,6 +3907,11 @@
             "reason": "trade"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "trade"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -3699,6 +3922,7 @@
           "classify",
           "route",
           "worker",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -3948,6 +4172,11 @@
             "reason": "prices"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "trade"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -3957,6 +4186,7 @@
         "phases": [
           "classify",
           "answer",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -4199,6 +4429,11 @@
             "reason": "prices"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "trade"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -4208,6 +4443,7 @@
         "phases": [
           "classify",
           "answer",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -4451,6 +4687,11 @@
             "reason": "prices"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "trade"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -4460,6 +4701,7 @@
         "phases": [
           "classify",
           "answer",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -4705,6 +4947,11 @@
             "reason": "prices"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "trade"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -4714,6 +4961,7 @@
         "phases": [
           "classify",
           "answer",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -4870,6 +5118,14 @@
           {
             "label": "报价",
             "value": "Area 18 TDD 8800"
+          },
+          {
+            "label": "location_type",
+            "value": "LandingZone"
+          },
+          {
+            "label": "system",
+            "value": "Stanton"
           }
         ],
         "headline": "实体: Quantanium",
@@ -4884,7 +5140,7 @@
           "本地快照可能过时（stale），来源: uex, sc_entity_facts；价格可能落后 Live，仅作非当前 Live 报价参考；勿把旧 game_version 当成当前 Live。"
         ]
       },
-      "answer_draft": "实体: Quantanium。\n- 实体: Quantanium\n- 类型: commodity\n- 实体: Area 18 TDD\n- 类型: terminal\n- 报价: Checkmate 9100\n- 报价: Area 18 TDD 8800\n- 报价: Area 18 TDD 9500\n- 报价: Area 18 TDD 8800\n\n版本对照 Live 4.10.3。\n注意：本地快照可能过时（stale），来源: uex, sc_entity_facts；价格可能落后 Live，仅作非当前 Live 报价参考；勿把旧 game_version 当成当前 Live。",
+      "answer_draft": "实体: Quantanium。\n- 实体: Quantanium\n- 类型: commodity\n- 实体: Area 18 TDD\n- 类型: terminal\n- 报价: Checkmate 9100\n- 报价: Area 18 TDD 8800\n- 报价: Area 18 TDD 9500\n- 报价: Area 18 TDD 8800\n- location_type: LandingZone\n- system: Stanton\n\n版本对照 Live 4.10.3。\n注意：本地快照可能过时（stale），来源: uex, sc_entity_facts；价格可能落后 Live，仅作非当前 Live 报价参考；勿把旧 game_version 当成当前 Live。",
       "audit": {
         "bound_entities": [
           {
@@ -5241,6 +5497,11 @@
             "reason": "trade"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "trade"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -5251,6 +5512,7 @@
           "classify",
           "route",
           "worker",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -5411,6 +5673,14 @@
           {
             "label": "报价",
             "value": "Checkmate 9100"
+          },
+          {
+            "label": "location_type",
+            "value": "Station"
+          },
+          {
+            "label": "system",
+            "value": "Pyro"
           }
         ],
         "headline": "实体: Gold",
@@ -5425,7 +5695,7 @@
           "本地快照可能过时（stale），来源: uex, sc_entity_facts；价格可能落后 Live，仅作非当前 Live 报价参考；勿把旧 game_version 当成当前 Live。"
         ]
       },
-      "answer_draft": "实体: Gold。\n- 实体: Gold\n- 类型: commodity\n- 实体: Checkmate\n- 类型: terminal\n- 报价: Area 18 TDD 9500\n- 报价: Checkmate 8800\n- 报价: Checkmate 8800\n- 报价: Checkmate 9100\n\n版本对照 Live 4.10.3。\n注意：本地快照可能过时（stale），来源: uex, sc_entity_facts；价格可能落后 Live，仅作非当前 Live 报价参考；勿把旧 game_version 当成当前 Live。",
+      "answer_draft": "实体: Gold。\n- 实体: Gold\n- 类型: commodity\n- 实体: Checkmate\n- 类型: terminal\n- 报价: Area 18 TDD 9500\n- 报价: Checkmate 8800\n- 报价: Checkmate 8800\n- 报价: Checkmate 9100\n- location_type: Station\n- system: Pyro\n\n版本对照 Live 4.10.3。\n注意：本地快照可能过时（stale），来源: uex, sc_entity_facts；价格可能落后 Live，仅作非当前 Live 报价参考；勿把旧 game_version 当成当前 Live。",
       "audit": {
         "bound_entities": [
           {
@@ -5769,6 +6039,11 @@
             "reason": "trade"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "trade"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -5779,6 +6054,7 @@
           "classify",
           "route",
           "worker",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -6041,6 +6317,11 @@
             "reason": "prices"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "trade"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -6050,6 +6331,7 @@
         "phases": [
           "classify",
           "answer",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -6295,6 +6577,11 @@
             "reason": "prices"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "trade"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -6304,6 +6591,7 @@
         "phases": [
           "classify",
           "answer",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -6460,6 +6748,14 @@
           {
             "label": "报价",
             "value": "Area 18 TDD 8800"
+          },
+          {
+            "label": "location_type",
+            "value": "LandingZone"
+          },
+          {
+            "label": "system",
+            "value": "Stanton"
           }
         ],
         "headline": "实体: Gold",
@@ -6474,7 +6770,7 @@
           "本地快照可能过时（stale），来源: uex, sc_entity_facts；价格可能落后 Live，仅作非当前 Live 报价参考；勿把旧 game_version 当成当前 Live。"
         ]
       },
-      "answer_draft": "实体: Gold。\n- 实体: Gold\n- 类型: commodity\n- 实体: Area 18 TDD\n- 类型: terminal\n- 报价: Area 18 TDD 9500\n- 报价: Checkmate 8800\n- 报价: Area 18 TDD 9500\n- 报价: Area 18 TDD 8800\n\n版本对照 Live 4.10.3。\n注意：本地快照可能过时（stale），来源: uex, sc_entity_facts；价格可能落后 Live，仅作非当前 Live 报价参考；勿把旧 game_version 当成当前 Live。",
+      "answer_draft": "实体: Gold。\n- 实体: Gold\n- 类型: commodity\n- 实体: Area 18 TDD\n- 类型: terminal\n- 报价: Area 18 TDD 9500\n- 报价: Checkmate 8800\n- 报价: Area 18 TDD 9500\n- 报价: Area 18 TDD 8800\n- location_type: LandingZone\n- system: Stanton\n\n版本对照 Live 4.10.3。\n注意：本地快照可能过时（stale），来源: uex, sc_entity_facts；价格可能落后 Live，仅作非当前 Live 报价参考；勿把旧 game_version 当成当前 Live。",
       "audit": {
         "bound_entities": [
           {
@@ -6831,6 +7127,11 @@
             "reason": "trade"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "trade"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -6841,6 +7142,7 @@
           "classify",
           "route",
           "worker",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -7090,6 +7392,11 @@
             "reason": "prices"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "trade"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -7099,6 +7406,7 @@
         "phases": [
           "classify",
           "answer",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -7255,6 +7563,10 @@
           {
             "label": "手续费",
             "value": "13500 aUEC"
+          },
+          {
+            "label": "冷却",
+            "value": "45 分钟"
           }
         ],
         "headline": "手续费: 5000–13500 aUEC",
@@ -8539,6 +8851,11 @@
             "reason": "mission_money"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "mission_money"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -8549,6 +8866,7 @@
           "classify",
           "route",
           "worker",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -9968,6 +10286,11 @@
             "reason": "mission_money"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "mission_money"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -9978,6 +10301,7 @@
           "classify",
           "route",
           "worker",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -11389,6 +11713,11 @@
             "reason": "mission_money"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "mission_money"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -11399,6 +11728,7 @@
           "classify",
           "route",
           "worker",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -12809,6 +13139,11 @@
             "reason": "mission_money"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "mission_money"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -12819,6 +13154,7 @@
           "classify",
           "route",
           "worker",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -14238,6 +14574,11 @@
             "reason": "mission_money"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "mission_money"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -14248,6 +14589,7 @@
           "classify",
           "route",
           "worker",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -14383,16 +14725,6 @@
           "needs_live_verify": false,
           "stale": false
         },
-        "next_calls": [
-          {
-            "args": {
-              "kind": "mission",
-              "limit": 10
-            },
-            "reason": "本地证据不完整（status=partial），可改用筛选工具扩大检索",
-            "tool": "sc_filter_entities"
-          }
-        ],
         "verification_ok": false
       },
       "browser": {
@@ -14437,6 +14769,11 @@
             "phase": "retry"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "mission_money"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "partial"
@@ -14448,6 +14785,7 @@
           "route",
           "worker",
           "retry",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -14597,6 +14935,22 @@
           {
             "label": "奖励",
             "value": "45000 aUEC"
+          },
+          {
+            "label": "奖励",
+            "value": "120000 aUEC"
+          },
+          {
+            "label": "奖励",
+            "value": "90000 aUEC"
+          },
+          {
+            "label": "时效",
+            "value": "2 小时"
+          },
+          {
+            "label": "时效",
+            "value": "1 小时"
           }
         ],
         "headline": "手续费: 5000–13500 aUEC；奖励: 20000–120000 aUEC",
@@ -15881,6 +16235,11 @@
             "reason": "mission_money"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "mission_money"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -15891,6 +16250,7 @@
           "classify",
           "route",
           "worker",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -17336,6 +17696,11 @@
             "reason": "mission_money"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "mission_money"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -17346,6 +17711,7 @@
           "classify",
           "route",
           "worker",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -18949,6 +19315,11 @@
             "reason": "mission_money"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "mission_money"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -18959,6 +19330,7 @@
           "classify",
           "route",
           "worker",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -19313,6 +19685,11 @@
             "reason": "mission_money"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "mission_money"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -19323,6 +19700,7 @@
           "classify",
           "route",
           "worker",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -20736,6 +21114,11 @@
             "reason": "mission_money"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "mission_money"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -20746,6 +21129,7 @@
           "classify",
           "route",
           "worker",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -22241,6 +22625,11 @@
             "reason": "mission_money"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "mission_money"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -22251,6 +22640,7 @@
           "classify",
           "route",
           "worker",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -23993,6 +24383,11 @@
             "reason": "mission_rep"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "mission_rep"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -24003,6 +24398,7 @@
           "classify",
           "route",
           "worker",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -24407,6 +24803,11 @@
             "reason": "mission_rep"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "mission_rep"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -24417,6 +24818,7 @@
           "classify",
           "route",
           "worker",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -24780,6 +25182,11 @@
             "reason": "mission_money"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "mission_money"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -24790,6 +25197,7 @@
           "classify",
           "route",
           "worker",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -26243,6 +26651,11 @@
             "reason": "mission_money"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "mission_money"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -26253,6 +26666,7 @@
           "classify",
           "route",
           "worker",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -28010,6 +28424,11 @@
             "reason": "mission_money"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "mission_money"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -28020,6 +28439,7 @@
           "classify",
           "route",
           "worker",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -28432,6 +28852,11 @@
             "reason": "mission_money"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "mission_money"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -28442,6 +28867,7 @@
           "classify",
           "route",
           "worker",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -29855,6 +30281,11 @@
             "reason": "mission_rep"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "mission_rep"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -29865,6 +30296,7 @@
           "classify",
           "route",
           "worker",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -30203,6 +30635,11 @@
             "reason": "other"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "other"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -30213,6 +30650,7 @@
           "classify",
           "route",
           "worker",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -30535,6 +30973,11 @@
             "reason": "other"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "other"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -30545,6 +30988,7 @@
           "classify",
           "route",
           "worker",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -30875,6 +31319,11 @@
             "reason": "other"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "other"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -30885,6 +31334,7 @@
           "classify",
           "route",
           "worker",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -31215,6 +31665,11 @@
             "reason": "other"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "other"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -31225,6 +31680,7 @@
           "classify",
           "route",
           "worker",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -31467,6 +31923,11 @@
             "reason": "facts"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "other"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -31476,6 +31937,7 @@
         "phases": [
           "classify",
           "answer",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -31718,6 +32180,11 @@
             "reason": "facts"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "other"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -31727,6 +32194,7 @@
         "phases": [
           "classify",
           "answer",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -32049,6 +32517,11 @@
             "reason": "other"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "other"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -32059,6 +32532,7 @@
           "classify",
           "route",
           "worker",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -32258,6 +32732,11 @@
             "reason": "facts"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "other"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -32267,6 +32746,7 @@
         "phases": [
           "classify",
           "answer",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -32382,6 +32862,11 @@
             "reason": "prices"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "trade"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -32391,6 +32876,7 @@
         "phases": [
           "classify",
           "answer",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -32521,6 +33007,11 @@
             "reason": "facts"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "other"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -32530,6 +33021,7 @@
         "phases": [
           "classify",
           "answer",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -32644,6 +33136,11 @@
             "reason": "facts"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "other"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -32653,6 +33150,7 @@
         "phases": [
           "classify",
           "answer",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -32768,6 +33266,11 @@
             "reason": "facts"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "other"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -32777,6 +33280,7 @@
         "phases": [
           "classify",
           "answer",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -32891,6 +33395,11 @@
             "reason": "facts"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "other"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -32900,6 +33409,7 @@
         "phases": [
           "classify",
           "answer",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -32984,16 +33494,6 @@
           "needs_live_verify": false,
           "stale": false
         },
-        "next_calls": [
-          {
-            "args": {
-              "kind": "mission",
-              "limit": 10
-            },
-            "reason": "本地证据不完整（status=partial），可改用筛选工具扩大检索",
-            "tool": "sc_filter_entities"
-          }
-        ],
         "verification_ok": false
       },
       "browser": {
@@ -33037,6 +33537,11 @@
             "phase": "retry"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "mission_money"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "partial"
@@ -33048,6 +33553,7 @@
           "route",
           "worker",
           "retry",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -33144,6 +33650,26 @@
           {
             "label": "manufacturer",
             "value": "Roberts Space Industries"
+          },
+          {
+            "label": "manufacturer_code",
+            "value": "RSI"
+          },
+          {
+            "label": "production_status",
+            "value": "Flight Ready"
+          },
+          {
+            "label": "size",
+            "value": "Small"
+          },
+          {
+            "label": "size_zh",
+            "value": "小"
+          },
+          {
+            "label": "type",
+            "value": "Combat"
           }
         ],
         "headline": "实体: RSI Meteor",
@@ -33153,7 +33679,7 @@
         ],
         "version": "4.10.3"
       },
-      "answer_draft": "实体: RSI Meteor。\n- 实体: RSI Meteor\n- 类型: ship\n- career: Combat\n- career_zh: 打击\n- cargo_scu: 0\n- foci: Combat\n- foci_zh: 战斗\n- manufacturer: Roberts Space Industries\n\n版本对照 Live 4.10.3。\n改装：以下为本地静态/主流对照脚手架；需要 Erkul 计算器时请先确认后再打开。",
+      "answer_draft": "实体: RSI Meteor。\n- 实体: RSI Meteor\n- 类型: ship\n- career: Combat\n- career_zh: 打击\n- cargo_scu: 0\n- foci: Combat\n- foci_zh: 战斗\n- manufacturer: Roberts Space Industries\n- manufacturer_code: RSI\n- production_status: Flight Ready\n- size: Small\n- size_zh: 小\n- type: Combat\n\n版本对照 Live 4.10.3。\n改装：以下为本地静态/主流对照脚手架；需要 Erkul 计算器时请先确认后再打开。",
       "audit": {
         "bound_entities": [
           {
@@ -33398,6 +33924,11 @@
             "reason": "loadout"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "loadout"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "awaiting_user"
@@ -33408,6 +33939,7 @@
           "classify",
           "route",
           "worker",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -33725,6 +34257,11 @@
             "phase": "retry"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "mining"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "awaiting_user"
@@ -33736,6 +34273,7 @@
           "route",
           "worker",
           "retry",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -33896,6 +34434,26 @@
           {
             "label": "manufacturer",
             "value": "Anvil Aerospace"
+          },
+          {
+            "label": "manufacturer_code",
+            "value": "ANVL"
+          },
+          {
+            "label": "production_status",
+            "value": "Flight Ready"
+          },
+          {
+            "label": "size",
+            "value": "Large"
+          },
+          {
+            "label": "size_zh",
+            "value": "大"
+          },
+          {
+            "label": "type",
+            "value": "Exploration"
           }
         ],
         "headline": "实体: Anvil Carrack",
@@ -33909,7 +34467,7 @@
           "部分工具调用失败，结论仅基于可用证据。"
         ]
       },
-      "answer_draft": "实体: Anvil Carrack。\n- 实体: Anvil Carrack\n- 类型: ship\n- career: Exploration\n- career_zh: 勘探\n- cargo_scu: 456\n- foci: Exploration, Cargo\n- foci_zh: 勘探, 运输\n- manufacturer: Anvil Aerospace\n\n版本对照 Live 4.10.3。\n注意：部分工具调用失败，结论仅基于可用证据。",
+      "answer_draft": "实体: Anvil Carrack。\n- 实体: Anvil Carrack\n- 类型: ship\n- career: Exploration\n- career_zh: 勘探\n- cargo_scu: 456\n- foci: Exploration, Cargo\n- foci_zh: 勘探, 运输\n- manufacturer: Anvil Aerospace\n- manufacturer_code: ANVL\n- production_status: Flight Ready\n- size: Large\n- size_zh: 大\n- type: Exploration\n\n版本对照 Live 4.10.3。\n注意：部分工具调用失败，结论仅基于可用证据。",
       "audit": {
         "bound_entities": [
           {
@@ -34159,6 +34717,11 @@
             "reason": "ship_buy"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "ship_buy"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "awaiting_user"
@@ -34169,6 +34732,7 @@
           "classify",
           "route",
           "worker",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -34422,6 +34986,11 @@
             "phase": "retry"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "client_help"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "awaiting_user"
@@ -34433,6 +35002,7 @@
           "route",
           "worker",
           "retry",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -34639,6 +35209,11 @@
             "phase": "retry"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "pledge_meta"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "awaiting_user"
@@ -34650,6 +35225,7 @@
           "route",
           "worker",
           "retry",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -34911,6 +35487,11 @@
             "reason": "event_guide"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "event_guide"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "awaiting_user"
@@ -34921,6 +35502,7 @@
           "classify",
           "route",
           "worker",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -35284,6 +35866,11 @@
             "phase": "retry"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "earn_meta"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "awaiting_user"
@@ -35295,6 +35882,7 @@
           "route",
           "worker",
           "retry",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -35516,6 +36104,26 @@
           {
             "label": "manufacturer",
             "value": "Roberts Space Industries"
+          },
+          {
+            "label": "manufacturer_code",
+            "value": "RSI"
+          },
+          {
+            "label": "production_status",
+            "value": "Flight Ready"
+          },
+          {
+            "label": "size",
+            "value": "Small"
+          },
+          {
+            "label": "size_zh",
+            "value": "小"
+          },
+          {
+            "label": "type",
+            "value": "Combat"
           }
         ],
         "headline": "实体: RSI Meteor",
@@ -35525,7 +36133,7 @@
         ],
         "version": "4.10.3"
       },
-      "answer_draft": "实体: RSI Meteor。\n- 实体: RSI Meteor\n- 类型: ship\n- career: Combat\n- career_zh: 打击\n- cargo_scu: 0\n- foci: Combat\n- foci_zh: 战斗\n- manufacturer: Roberts Space Industries\n\n版本对照 Live 4.10.3。\n改装：以下为本地静态/主流对照脚手架；需要 Erkul 计算器时请先确认后再打开。",
+      "answer_draft": "实体: RSI Meteor。\n- 实体: RSI Meteor\n- 类型: ship\n- career: Combat\n- career_zh: 打击\n- cargo_scu: 0\n- foci: Combat\n- foci_zh: 战斗\n- manufacturer: Roberts Space Industries\n- manufacturer_code: RSI\n- production_status: Flight Ready\n- size: Small\n- size_zh: 小\n- type: Combat\n\n版本对照 Live 4.10.3。\n改装：以下为本地静态/主流对照脚手架；需要 Erkul 计算器时请先确认后再打开。",
       "audit": {
         "bound_entities": [
           {
@@ -35778,6 +36386,11 @@
             "reason": "loadout"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "loadout"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "awaiting_user"
@@ -35788,6 +36401,7 @@
           "classify",
           "route",
           "worker",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -36074,6 +36688,11 @@
             "reason": "facts"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "other"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -36083,6 +36702,7 @@
         "phases": [
           "classify",
           "answer",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -36174,6 +36794,22 @@
           {
             "label": "cargo_scu",
             "value": "456"
+          },
+          {
+            "label": "foci",
+            "value": "Exploration, Cargo"
+          },
+          {
+            "label": "foci_zh",
+            "value": "勘探, 运输"
+          },
+          {
+            "label": "实体",
+            "value": "Anvil Carrack"
+          },
+          {
+            "label": "类型",
+            "value": "ship"
           }
         ],
         "headline": "career: Exploration",
@@ -36304,6 +36940,11 @@
             "reason": "facts"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "ship_stats"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -36313,6 +36954,7 @@
         "phases": [
           "classify",
           "answer",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -36541,6 +37183,11 @@
             "reason": "facts"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "other"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -36550,6 +37197,7 @@
         "phases": [
           "classify",
           "answer",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -36696,6 +37344,11 @@
             "reason": "live_local"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "other"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -36705,6 +37358,7 @@
         "phases": [
           "classify",
           "answer",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -36820,6 +37474,11 @@
             "reason": "live_local"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "other"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -36829,6 +37488,7 @@
         "phases": [
           "classify",
           "answer",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -36951,6 +37611,11 @@
             "reason": "data_sync"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "other"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -36960,6 +37625,7 @@
         "phases": [
           "classify",
           "answer",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -37089,6 +37755,11 @@
             "reason": "data_sync"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "other"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -37098,6 +37769,7 @@
         "phases": [
           "classify",
           "answer",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -37270,6 +37942,11 @@
             "reason": "ship_stats"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "ship_stats"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -37280,6 +37957,7 @@
           "classify",
           "route",
           "worker",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -37454,6 +38132,11 @@
             "reason": "other"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "other"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -37464,6 +38147,7 @@
           "classify",
           "route",
           "worker",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -37726,6 +38410,11 @@
             "reason": "blueprint"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "blueprint"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -37736,6 +38425,7 @@
           "classify",
           "route",
           "worker",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -37957,6 +38647,11 @@
             "reason": "mission_money"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "mission_money"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -37967,6 +38662,7 @@
           "classify",
           "route",
           "worker",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -38206,6 +38902,11 @@
             "reason": "other"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "other"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -38219,6 +38920,7 @@
           "retry",
           "route",
           "worker",
+          "followup",
           "present"
         ],
         "replan_count": 1,
@@ -38321,16 +39023,6 @@
             "sc_locations"
           ]
         },
-        "next_calls": [
-          {
-            "args": {
-              "kind": "location",
-              "limit": 10
-            },
-            "reason": "已放宽过滤槽位 system；可显式复查当前约束",
-            "tool": "sc_filter_entities"
-          }
-        ],
         "verification_ok": false
       },
       "browser": {
@@ -38431,6 +39123,11 @@
             "reason": "other"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "other"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -38444,6 +39141,7 @@
           "retry",
           "route",
           "worker",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -38681,6 +39379,11 @@
             "reason": "other"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "other"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -38691,6 +39394,7 @@
           "classify",
           "route",
           "worker",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -38867,6 +39571,26 @@
           {
             "label": "manufacturer",
             "value": "Anvil Aerospace"
+          },
+          {
+            "label": "manufacturer_code",
+            "value": "ANVL"
+          },
+          {
+            "label": "production_status",
+            "value": "Flight Ready"
+          },
+          {
+            "label": "size",
+            "value": "Large"
+          },
+          {
+            "label": "size_zh",
+            "value": "大"
+          },
+          {
+            "label": "type",
+            "value": "Exploration"
           }
         ],
         "headline": "实体: Anvil Carrack",
@@ -38876,7 +39600,7 @@
         ],
         "version": "4.10.3"
       },
-      "answer_draft": "实体: Anvil Carrack。\n- 实体: Anvil Carrack\n- 类型: ship\n- career: Exploration\n- career_zh: 勘探\n- cargo_scu: 456\n- foci: Exploration, Cargo\n- foci_zh: 勘探, 运输\n- manufacturer: Anvil Aerospace\n\n版本对照 Live 4.10.3。\n改装：以下为本地静态/主流对照脚手架；需要 Erkul 计算器时请先确认后再打开。",
+      "answer_draft": "实体: Anvil Carrack。\n- 实体: Anvil Carrack\n- 类型: ship\n- career: Exploration\n- career_zh: 勘探\n- cargo_scu: 456\n- foci: Exploration, Cargo\n- foci_zh: 勘探, 运输\n- manufacturer: Anvil Aerospace\n- manufacturer_code: ANVL\n- production_status: Flight Ready\n- size: Large\n- size_zh: 大\n- type: Exploration\n\n版本对照 Live 4.10.3。\n改装：以下为本地静态/主流对照脚手架；需要 Erkul 计算器时请先确认后再打开。",
       "audit": {
         "bound_entities": [
           {
@@ -39133,6 +39857,11 @@
             "reason": "loadout"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "loadout"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "awaiting_user"
@@ -39143,6 +39872,7 @@
           "classify",
           "route",
           "worker",
+          "followup",
           "present"
         ],
         "replan_count": 0,
@@ -39398,6 +40128,14 @@
           {
             "label": "报价",
             "value": "Checkmate 9100"
+          },
+          {
+            "label": "location_type",
+            "value": "Station"
+          },
+          {
+            "label": "system",
+            "value": "Pyro"
           }
         ],
         "headline": "实体: Gold",
@@ -39412,7 +40150,7 @@
           "本地快照可能过时（stale），来源: uex, sc_entity_facts；价格可能落后 Live，仅作非当前 Live 报价参考；勿把旧 game_version 当成当前 Live。"
         ]
       },
-      "answer_draft": "实体: Gold。\n- 实体: Gold\n- 类型: commodity\n- 实体: Checkmate\n- 类型: terminal\n- 报价: Area 18 TDD 9500\n- 报价: Checkmate 8800\n- 报价: Checkmate 8800\n- 报价: Checkmate 9100\n\n版本对照 Live 4.10.3。\n注意：本地快照可能过时（stale），来源: uex, sc_entity_facts；价格可能落后 Live，仅作非当前 Live 报价参考；勿把旧 game_version 当成当前 Live。",
+      "answer_draft": "实体: Gold。\n- 实体: Gold\n- 类型: commodity\n- 实体: Checkmate\n- 类型: terminal\n- 报价: Area 18 TDD 9500\n- 报价: Checkmate 8800\n- 报价: Checkmate 8800\n- 报价: Checkmate 9100\n- location_type: Station\n- system: Pyro\n\n版本对照 Live 4.10.3。\n注意：本地快照可能过时（stale），来源: uex, sc_entity_facts；价格可能落后 Live，仅作非当前 Live 报价参考；勿把旧 game_version 当成当前 Live。",
       "audit": {
         "bound_entities": [
           {
@@ -39756,6 +40494,11 @@
             "reason": "trade"
           },
           {
+            "decision": "auto_followup",
+            "phase": "followup",
+            "reason": "trade"
+          },
+          {
             "decision": "present",
             "phase": "present",
             "reason": "completed"
@@ -39766,6 +40509,7 @@
           "classify",
           "route",
           "worker",
+          "followup",
           "present"
         ],
         "replan_count": 0,

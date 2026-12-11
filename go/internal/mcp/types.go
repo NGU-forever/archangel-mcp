@@ -77,7 +77,11 @@ type WorkerRunIn struct {
 }
 
 type AskIn struct {
-	Question    string         `json:"question" jsonschema:"User question"`
+	Question    string         `json:"question" jsonschema:"User question (natural language)"`
+	Entities    []string       `json:"entities,omitempty" jsonschema:"Optional entity names/aliases resolved by the host. Pass 2-4 same-type entities for a comparison, or the pronoun target in multi-turn chat."`
+	Intent      string         `json:"intent,omitempty" jsonschema:"Optional high-level intent: lookup | filter | compare | trade_plan | blueprint_chain | mission_lookup | guide"`
+	Constraints map[string]any `json:"constraints,omitempty" jsonschema:"Optional structured filters/budget: min_cargo_scu, max_budget, system, manufacturer, exclude_manufacturer, career, buyable_only, exclude_illegal, round_trip"`
+	Format      string         `json:"format,omitempty" jsonschema:"Response format: markdown (default, token-efficient fact sheet) or json"`
 	Primary     string         `json:"primary,omitempty" jsonschema:"Optional primary override. Valid values: trade, trade_route, ship_stats, ship_buy, mission_rep, mission_money, blueprint, crafting, loadout, mining, bug_tip, client_help, howto, earn_meta, pledge_meta, event_guide, lore_docs, patch_live, other"`
 	Slots       map[string]any `json:"slots,omitempty" jsonschema:"Optional slot overrides"`
 	SlotsJSON   string         `json:"slots_json,omitempty" jsonschema:"Legacy JSON string form of slots"`
@@ -94,19 +98,20 @@ type QueryRelationsIn struct {
 }
 
 type FilterEntitiesIn struct {
-	Kind         string   `json:"kind" jsonschema:"ship | mission | blueprint | location"`
-	Query        string   `json:"query,omitempty" jsonschema:"Optional name substring for kind=location (absorbs sc_locations.query); also a mission keyword fallback"`
-	LocationType string   `json:"location_type,omitempty" jsonschema:"Optional location type filter for kind=location (location/terminal or LandingZone/Station/...)"`
-	Faction      string   `json:"faction,omitempty" jsonschema:"Optional faction/contractor filter for kind=mission (absorbs sc_list_missions.faction)"`
-	RankKeyword  string   `json:"rank_keyword,omitempty" jsonschema:"Optional rank/activity keyword for kind=mission (absorbs sc_list_missions.rank_keyword)"`
-	Manufacturer string   `json:"manufacturer,omitempty" jsonschema:"Manufacturer filter (ships)"`
-	System       string   `json:"system,omitempty" jsonschema:"Star system filter"`
-	Career       string   `json:"career,omitempty" jsonschema:"Career/role filter"`
-	MinCargoSCU  *float64 `json:"min_cargo_scu,omitempty" jsonschema:"Min cargo SCU (ships)"`
-	MaxPrice     *float64 `json:"max_price,omitempty" jsonschema:"Max in-game aUEC buy price / max craft seconds"`
-	BuyableOnly  bool     `json:"buyable_only,omitempty" jsonschema:"Only in-game buyable ships"`
-	SortBy       string   `json:"sort_by,omitempty" jsonschema:"cargo_scu | min_buy_price | reward_uec | craft_time"`
-	Limit        int      `json:"limit,omitempty" jsonschema:"Max rows; default 20"`
+	Kind                string   `json:"kind" jsonschema:"ship | mission | blueprint | location"`
+	Query               string   `json:"query,omitempty" jsonschema:"Optional name substring for kind=location (absorbs sc_locations.query); also a mission keyword fallback"`
+	LocationType        string   `json:"location_type,omitempty" jsonschema:"Optional location type filter for kind=location (location/terminal or LandingZone/Station/...)"`
+	Faction             string   `json:"faction,omitempty" jsonschema:"Optional faction/contractor filter for kind=mission (absorbs sc_list_missions.faction)"`
+	RankKeyword         string   `json:"rank_keyword,omitempty" jsonschema:"Optional rank/activity keyword for kind=mission (absorbs sc_list_missions.rank_keyword)"`
+	Manufacturer        string   `json:"manufacturer,omitempty" jsonschema:"Manufacturer filter (ships)"`
+	ExcludeManufacturer string   `json:"exclude_manufacturer,omitempty" jsonschema:"Exclude a manufacturer (ships)"`
+	System              string   `json:"system,omitempty" jsonschema:"Star system filter"`
+	Career              string   `json:"career,omitempty" jsonschema:"Career/role filter"`
+	MinCargoSCU         *float64 `json:"min_cargo_scu,omitempty" jsonschema:"Min cargo SCU (ships)"`
+	MaxPrice            *float64 `json:"max_price,omitempty" jsonschema:"Max in-game aUEC buy price / max craft seconds"`
+	BuyableOnly         bool     `json:"buyable_only,omitempty" jsonschema:"Only in-game buyable ships"`
+	SortBy              string   `json:"sort_by,omitempty" jsonschema:"cargo_scu | min_buy_price | reward_uec | craft_time"`
+	Limit               int      `json:"limit,omitempty" jsonschema:"Max rows; default 20"`
 }
 
 type BlueprintChainIn struct {

@@ -27,6 +27,7 @@ WorkBuddy 插件：通过 stdio MCP 接入本机《星际公民》资料库。`s
 ## 行为与限制
 
 - **只读**：所有工具只打开 SQLite 文件，不写入，也不发起网络请求。
+- **双轨入参 + 紧凑载荷**：`sc_ask` 支持 `entities` / `intent` / `constraints`，默认返回 Markdown Fact-Sheet；`format="json"` 保留旧结构，`verification_ok=true` 时不输出审计告警。
 - **数据更新不是插件更新**：重跑同步脚本后需重连或重启会话；回答会带快照对应的游戏版本。
 - **同名冲突**：本机若已用 `.mcp.json` 或 `~/.workbuddy/mcp.json` 配过 `sc-search`，先移除那些条目，否则服务名冲突会导致加载失败。
 - **快照时效**：数据不是实时 Live 值，价格/版本类问题以游戏内当前版本为准。

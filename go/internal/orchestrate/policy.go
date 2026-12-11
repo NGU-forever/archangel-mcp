@@ -117,8 +117,9 @@ var filterRelaxOrder = []string{"system", "max_price", "buyable_only", "career"}
 // filterConstraintKeys are all constraints counted when deciding whether a
 // filter has "multiple constraints" worth relaxing.
 var filterConstraintKeys = []string{
-	"min_cargo_scu", "max_price", "buyable_only", "manufacturer", "career",
-	"system", "location_type", "can_be_shared", "has_blueprint_reward",
+	"min_cargo_scu", "max_price", "buyable_only", "manufacturer",
+	"exclude_manufacturer", "career", "system", "location_type",
+	"can_be_shared", "has_blueprint_reward",
 }
 
 func tryFilterRelaxation(st *State) bool {

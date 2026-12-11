@@ -36,8 +36,10 @@ func TestAuditFilterRelaxation(t *testing.T) {
 	if res.Audit.VerificationOK {
 		t.Fatal("verification_ok must be false after a filter relaxation")
 	}
-	if !hasNextCall(res.Audit.NextCalls, "sc_filter_entities") {
-		t.Fatalf("next_calls=%+v want sc_filter_entities", res.Audit.NextCalls)
+	// v0.2: the relaxed filter result is already in evidence, so no redundant
+	// sc_filter_entities next_call is emitted.
+	if len(res.Audit.NextCalls) != 0 {
+		t.Fatalf("next_calls=%+v want empty after server-side filter relaxation", res.Audit.NextCalls)
 	}
 }
 
@@ -244,22 +246,20 @@ func TestAuditNextCallsStayWithinOrthogonalTools(t *testing.T) {
 			if rep == nil {
 				t.Fatal("audit is nil")
 			}
-			if len(rep.NextCalls) == 0 {
-				t.Fatalf("next_calls empty for %s", sample.name)
-			}
 			for _, hint := range rep.NextCalls {
 				if !whitelist[hint.Tool] {
 					t.Fatalf("next_calls tool %q is outside the orthogonal whitelist: %+v", hint.Tool, rep.NextCalls)
 				}
 			}
-			if sample.name == "relaxed_location_filter" {
-				if !hasNextCall(rep.NextCalls, "sc_filter_entities") {
-					t.Fatalf("next_calls=%+v want sc_filter_entities", rep.NextCalls)
+			switch sample.name {
+			case "ambiguous_binding":
+				if !hasNextCall(rep.NextCalls, "sc_ask") {
+					t.Fatalf("next_calls=%+v want sc_ask for ambiguity", rep.NextCalls)
 				}
-				for _, hint := range rep.NextCalls {
-					if hint.Tool == "sc_filter_entities" && hint.Args["kind"] != "location" {
-						t.Fatalf("location next_call kind=%v, want location", hint.Args["kind"])
-					}
+			case "relaxed_location_filter", "partial_location_slot":
+				// v0.2 consumes relaxed-filter/location follow-ups server-side.
+				if len(rep.NextCalls) != 0 {
+					t.Fatalf("next_calls=%+v want empty", rep.NextCalls)
 				}
 			}
 		})
@@ -271,12 +271,7 @@ func TestAuditNextCallsStayWithinOrthogonalTools(t *testing.T) {
 	if res.Audit == nil {
 		t.Fatal("audit is nil for a fact answer")
 	}
-	if len(res.Audit.NextCalls) == 0 {
-		t.Fatalf("next_calls empty: %+v", res.Audit)
-	}
-	for _, hint := range res.Audit.NextCalls {
-		if !whitelist[hint.Tool] {
-			t.Fatalf("next_calls tool %q is outside the orthogonal whitelist: %+v", hint.Tool, res.Audit.NextCalls)
-		}
+	if len(res.Audit.NextCalls) != 0 {
+		t.Fatalf("next_calls=%+v want empty after server-side relaxation", res.Audit.NextCalls)
 	}
 }

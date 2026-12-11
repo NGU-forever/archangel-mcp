@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/frankxiong/sc-search/internal/anyx"
+	"github.com/frankxiong/sc-search/internal/query"
 )
 
 type missionProjector struct{}
@@ -89,7 +90,8 @@ func (missionProjector) Project(st *State) Projection {
 	}
 }
 
-// selectMissionRows pulls the mission rows collected by sc_list_missions.
+// selectMissionRows pulls the mission rows collected by sc_list_missions and
+// folds same-template variants so one template cannot fill the whole list.
 func selectMissionRows(st *State) []map[string]any {
-	return evidenceByTool(st, "sc_list_missions")
+	return query.FoldMissionFamilies(evidenceByTool(st, "sc_list_missions"))
 }
