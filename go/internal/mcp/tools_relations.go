@@ -40,19 +40,20 @@ func registerFilterEntitiesTool(server *mcp.Server, d serverDeps) {
 			return d.requireDB()
 		}
 		data, meta, err := query.FilterEntitiesWithMeta(d.db, query.FilterEntitiesParams{
-			Kind:         input.Kind,
-			Query:        input.Query,
-			LocationType: input.LocationType,
-			Faction:      input.Faction,
-			RankKeyword:  input.RankKeyword,
-			Manufacturer: input.Manufacturer,
-			System:       input.System,
-			Career:       input.Career,
-			MinCargoSCU:  input.MinCargoSCU,
-			MaxPrice:     input.MaxPrice,
-			BuyableOnly:  input.BuyableOnly,
-			SortBy:       input.SortBy,
-			Limit:        input.Limit,
+			Kind:                input.Kind,
+			Query:               input.Query,
+			LocationType:        input.LocationType,
+			Faction:             input.Faction,
+			RankKeyword:         input.RankKeyword,
+			Manufacturer:        input.Manufacturer,
+			ExcludeManufacturer: input.ExcludeManufacturer,
+			System:              input.System,
+			Career:              input.Career,
+			MinCargoSCU:         input.MinCargoSCU,
+			MaxPrice:            input.MaxPrice,
+			BuyableOnly:         input.BuyableOnly,
+			SortBy:              input.SortBy,
+			Limit:               input.Limit,
 		})
 		if err != nil {
 			return d.envResult(errEnv(err.Error()), true)

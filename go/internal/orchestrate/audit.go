@@ -64,10 +64,6 @@ var kindSlotKeys = map[string]string{
 	"blueprint": "blueprint", "terminal": "terminal", "location": "location",
 	"mission": "mission", "dictionary_term": "query",
 }
-var filterToolArgs = map[string]struct{}{
-	"min_cargo_scu": {}, "max_price": {}, "buyable_only": {},
-	"manufacturer": {}, "career": {}, "system": {},
-}
 
 // buildAudit assembles the report after PhasePresent; nil for not_fact.
 func buildAudit(db *sql.DB, st *State) *AuditReport {
@@ -127,6 +123,14 @@ func buildBoundEntities(st *State) []EntityBindingAudit {
 	}
 	out := []EntityBindingAudit{}
 	seen := map[string]bool{}
+	// Explicit fast-track/session-focus bindings win over inferred resolve
+	// evidence so match_source stays transparent to the host.
+	if st.FocusBinding != nil {
+		addBinding(&out, seen, *st.FocusBinding)
+	}
+	for _, binding := range st.ExtraBindings {
+		addBinding(&out, seen, binding)
+	}
 	rawTerms := resolveRawTerms(st)
 	for _, ev := range st.Evidence {
 		if asString(ev["tool"]) != "sc_resolve_name" {
@@ -290,6 +294,10 @@ func hasDictionaryTerm(st *State) bool {
 }
 func priceClaimGaps(st *State) []string {
 	if st.Primary != "trade" && st.Primary != "trade_route" {
+		return nil
+	}
+	if st.Operator != nil {
+		// A deterministic trade-plan result already carries its own gaps.
 		return nil
 	}
 	commodity := anyx.First(asString(st.Slots["commodity"]), englishSearchTerm(st))

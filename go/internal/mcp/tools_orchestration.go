@@ -37,15 +37,31 @@ func registerAskTool(server *mcp.Server, d serverDeps) {
 		if trace == "" {
 			trace = "none"
 		}
-		res := orchestrate.Ask(ctx, d.db, orchestrate.AskInput{
+		format := strings.ToLower(strings.TrimSpace(input.Format))
+		if format == "" {
+			format = "markdown"
+		}
+		res := d.askEngine().Ask(ctx, orchestrate.AskInput{
 			Question:    input.Question,
+			Entities:    input.Entities,
+			Intent:      input.Intent,
+			Constraints: input.Constraints,
+			Format:      format,
 			Primary:     input.Primary,
 			Slots:       slots,
 			DetailLevel: detail,
 			TraceLevel:  trace,
 		})
-		body := buildAskBody(res, detail, trace)
-		return d.envResult(okEnv(body, map[string]any{"default_entry": "sc_ask"}), !res.OK && res.Status == "failed")
+		isErr := !res.OK && res.Status == orchestrate.StatusFailed
+		if format == "json" {
+			body := buildAskBody(res, detail, trace)
+			return d.envResult(okEnv(body, map[string]any{"default_entry": "sc_ask"}), isErr)
+		}
+		md, meta := buildAskMarkdown(res)
+		return &mcp.CallToolResult{
+			Content: []mcp.Content{&mcp.TextContent{Text: md}},
+			IsError: isErr,
+		}, meta, nil
 	})
 }
 

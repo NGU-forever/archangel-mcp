@@ -16,6 +16,9 @@ type Engine struct {
 	DB      *sql.DB
 	Invoker worker.Invoker
 	Policy  Policy
+	// Focus is the per-session entity focus stack used for pronoun follow-ups.
+	// A nil stack simply disables the feature.
+	Focus *FocusStack
 }
 
 // NewEngine builds an Engine with native worker invoker and default policy.
@@ -24,6 +27,7 @@ func NewEngine(db *sql.DB) *Engine {
 		DB:      db,
 		Invoker: worker.NewNativeInvoker(db),
 		Policy:  DefaultPolicy(),
+		Focus:   NewFocusStack(5, 15*time.Minute),
 	}
 }
 
@@ -54,13 +58,17 @@ func (e *Engine) Ask(ctx context.Context, in AskInput) AskResult {
 	}
 
 	st := &State{
-		Question:  q,
-		Primary:   strings.TrimSpace(in.Primary),
-		Slots:     map[string]any{},
-		Detail:    detail,
-		Phase:     PhaseClassify,
-		Meta:      map[string]any{},
-		startedAt: time.Now(),
+		Question:      q,
+		Primary:       strings.TrimSpace(in.Primary),
+		Slots:         map[string]any{},
+		Detail:        detail,
+		Phase:         PhaseClassify,
+		Meta:          map[string]any{},
+		InputEntities: cleanInputEntities(in.Entities),
+		InputIntent:   strings.ToLower(strings.TrimSpace(in.Intent)),
+		Constraints:   cloneSlots(in.Constraints),
+		Focus:         e.Focus,
+		startedAt:     time.Now(),
 	}
 	if in.Slots != nil {
 		for k, v := range in.Slots {
@@ -131,7 +139,7 @@ func (e *Engine) runPhase(ctx context.Context, st *State) (Phase, string, string
 			st.Evidence = evidenceFromAnswer(ev)
 		}
 		st.Meta = metaFromAnswer(ans)
-		return PhasePresent, "answer_ok", asString(ans["intent"]), nil
+		return PhaseFollowup, "answer_ok", asString(ans["intent"]), nil
 	case PhaseRoute:
 		plan, err := routePlanToMap(st.Question, st.Primary, st.Slots, st.ReplanCount)
 		if err != nil {
@@ -161,16 +169,19 @@ func (e *Engine) runPhase(ctx context.Context, st *State) (Phase, string, string
 		if semanticRetryAvailable(st) {
 			return PhaseRetry, "semantic_retry", "semantic_retry", nil
 		}
-		return PhasePresent, "worker_ok", st.Primary, nil
+		return PhaseFollowup, "worker_ok", st.Primary, nil
 	case PhaseRetry:
 		if !e.Policy.AllowRetry {
 			st.Warnings = append(st.Warnings, "retry disabled")
-			return PhasePresent, "retry_disabled", "", nil
+			return PhaseFollowup, "retry_disabled", "", nil
 		}
 		if !applyRetry(st) {
-			return PhasePresent, "retry_exhausted", st.RetryKind, nil
+			return PhaseFollowup, "retry_exhausted", st.RetryKind, nil
 		}
 		return PhaseRoute, st.RetryKind, st.Primary, nil
+	case PhaseFollowup:
+		autoFollowup(e.DB, st)
+		return PhasePresent, "auto_followup", st.Primary, nil
 	case PhasePresent:
 		attachTradeProfit(e.DB, st)
 		next := present(st)
@@ -183,6 +194,7 @@ func (e *Engine) runPhase(ctx context.Context, st *State) (Phase, string, string
 }
 
 func (e *Engine) finish(st *State, traceLevel string) AskResult {
+	rememberFocus(st)
 	phases := make([]Phase, 0, len(st.Trace))
 	for _, ev := range st.Trace {
 		phases = append(phases, ev.Phase)
@@ -296,6 +308,23 @@ func retryReason(wr map[string]any) string {
 		return "slot_retry_suggested"
 	}
 	return ""
+}
+
+func cleanInputEntities(in []string) []string {
+	seen := map[string]bool{}
+	out := []string{}
+	for _, name := range in {
+		name = strings.TrimSpace(name)
+		if name == "" || seen[strings.ToLower(name)] {
+			continue
+		}
+		seen[strings.ToLower(name)] = true
+		out = append(out, name)
+		if len(out) == 4 {
+			break
+		}
+	}
+	return out
 }
 
 // Ask is a package-level convenience wrapping NewEngine(db).Ask.

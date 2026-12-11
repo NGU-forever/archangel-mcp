@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/frankxiong/sc-search/internal/anyx"
+	"github.com/frankxiong/sc-search/internal/query"
 )
 
 // Projection is a primary-specific presentation of evidence.
@@ -24,6 +25,7 @@ type EvidenceProjector interface {
 }
 
 var projectors = []EvidenceProjector{
+	operatorProjector{},
 	missionProjector{},
 	tradeProjector{},
 	dataToolProjector{},
@@ -111,7 +113,11 @@ func hasEvidenceTool(st *State, tool string) bool {
 }
 
 // entityDisplayName renders canonical + localized names without inventing any.
+// Mission rows never lead with the internal debug_name.
 func entityDisplayName(row map[string]any) string {
+	if anyx.FirstField(row, "title", "title_zh") != "" || anyx.String(row["kind"]) == "mission" {
+		return query.MissionDisplayTitle(row)
+	}
 	name := anyx.FirstField(row, "canonical_name", "name", "title", "debug_name")
 	zh := anyx.FirstField(row, "display_zh", "zh_name", "title_zh")
 	if name == "" {

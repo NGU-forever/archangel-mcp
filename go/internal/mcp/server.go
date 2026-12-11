@@ -3,9 +3,11 @@ package mcp
 
 import (
 	"database/sql"
+	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
+	"github.com/frankxiong/sc-search/internal/orchestrate"
 	"github.com/frankxiong/sc-search/internal/query"
 )
 
@@ -37,7 +39,7 @@ func NewServerWithMode(db *sql.DB, mode ToolMode) *mcp.Server {
 		Version: "1.1.0-go",
 	}, nil)
 
-	d := serverDeps{db: db}
+	d := serverDeps{db: db, focus: orchestrate.NewFocusStack(5, 15*time.Minute)}
 	registerCoreTools(server, d)
 	if mode == ToolModeFull {
 		registerExtendedTools(server, d)
@@ -71,8 +73,19 @@ func registerExtendedTools(server *mcp.Server, d serverDeps) {
 }
 
 // serverDeps carries the shared state used by every tool registration group.
+// focus is the per-session entity focus stack for pronoun follow-ups.
 type serverDeps struct {
-	db *sql.DB
+	db    *sql.DB
+	focus *orchestrate.FocusStack
+}
+
+// askEngine builds an orchestrate engine bound to this session's focus stack.
+func (d serverDeps) askEngine() *orchestrate.Engine {
+	engine := orchestrate.NewEngine(d.db)
+	if d.focus != nil {
+		engine.Focus = d.focus
+	}
+	return engine
 }
 
 // envResult returns structured map (not JSON string) so hosts that validate

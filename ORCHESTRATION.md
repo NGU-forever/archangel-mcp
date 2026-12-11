@@ -1,6 +1,6 @@
 # SC Search — 问答编排（开发说明）
 
-> **非运行时真相源。** Agent 默认只调 **`sc_ask(question=…)`**（Go 状态机：`go/internal/orchestrate`）。分类、旁路、route/worker、最多 1 次回退、成文草稿与浏览器门禁均在服务端完成。
+> **非运行时真相源。** Agent 默认只调 **`sc_ask(question=…)`**（Go 状态机：`go/internal/orchestrate`）。v0.2 起 `sc_ask` 默认返回紧凑 **Markdown Fact-Sheet**（`format="json"` 保留旧结构），并优先消费宿主的 **`entities` / `intent` / `constraints`** 双轨参数；分类、焦点续接、route/worker、确定性补查、成文与浏览器门禁均在服务端完成。
 
 ## 权威来源
 
@@ -16,24 +16,26 @@
 ## 运行时数据流（已由 `sc_ask` 执行）
 
 ```text
-question
-  → ExtractContext       多实体分桶（ship/commodity/terminal/location/faction/
-                         blueprint/item/mission/dictionary_term）+ 约束槽位
-                         （min_cargo_scu / max_price / max_craft_seconds /
-                         buyable_only / manufacturer / career / system / side /
-                         location_type / sort_by …）+ RelCue
+question + entities/intent/constraints
+  → DualTrack            compare → CompareEntities（2~4 实体矩阵 + 差值高亮）
+                         trade_plan → PlanTradeRoutes（货舱/本金/星系/往返）
+                         filter/lookup → 直接生成 RouteDecision 与标准槽位
+  → ExtractContext       无快轨时回退正则分桶 + 约束槽位 + RelCue
+  → FocusStack           无实体代词追问（它/这艘/手续费）回填最近 5 条
+                         15 分钟 TTL，审计标记 match_source=session_focus
   → RouteClassify        Domain × QueryShape → RouteDecision
                          QueryShape: EntityLookup | AttributeFilter |
                                      RelationTraversal | CompositeChain |
                                      DictionaryOrGuide
-  → ExpandDAG            intent_tools.json 的 nodes 按 when 谓词激活；
-                         每个依赖 resolve 的节点绑定自己的 $r_<slot>
+  → ExpandDAG            intent_tools.json 的 nodes 按 when 谓词激活
   → Worker               原生工具按依赖并行执行
-  → Semantic Retry       最多 1 次 replan + 1 次 slot_retry：
-                         Filter Relaxation / chain→inbound relation /
-                         窄 kind 回落
-  → Present              filter / relation / blueprint / mission projector
-                         → answer_draft / answer_blocks
+  → Semantic Retry       最多 1 次 replan + 1 次 slot_retry
+  → AutoFollowup         词典词条自动补 EntityFacts + SearchDocs；
+                         过滤放宽不再吐重复 next_calls；
+                         地点无直属结果时沿 parent_location_id 上下扩一层
+  → Present              operator / filter / relation / blueprint / mission projector
+                         → answer_blocks（facts 上限 16，按区块配额）
+  → Markdown / JSON      format=markdown 默认：Fact-Sheet + 异常式 AUDIT_ALERTS
   → BrowserGate          wait_confirm / leave_open；MCP 不主动开浏览器
 ```
 
@@ -52,17 +54,30 @@ question
 - `nodes` 的 `when` 支持 `shapes` / `exclude_shapes` / `has_slots` /
   `has_any_slots` / `missing_slots` / `entity_kinds`；没有 `nodes` 的旧条目
   自动按 `tools` 降级兼容，19 个 `primary` 名称保持不变。
+- **双轨契约**：`AskIn.entities` 支持 1~4 个；`intent` 为
+  `lookup|filter|compare|trade_plan|blueprint_chain|mission_lookup|guide`；
+  `constraints` 直接覆盖正则结果，新增 `exclude_manufacturer` 与
+  `exclude_illegal`/`round_trip`。`compare` 与 `trade_plan` 由确定性算子一次
+  算完，不再进 worker；`filter`/`lookup` 复用标准 DAG。
+- **服务端内吞**：`audit.next_calls` 只在真实多候选实体歧义时保留（最多 2 条）；
+  词典补查、过滤放宽、地点上下级扩展已在 Go 内完成并写入证据。
+- **任务折叠**：`mission_profiles.debug_name` 不再作为主标题；同名模板按
+  `(title, contractor, reputation_rank, reward, cost, illegal)` 折叠为 1 条，
+  带 `variant_count` 与前 3 个 `sample_locations`。
+- **载荷**：`present` 的 `facts` 上限 16 并按区块配额（蓝图保留基础产出/材料
+  成本摘要/至少 5 个获取任务）；`format=markdown` 为 MCP 默认，`format=json`
+  保留旧结构；`verification_ok=true` 时不输出 `AUDIT_ALERTS`。
 
 ## 宿主验真协议（Phase 4）
 
 `sc_ask` 返回 `answer_draft` 的同时透传 `audit`。**`answer_draft` 只是草稿**，宿主必须按下列 4 步闭环处理：
 
-1. **取证**：`sc_ask(question=用户原话)`；非事实题返回 `status=not_fact` 且无 `audit`，直接自然对话。
-2. **核对 `audit`**：
+1. **取证**：`sc_ask(question=用户原话, entities=…, intent=…, constraints=…)`；非事实题返回 `status=not_fact`，直接自然对话。默认 Markdown Fact-Sheet 即可作为主视图；`format="json"` 时 `answer_draft` 只是草稿。
+2. **核对 `audit`（仅在 `⚠️ AUDIT_ALERTS` 出现时逐条处理）**：
    - `bound_entities`：`canonical_name` / `kind` 是否绑对；`ambiguous_candidates` 非空时先确认或改用精确名。
    - `filter_audit.relaxed_or_dropped`：被放宽/丢弃的槽位；回答必须显式说明，不能把放宽后的结果说成原条件命中。
    - `claim_gaps`：缺失字段 / 未收录项；对应内容禁止补数字。
-   - `next_calls`：`tool` + `args` 可直接执行，用于 1–2 次本地补查。
+   - `next_calls`：仅真实多候选实体歧义才出现，`tool` + `args` 可精确复查。
    - `verify_sources`：需要外校的站点与英文 `search_term`。
 3. **补查 / 外校**：优先按 `next_calls` 用英文标准名或明确 `slots` 本地复查；仅当存在 `claim_gaps`、`loadout`/`mining` 或用户明确要求最新实时数据时，按 `verify_sources` 的 URL + `search_term` 定向核对并遵守 BrowserGate。仅 `stale=true` 且本地已有数据时先 1 轮快答并提示快照版本，避免无谓拉长首轮耗时。
 4. **分层标注成文**：`已核实` / `快照滞后`（注明快照版本）/ `待 Live 确认`，不要把推测写成硬事实。
@@ -73,7 +88,7 @@ question
 | `filter_audit` | 请求/实际约束、`relaxed_or_dropped`、原因 | 回答里披露放宽 |
 | `claim_gaps` | 缺失字段、缺价材料、词典无属性 | 不补数字，标缺口 |
 | `freshness_gate` | `stale`、`game_version`、`stale_sources`、`needs_live_verify` | 需要时外校 |
-| `next_calls` | 可直接调用的补查建议 | 按需执行 1–2 次 |
+| `next_calls` | 仅实体歧义的精确复查建议 | 确认候选后再调 |
 | `verify_sources` | 公共站点 + 英文 `search_term` | 定向外部核对 |
 | `verification_ok` | 无放宽/缺口/歧义且不需外校 | `false` 时必须按上面处理 |
 

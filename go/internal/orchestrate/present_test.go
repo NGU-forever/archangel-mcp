@@ -653,3 +653,36 @@ func TestEvidenceFactsMissionFallback(t *testing.T) {
 		}
 	}
 }
+
+// TestCapFactBlocksKeepsBlueprintMissionTail locks the v0.2 fix for the old
+// facts[:8] truncation: the recipe head and late obtainable-task rows survive.
+func TestCapFactBlocksKeepsBlueprintMissionTail(t *testing.T) {
+	facts := []FactBlock{
+		{Label: "蓝图", Value: "Salvage Rig Blueprint"},
+		{Label: "制造时间", Value: "2 分钟"},
+		{Label: "制造材料", Value: "共 20 项；参考成本 1,234,567 aUEC"},
+	}
+	for i := 0; i < 20; i++ {
+		facts = append(facts, FactBlock{Label: "材料 M", Value: "1 SCU"})
+	}
+	facts = append(facts, FactBlock{Label: "掉落任务", Value: "Ship Heist（Bit Zeros）"})
+	capped, truncated := capFactBlocks(facts, "blueprint")
+	if !truncated {
+		t.Fatal("expected truncation flag for >16 facts")
+	}
+	if len(capped) != factsBudget {
+		t.Fatalf("capped=%d want %d", len(capped), factsBudget)
+	}
+	if capped[0].Label != "蓝图" || capped[1].Label != "制造时间" {
+		t.Fatalf("blueprint head lost: %+v", capped[:2])
+	}
+	found := false
+	for _, fact := range capped {
+		if fact.Label == "掉落任务" && strings.Contains(fact.Value, "Ship Heist") {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("late obtainable-mission fact dropped: %+v", capped)
+	}
+}

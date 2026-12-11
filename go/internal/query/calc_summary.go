@@ -232,7 +232,8 @@ func tradeUnits(cargoSCU, maxBudget, buyPrice float64) (units float64, budgetLim
 	}
 	affordable := math.Inf(1)
 	if maxBudget > 0 {
-		affordable = floor2(maxBudget / buyPrice)
+		// Whole-SCU truncation: budget can never buy a partial SCU.
+		affordable = math.Floor(maxBudget / buyPrice)
 	}
 	units = floor2(math.Min(capUnits, affordable))
 	if units < 0 {

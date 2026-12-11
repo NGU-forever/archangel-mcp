@@ -1,30 +1,29 @@
 package mcp
 
 import (
-	"fmt"
-	"strings"
-
 	"github.com/frankxiong/sc-search/internal/orchestrate"
 )
 
 var noisyEvidenceKeys = map[string]struct{}{
 	"id":                {},
 	"entity_id":         {},
-	"wiki_url":          {},
-	"description_zh":    {},
 	"body":              {},
 	"raw":               {},
 	"ingest_run_id":     {},
 	"location_id":       {},
-	"buy_shop_count":    {},
-	"foci":              {},
-	"size":              {},
-	"career":            {},
 	"price_reported_at": {},
 	"price_source":      {},
 	"matched_alias":     {},
 	"created_at":        {},
 	"updated_at":        {},
+}
+
+// exemptEvidenceKeys are only dropped when the primary's whitelist does not
+// claim them. v0.1.5 removed them unconditionally, which silently lost the
+// ship's size/career/foci and the dictionary description/wiki link.
+var exemptEvidenceKeys = map[string]bool{
+	"size": true, "size_zh": true, "career": true, "career_zh": true,
+	"foci": true, "buy_shop_count": true, "description_zh": true, "wiki_url": true,
 }
 
 const briefEvidenceMaxRows = 8
@@ -95,13 +94,9 @@ func compactDraft(res orchestrate.AskResult) string {
 	if res.Status == orchestrate.StatusNotFact {
 		return ""
 	}
-	if len(res.AnswerBlocks.Facts) > 0 && len(res.AnswerDraft) > 160 {
-		head := strings.TrimSpace(res.AnswerBlocks.Headline)
-		if head == "" {
-			head = "本地结构化结果"
-		}
-		return fmt.Sprintf("%s（详见 answer_blocks.facts 共 %d 项）", head, len(res.AnswerBlocks.Facts))
-	}
+	// Keep the projector draft: replacing it with a headline pointer dropped
+	// tail sections (blueprint materials, later mission variants) that only
+	// exist in the draft text.
 	return res.AnswerDraft
 }
 
@@ -113,6 +108,7 @@ func compactEvidence(res orchestrate.AskResult) []map[string]any {
 		return nil
 	}
 	hasBound := res.Audit != nil && len(res.Audit.BoundEntities) > 0
+	keep := evidenceKeepFor(res.Primary)
 	out := make([]map[string]any, 0, len(res.Evidence))
 	for _, ev := range res.Evidence {
 		tool, _ := ev["tool"].(string)
@@ -124,14 +120,14 @@ func compactEvidence(res orchestrate.AskResult) []map[string]any {
 			entry["error"] = errVal
 		}
 		if data, ok := ev["data"]; ok && data != nil {
-			entry["data"] = slimValue(data, 0)
+			entry["data"] = slimValue(data, 0, keep)
 		}
 		out = append(out, entry)
 	}
 	return out
 }
 
-func slimValue(v any, depth int) any {
+func slimValue(v any, depth int, keep func(string) bool) any {
 	if depth > 3 {
 		return v
 	}
@@ -143,7 +139,7 @@ func slimValue(v any, depth int) any {
 		}
 		out := make([]map[string]any, 0, n)
 		for i := 0; i < n; i++ {
-			out = append(out, slimMap(t[i], depth+1))
+			out = append(out, slimMap(t[i], depth+1, keep))
 		}
 		return out
 	case []any:
@@ -153,28 +149,55 @@ func slimValue(v any, depth int) any {
 		}
 		out := make([]any, 0, n)
 		for i := 0; i < n; i++ {
-			out = append(out, slimValue(t[i], depth+1))
+			out = append(out, slimValue(t[i], depth+1, keep))
 		}
 		return out
 	case map[string]any:
-		return slimMap(t, depth+1)
+		return slimMap(t, depth+1, keep)
 	default:
 		return v
 	}
 }
 
-func slimMap(in map[string]any, depth int) map[string]any {
+func slimMap(in map[string]any, depth int, keep func(string) bool) map[string]any {
 	out := make(map[string]any, len(in))
 	for k, v := range in {
 		if _, drop := noisyEvidenceKeys[k]; drop {
 			continue
 		}
+		if exemptEvidenceKeys[k] && (keep == nil || !keep(k)) {
+			continue
+		}
 		if v == nil || v == "" {
 			continue
 		}
-		out[k] = slimValue(v, depth)
+		if k == "description_zh" {
+			if s, ok := v.(string); ok && len([]rune(s)) > 240 {
+				v = string([]rune(s)[:240]) + "…"
+			}
+		}
+		out[k] = slimValue(v, depth, keep)
 	}
 	return out
+}
+
+// evidenceKeepFor is the per-primary whitelist for exempt evidence keys.
+func evidenceKeepFor(primary string) func(string) bool {
+	switch primary {
+	case "ship_stats", "ship_buy", "loadout", "mining":
+		return func(k string) bool {
+			switch k {
+			case "size", "size_zh", "career", "career_zh", "foci", "buy_shop_count":
+				return true
+			}
+			return false
+		}
+	case "lore_docs", "other", "dictionary_term":
+		return func(k string) bool {
+			return k == "description_zh" || k == "wiki_url"
+		}
+	}
+	return func(string) bool { return false }
 }
 
 func compactAudit(a *orchestrate.AuditReport) map[string]any {

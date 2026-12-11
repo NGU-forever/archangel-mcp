@@ -44,6 +44,7 @@ MCP 客户端启动子进程前会清掉 `DSH_*` 以及匹配 `/KEY|PASSWORD|SEC
 ## 行为与限制
 
 - **只读**：所有工具只打开 SQLite 文件，不写入，也不发起任何网络请求。
+- **默认紧凑 Markdown**：`sc_ask` 默认返回 Markdown Fact-Sheet（`format="json"` 可切回旧结构），并支持 `entities` / `intent` / `constraints` 双轨入参；`verification_ok=true` 时不输出审计告警。
 - **数据更新不是插件版本更新**：跑完同步脚本要重连或重启会话，回答里会带快照对应的游戏版本。
 - **卸载不回收**：移除插件不会删除二进制和快照，它们都在插件之外。
 - **服务名固定为 `sc-search`**：另一个 MCP 条目用同一个名字会加载失败，

@@ -24,18 +24,12 @@ func buildNextCalls(st *State, rep *AuditReport) []NextCallHint {
 	if st == nil || rep == nil {
 		return nil
 	}
+	// v0.2 rule: only a genuine multi-candidate entity ambiguity may ask the
+	// host for a second local call. Dictionary facts, relaxed filters and
+	// location expansion are all consumed server-side before present.
 	out := []NextCallHint{}
 	if b, ok := firstAmbiguousBinding(rep.BoundEntities); ok {
 		out = append(out, ambiguousNextCall(st, b))
-	}
-	if len(rep.FilterAudit.RelaxedOrDropped) > 0 {
-		out = append(out, filterNextCall(st, rep.FilterAudit))
-	}
-	if b, ok := firstDictionaryBinding(rep.BoundEntities); ok {
-		out = append(out, dictionaryNextCall(b))
-	}
-	if st.Status == StatusPartial && len(out) < 2 {
-		out = append(out, partialNextCall(st))
 	}
 	return uniqueHints(whitelistedHints(out), 2)
 }
@@ -55,15 +49,6 @@ func whitelistedHints(in []NextCallHint) []NextCallHint {
 func firstAmbiguousBinding(bs []EntityBindingAudit) (EntityBindingAudit, bool) {
 	for _, b := range bs {
 		if len(b.AmbiguousCandidates) > 0 {
-			return b, true
-		}
-	}
-	return EntityBindingAudit{}, false
-}
-
-func firstDictionaryBinding(bs []EntityBindingAudit) (EntityBindingAudit, bool) {
-	for _, b := range bs {
-		if b.Kind == "dictionary_term" {
 			return b, true
 		}
 	}
@@ -95,46 +80,6 @@ func ambiguousNextCall(st *State, b EntityBindingAudit) NextCallHint {
 			"slots": map[string]any{slotKey: candidate},
 		},
 		Reason: "实体存在歧义：已绑定 " + b.CanonicalName + "，可改用候选 " + candidate + " 精确复查",
-	}
-}
-
-func filterNextCall(st *State, fa FilterAudit) NextCallHint {
-	args := map[string]any{"kind": filterKindForPrimary(st.Primary), "limit": 10}
-	for key, val := range fa.AppliedConstraints {
-		if _, ok := filterToolArgs[key]; ok {
-			args[key] = val
-		}
-	}
-	return NextCallHint{
-		Tool: "sc_filter_entities", Args: args,
-		Reason: "已放宽过滤槽位 " + strings.Join(fa.RelaxedOrDropped, ", ") + "；可显式复查当前约束",
-	}
-}
-
-func dictionaryNextCall(b EntityBindingAudit) NextCallHint {
-	return NextCallHint{
-		Tool:   "sc_entity_facts",
-		Args:   map[string]any{"name_or_id": b.CanonicalName},
-		Reason: "词典词条缺少静态属性，尝试实体事实查询确认是否有结构化条目",
-	}
-}
-
-func partialNextCall(st *State) NextCallHint {
-	term := englishSearchTerm(st)
-	if term != "" {
-		return NextCallHint{
-			Tool: "sc_ask",
-			Args: map[string]any{
-				"question": st.Question, "primary": st.Primary,
-				"slots": map[string]any{primarySlotKey(st.Primary): term},
-			},
-			Reason: "本地证据不完整（status=partial），用英文标准名复查一次",
-		}
-	}
-	return NextCallHint{
-		Tool:   "sc_filter_entities",
-		Args:   map[string]any{"kind": filterKindForPrimary(st.Primary), "limit": 10},
-		Reason: "本地证据不完整（status=partial），可改用筛选工具扩大检索",
 	}
 }
 
@@ -209,30 +154,4 @@ func englishSearchTerm(st *State) string {
 		}
 	}
 	return ""
-}
-
-func primarySlotKey(primary string) string {
-	switch primary {
-	case "trade", "trade_route":
-		return "commodity"
-	case "ship_stats", "ship_buy", "loadout", "mining":
-		return "ship"
-	case "mission_rep", "mission_money":
-		return "faction"
-	case "blueprint", "crafting":
-		return "blueprint"
-	}
-	return "item"
-}
-
-func filterKindForPrimary(primary string) string {
-	switch primary {
-	case "ship_stats", "ship_buy", "loadout", "mining":
-		return "ship"
-	case "blueprint", "crafting":
-		return "blueprint"
-	case "mission_rep", "mission_money":
-		return "mission"
-	}
-	return "location"
 }

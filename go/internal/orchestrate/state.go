@@ -15,6 +15,7 @@ const (
 	PhaseRoute     Phase = "route"
 	PhaseWorker    Phase = "worker"
 	PhaseRetry     Phase = "retry"
+	PhaseFollowup  Phase = "followup"
 	PhasePresent   Phase = "present"
 	PhaseAwaitUser Phase = "await_user"
 	PhaseDone      Phase = "done"
@@ -31,9 +32,15 @@ const (
 	StatusNotFact = "not_fact"
 )
 
-// AskInput is the public sc_ask request.
+// AskInput is the public sc_ask request. The Entity/Intent/Constraints/Format
+// fields are the v0.2 dual-track fast path; existing Question/Primary/Slots
+// callers keep working unchanged.
 type AskInput struct {
 	Question    string
+	Entities    []string
+	Intent      string
+	Constraints map[string]any
+	Format      string
 	Primary     string
 	Slots       map[string]any
 	DetailLevel string
@@ -160,6 +167,17 @@ type State struct {
 	SlotRetryCount int
 	RetryKind      string // replan | slot_retry | ""
 	Trace          []TraceEvent
+
+	// v0.2 dual-track / session focus state.
+	InputEntities []string
+	InputIntent   string
+	Constraints   map[string]any
+	Focus         *FocusStack
+	FocusBinding  *EntityBindingAudit
+	ExtraBindings []EntityBindingAudit
+	Operator      *OperatorResult
+	ScopeExpanded bool
+	FollowupNotes []string
 
 	// Audit tracking: constraints captured before any relaxation plus the
 	// slots the retry policy actually removed.

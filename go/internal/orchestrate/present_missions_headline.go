@@ -5,14 +5,12 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/frankxiong/sc-search/internal/anyx"
+	"github.com/frankxiong/sc-search/internal/query"
 )
 
 func missionTitle(row map[string]any) string {
-	if t := anyx.FirstField(row, "title"); t != "" {
-		return t
-	}
-	return anyx.FirstField(row, "canonical_name")
+	// v0.2: player-facing title only; the internal debug_name never leads.
+	return query.MissionDisplayTitle(row)
 }
 
 func cleanMissionTitle(title string) string {

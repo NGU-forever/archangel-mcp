@@ -162,7 +162,7 @@ func toolArgs(t *testing.T, session *sdk.ClientSession, names []string) map[stri
 		"sc_locations":       map[string]any{"limit": 5},
 		"sc_data_freshness":  map[string]any{},
 		"sc_intents":         map[string]any{},
-		"sc_ask":             map[string]any{"question": "卡拉克货舱多大"},
+		"sc_ask":             map[string]any{"question": "卡拉克货舱多大", "format": "json"},
 		"sc_route":           map[string]any{"question": "卡拉克货舱多大", "primary": "ship_stats"},
 		"sc_answer":          map[string]any{"question": "卡拉克货舱多大"},
 		"sc_query_plan":      map[string]any{"question": "卡拉克货舱多大"},
@@ -509,7 +509,7 @@ func TestServerNilDB(t *testing.T) {
 		"sc_list_missions":   map[string]any{},
 		"sc_locations":       map[string]any{},
 		"sc_data_freshness":  map[string]any{},
-		"sc_ask":             map[string]any{"question": "卡拉克货舱多大"},
+		"sc_ask":             map[string]any{"question": "卡拉克货舱多大", "format": "json"},
 		"sc_worker_run":      map[string]any{"plan": map[string]any{"primary": "other", "question": "x", "calls": []any{}}},
 		"sc_answer":          map[string]any{"question": "卡拉克货舱多大"},
 		"sc_query_plan":      map[string]any{"question": "卡拉克货舱多大"},
@@ -552,7 +552,7 @@ func TestServerNilDB(t *testing.T) {
 func TestAskToolReturnsAudit(t *testing.T) {
 	query.SetGuidesRoot(testfixture.Root(t))
 	session := connectDefaultServer(t, testfixture.New(t))
-	_, env := callTool(t, session, "sc_ask", map[string]any{"question": "卡拉克货舱多大"})
+	_, env := callTool(t, session, "sc_ask", map[string]any{"question": "卡拉克货舱多大", "format": "json"})
 	data, _ := env["data"].(map[string]any)
 	audit, ok := data["audit"].(map[string]any)
 	if !ok {
@@ -561,7 +561,7 @@ func TestAskToolReturnsAudit(t *testing.T) {
 	if _, ok := audit["verification_ok"]; !ok {
 		t.Fatalf("audit missing verification_ok: %v", audit)
 	}
-	_, env = callTool(t, session, "sc_ask", map[string]any{"question": "你好"})
+	_, env = callTool(t, session, "sc_ask", map[string]any{"question": "你好", "format": "json"})
 	data, _ = env["data"].(map[string]any)
 	if data["status"] != "not_fact" {
 		t.Fatalf("status=%v want not_fact", data["status"])
@@ -575,7 +575,7 @@ func TestAskToolBriefSlimsRedundantPayload(t *testing.T) {
 	query.SetGuidesRoot(testfixture.Root(t))
 	session := connectDefaultServer(t, testfixture.New(t))
 	_, briefEnv := callTool(t, session, "sc_ask", map[string]any{
-		"question": "货舱 100 SCU 以上且游戏内能买到的运输船",
+		"question": "货舱 100 SCU 以上且游戏内能买到的运输船", "format": "json",
 	})
 	briefData, _ := briefEnv["data"].(map[string]any)
 	if _, hasTrace := briefData["trace"]; hasTrace {
@@ -586,6 +586,7 @@ func TestAskToolBriefSlimsRedundantPayload(t *testing.T) {
 	}
 	_, fullEnv := callTool(t, session, "sc_ask", map[string]any{
 		"question":     "货舱 100 SCU 以上且游戏内能买到的运输船",
+		"format":       "json",
 		"detail_level": "full",
 		"trace_level":  "compact",
 	})

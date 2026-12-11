@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/frankxiong/sc-search/internal/anyx"
+	"github.com/frankxiong/sc-search/internal/query"
 )
 
 func present(st *State) Phase {
@@ -32,8 +33,11 @@ func buildBlocks(st *State) {
 	if !hasProj {
 		facts = append(facts, evidenceFacts(st)...)
 	}
-	if len(facts) > 8 {
-		facts = facts[:8]
+	total := len(facts)
+	facts, truncated := capFactBlocks(facts, st.Primary)
+	if truncated {
+		st.Meta["facts_truncated"] = true
+		st.Meta["facts_total"] = total
 	}
 	blocks.Facts = facts
 	setBlockHeadline(st, &blocks, facts)
@@ -41,6 +45,58 @@ func buildBlocks(st *State) {
 	st.Blocks = blocks
 	st.Missing = blocks.Missing
 	st.Warnings = blocks.Warnings
+}
+
+// factsBudget replaces the old one-size-fits-all facts[:8]. The hard ceiling is
+// still small enough for the brief payload, while blueprint answers keep the
+// recipe/cost summary and at least five obtainable missions before tail rows.
+const factsBudget = 16
+
+func capFactBlocks(facts []FactBlock, primary string) ([]FactBlock, bool) {
+	if len(facts) <= factsBudget {
+		return facts, false
+	}
+	if primary != "blueprint" && primary != "crafting" {
+		return facts[:factsBudget], true
+	}
+	out := make([]FactBlock, 0, factsBudget)
+	used := make([]bool, len(facts))
+	add := func(i int) bool {
+		if used[i] || len(out) >= factsBudget {
+			return false
+		}
+		used[i] = true
+		out = append(out, facts[i])
+		return true
+	}
+	// 1) Head facts: blueprint/time/pool/recipe cost summary.
+	for i := 0; i < len(facts) && len(out) < 6; i++ {
+		if isBlueprintHeadFact(facts[i]) {
+			add(i)
+		}
+	}
+	// 2) All obtainable-mission facts (up to the 5-row contract).
+	missionAdded := 0
+	for i := 0; i < len(facts) && missionAdded < 5; i++ {
+		if isMissionFact(facts[i]) && add(i) {
+			missionAdded++
+		}
+	}
+	// 3) Fill the remaining budget in original order.
+	for i := 0; i < len(facts) && len(out) < factsBudget; i++ {
+		add(i)
+	}
+	return out, true
+}
+
+func isBlueprintHeadFact(f FactBlock) bool {
+	label := f.Label
+	return label == "蓝图" || label == "制造时间" || label == "获取池" ||
+		label == "制造材料" || label == "材料成本" || strings.HasPrefix(label, "材料")
+}
+
+func isMissionFact(f FactBlock) bool {
+	return f.Label == "掉落任务" || f.Label == "任务" || strings.HasPrefix(f.Label, "获取任务")
 }
 
 // newAnswerBlocks seeds the generic block envelope (version, warnings, sources).
@@ -259,11 +315,11 @@ func blueprintFallbackFacts(raw any) []FactBlock {
 
 func missionFallbackFacts(raw any) []FactBlock {
 	facts := []FactBlock{}
-	for i, row := range anyx.Maps(raw) {
+	for i, row := range query.FoldMissionFamilies(anyx.Maps(raw)) {
 		if i >= 5 {
 			break
 		}
-		name := anyx.FirstField(row, "title", "canonical_name", "debug_name")
+		name := query.MissionDisplayTitle(row)
 		if name == "" {
 			continue
 		}

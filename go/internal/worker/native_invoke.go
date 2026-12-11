@@ -203,19 +203,21 @@ func nativeQueryRelations(db *sql.DB, args map[string]any) (map[string]any, bool
 func nativeFilterEntities(db *sql.DB, args map[string]any) (map[string]any, bool) {
 	kind, _ := args["kind"].(string)
 	manufacturer, _ := args["manufacturer"].(string)
+	excludeManufacturer, _ := args["exclude_manufacturer"].(string)
 	system, _ := args["system"].(string)
 	career, _ := args["career"].(string)
 	sortBy, _ := args["sort_by"].(string)
 	data, err := query.FilterEntities(db, query.FilterEntitiesParams{
-		Kind:         kind,
-		Manufacturer: manufacturer,
-		System:       system,
-		Career:       career,
-		MinCargoSCU:  argFloatPtr(args["min_cargo_scu"]),
-		MaxPrice:     argFloatPtr(args["max_price"]),
-		BuyableOnly:  argBool(args["buyable_only"], false),
-		SortBy:       sortBy,
-		Limit:        argInt(args["limit"], 20),
+		Kind:                kind,
+		Manufacturer:        manufacturer,
+		ExcludeManufacturer: excludeManufacturer,
+		System:              system,
+		Career:              career,
+		MinCargoSCU:         argFloatPtr(args["min_cargo_scu"]),
+		MaxPrice:            argFloatPtr(args["max_price"]),
+		BuyableOnly:         argBool(args["buyable_only"], false),
+		SortBy:              sortBy,
+		Limit:               argInt(args["limit"], 20),
 	})
 	if err != nil {
 		return errEnv(err), true

@@ -216,7 +216,7 @@ func argsForFilterEntities(slots map[string]any) map[string]any {
 		kind = "ship"
 	}
 	args := map[string]any{"kind": kind}
-	for _, key := range []string{"manufacturer", "career", "system", "sort_by"} {
+	for _, key := range []string{"manufacturer", "exclude_manufacturer", "career", "system", "sort_by"} {
 		if v := anyx.String(slots[key]); v != "" {
 			args[key] = v
 		}

@@ -139,19 +139,20 @@ func queryRelationsForID(db *sql.DB, entityID int64, relType, direction string, 
 
 // FilterEntitiesParams is the multi-criteria entity filter.
 type FilterEntitiesParams struct {
-	Kind         string
-	Query        string
-	LocationType string
-	Faction      string
-	RankKeyword  string
-	Manufacturer string
-	System       string
-	Career       string
-	MinCargoSCU  *float64
-	MaxPrice     *float64
-	BuyableOnly  bool
-	SortBy       string
-	Limit        int
+	Kind                string
+	Query               string
+	LocationType        string
+	Faction             string
+	RankKeyword         string
+	Manufacturer        string
+	ExcludeManufacturer string
+	System              string
+	Career              string
+	MinCargoSCU         *float64
+	MaxPrice            *float64
+	BuyableOnly         bool
+	SortBy              string
+	Limit               int
 }
 
 // FilterEntities answers attribute questions ("cargo > 100 SCU and buyable")
@@ -161,35 +162,16 @@ func FilterEntities(db *sql.DB, p FilterEntitiesParams) ([]map[string]any, error
 	return rows, err
 }
 
-// careerFilterTerms expands a normalized career family into every label the
-// profile writers may store. The live DB records cargo ships as "Transporter"
-// while the extractor normalizes 运输/货船 to "Cargo", so a naive LIKE misses
-// the whole family.
-func careerFilterTerms(career string) []string {
-	switch strings.ToLower(strings.TrimSpace(career)) {
-	case "cargo":
-		return []string{"Cargo", "Transporter", "Transport", "Freight", "Hauling"}
-	default:
-		return []string{career}
-	}
-}
-
-// careerWhere builds the OR-ed career/foci predicate for ship filters.
-func careerWhere(args []any, terms []string, careerCol, fociCol string) (string, []any) {
-	ors := make([]string, 0, len(terms))
-	for _, term := range terms {
-		ors = append(ors, "COALESCE("+careerCol+", '') LIKE ? COLLATE NOCASE OR COALESCE("+fociCol+", '') LIKE ? COLLATE NOCASE")
-		args = append(args, "%"+term+"%", "%"+term+"%")
-	}
-	return " AND (" + strings.Join(ors, " OR ") + ")", args
-}
-
 func filterShipsFromProfiles(db *sql.DB, p FilterEntitiesParams) ([]map[string]any, error) {
 	where := " WHERE 1 = 1"
 	args := []any{}
 	if p.Manufacturer != "" {
 		where += " AND sp.manufacturer LIKE ? COLLATE NOCASE"
 		args = append(args, "%"+p.Manufacturer+"%")
+	}
+	if p.ExcludeManufacturer != "" {
+		where += " AND COALESCE(sp.manufacturer, '') NOT LIKE ? COLLATE NOCASE"
+		args = append(args, "%"+p.ExcludeManufacturer+"%")
 	}
 	if p.Career != "" {
 		var careerSQL string
@@ -241,6 +223,10 @@ func filterShipsFromFacts(db *sql.DB, p FilterEntitiesParams) ([]map[string]any,
 	if p.Manufacturer != "" {
 		where += " AND EXISTS (SELECT 1 FROM facts f WHERE f.entity_id = e.id AND f.key = 'manufacturer' AND f.value_text LIKE ? COLLATE NOCASE)"
 		args = append(args, "%"+p.Manufacturer+"%")
+	}
+	if p.ExcludeManufacturer != "" {
+		where += " AND NOT EXISTS (SELECT 1 FROM facts f WHERE f.entity_id = e.id AND f.key = 'manufacturer' AND f.value_text LIKE ? COLLATE NOCASE)"
+		args = append(args, "%"+p.ExcludeManufacturer+"%")
 	}
 	if p.Career != "" {
 		terms := careerFilterTerms(p.Career)
