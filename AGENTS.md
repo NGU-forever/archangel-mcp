@@ -19,7 +19,7 @@ browser.wait_confirm=true 时先征得用户确认。
 
 - `sc_filter_entities` 已无损吸收 `sc_locations` 与 `sc_list_missions`：`kind="location"` 支持 `query` / `location_type` / `system`；`kind="mission"` 支持 `faction` / `rank_keyword` / `system`（`query` 可作任务关键字兜底）；船只仍支持 `min_cargo_scu` / `manufacturer` / `max_price` / `career` / `buyable_only`。任务结果 `meta` 透传 `total` / `truncated` / `limit`。
 - `sc_best_prices` 已无损吸收 `sc_terminal_prices`：`commodity` 与 `terminal` 至少填一个；只填 `terminal` 列该终端货架（买卖全列），两者都填做「某货在某终端」交叉比价，可继续附带 `cargo_scu` / `max_budget` 计算 `meta.trade_profit`。两者都为空返回 `isError=true`。
-- 调试需要旧细粒度工具时，用 `SC_MCP_TOOLS=full` 或 `./go/sc-search mcp --tools=full` 启动 17 工具全量模式；默认不要建议用户手拼 DAG。
+- 调试需要旧细粒度工具时，用 `SC_MCP_TOOLS=full` 或 `./go/sc-search mcp --tools=full` 启动 17 个调试工具（另含可选 `sc_remember`）；`SC_MCP_TOOLS=memory` 只在默认 5 工具上叠加 `sc_remember`。默认不要建议用户手拼 DAG。
 
 ### 验真闭环（事实题 4 步，`sc_ask` 返回后必走）
 
@@ -49,7 +49,7 @@ browser.wait_confirm=true 时先征得用户确认。
 ### 公共 / 私有边界
 
 - **公共（随仓库 / Release 分发）**：`SOURCES.md`、`data/community_guides.json`、`data/sc_knowledge.sqlite`。`SOURCES.md` 由 `ingest sync sources` 解析进 `verify_sources` 表，可整库覆盖升级。
-- **私有（仅本机）**：`TIPS.md`（`.gitignore` 已排除，不进 Release 库）、个人俗称与客户端配置。运行时按 `mtime` 热加载，只注入个人提示，不写入公共库。
+- **私有（仅本机）**：`TIPS.md`（`.gitignore` 已排除，不进 Release 库）、`user_aliases.json`、个人俗称与客户端配置。运行时按 `mtime` 热加载，只注入个人提示，不写入公共库；有终端能力时用 `sc-search remember alias|tip` 写入，纯对话宿主可开 `SC_MCP_ENABLE_REMEMBER=1` 使用 `sc_remember`。
 - 不要把私有 TIPS 内容写进 `SOURCES.md`、`community_guides.json` 或公共 SQLite；也不要把公共库数值写死进 `TIPS.md` 当作权威。
 
 成文原则（事实严、方案放开）：

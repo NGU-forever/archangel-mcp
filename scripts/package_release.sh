@@ -164,12 +164,28 @@ SC Search ${VERSION} (${TARGET_LABEL}, ${GOOS_T}/${GOARCH_T})
 然后在客户端重载 MCP。查实时物价可选填 config/.env 的 UEX_API_TOKEN 后再 sync。
 EOF
 
+# Hard privacy/cold-hot boundary: never ship private memory or the mutable
+# price overlay. The Release zip must stay reproducible and leak-free.
+rm -f \
+  "$STAGE/data/market_overlay.json.gz" \
+  "$STAGE/data/market_overlay.json.gz.tmp" \
+  "$STAGE/data/market_overlay.manifest.json" \
+  "$STAGE/data/user_aliases.json" \
+  "$STAGE/data/TIPS.md" \
+  "$STAGE/user_aliases.json" \
+  "$STAGE/TIPS.md"
+
 mkdir -p "$OUT_DIR"
 ZIP="$OUT_DIR/sc-search-${VERSION}-${TARGET_LABEL}.zip"
 rm -f "$ZIP"
 (
   cd "$(dirname "$STAGE")"
-  zip -qr "$ZIP" "$(basename "$STAGE")"
+  zip -qr "$ZIP" "$(basename "$STAGE")" \
+    -x "*/market_overlay.json.gz" \
+    -x "*/market_overlay.json.gz.tmp" \
+    -x "*/market_overlay.manifest.json" \
+    -x "*/user_aliases.json" \
+    -x "*/TIPS.md"
 )
 
 echo "==> $ZIP"

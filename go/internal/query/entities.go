@@ -307,6 +307,11 @@ func loadPriceSummary(db *sql.DB, entityID int64, kind string) (map[string]any, 
 	if err != nil {
 		return nil, err
 	}
+	if snap := overlayActive(db); snap != nil {
+		if ovRows := overlayEntityPriceRows(snap, entityID); len(ovRows) > 0 {
+			items = ovRows
+		}
+	}
 	if len(items) == 0 {
 		return nil, nil
 	}

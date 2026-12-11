@@ -6,6 +6,7 @@ import (
 	"unicode"
 
 	"github.com/frankxiong/sc-search/internal/anyx"
+	"github.com/frankxiong/sc-search/internal/memory"
 )
 
 var kindRank = map[string]int{
@@ -35,6 +36,13 @@ func ResolveNameByKinds(db Queryer, text string, kinds []string) ([]map[string]a
 	q := strings.TrimSpace(text)
 	if q == "" {
 		return []map[string]any{}, nil
+	}
+	// 0) user-private aliases have the highest priority; a hit binds directly
+	// to the canonical target and is tagged match_source=user_alias.
+	if rows, err := resolveUserAliasRows(db, q, kinds); err != nil {
+		return nil, err
+	} else if len(rows) > 0 {
+		return rows, nil
 	}
 	kindSQL, kindArgs := kindFilter("e.kind", kinds)
 	base := `
@@ -141,10 +149,75 @@ func ResolveNameByKinds(db Queryer, text string, kinds []string) ([]map[string]a
 	}
 
 	// 5) bilingual dictionary fallback (equipment not in the canonical graph).
+	return dictionaryOrEmpty(db, q)
+}
+
+// dictionaryOrEmpty keeps the legacy "dictionary miss is an empty list, not an
+// error" behavior in one place.
+func dictionaryOrEmpty(db Queryer, q string) ([]map[string]any, error) {
 	if dict, err := resolveDictionary(db, q); err == nil && len(dict) > 0 {
 		return dict, nil
 	}
 	return []map[string]any{}, nil
+}
+
+// resolveUserAliasRows turns private alias hits into canonical entity rows.
+// Targets are canonical names validated at write time, so this only needs an
+// exact canonical lookup instead of the full fallback cascade.
+func resolveUserAliasRows(db Queryer, q string, kinds []string) ([]map[string]any, error) {
+	matches := memory.MatchUserAliases(q, kinds)
+	if len(matches) == 0 {
+		// Natural-language questions embed the alias inside other words.
+		matches = memory.MatchUserAliasesContained(q, kinds)
+	}
+	if len(matches) == 0 {
+		return nil, nil
+	}
+	out := []map[string]any{}
+	seen := map[int64]bool{}
+	for _, ua := range matches {
+		targetKinds := kinds
+		if len(targetKinds) == 0 && ua.Kind != "" {
+			targetKinds = []string{ua.Kind}
+		}
+		kindSQL, kindArgs := kindFilter("e.kind", targetKinds)
+		args := append([]any{ua.Target}, kindArgs...)
+		rows, err := db.Query(`
+			SELECT DISTINCT e.id, e.kind, e.canonical_name,
+			       COALESCE(e.display_zh, '') AS display_zh,
+			       e.slug, e.uuid, e.game_version,
+			       COALESCE(e.primary_source, '') AS primary_source,
+			       'user_alias' AS sources
+			FROM entities e
+			WHERE e.canonical_name = ? COLLATE NOCASE`+kindSQL+`
+			LIMIT 25`, args...)
+		if err != nil {
+			return nil, err
+		}
+		items, err := scanMaps(rows)
+		rows.Close()
+		if err != nil {
+			return nil, err
+		}
+		for _, row := range items {
+			id := asInt64(row["id"])
+			if id == 0 || seen[id] {
+				continue
+			}
+			seen[id] = true
+			row["matched_alias"] = ua.Alias
+			row["matched_lang"] = anyx.First(ua.Lang, "zh")
+			row["match_rank"] = 0
+			row["is_ambiguous"] = 0
+			row["match_source"] = "user_alias"
+			row["user_alias"] = true
+			out = append(out, row)
+		}
+	}
+	if len(out) == 0 {
+		return nil, nil
+	}
+	return rankResolveRows(out, 50), nil
 }
 
 func normalizeQueryKey(raw string) string {

@@ -4,8 +4,11 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"os"
+	"path/filepath"
 	"testing"
 
+	"github.com/frankxiong/sc-search/internal/memory"
 	"github.com/frankxiong/sc-search/internal/query"
 	"github.com/frankxiong/sc-search/internal/testfixture"
 )
@@ -74,6 +77,67 @@ func TestAuditAmbiguousCandidates(t *testing.T) {
 	}
 	if !hasNextCall(rep.NextCalls, "sc_ask") {
 		t.Fatalf("next_calls=%+v want sc_ask retry", rep.NextCalls)
+	}
+}
+
+// TestAskAuditTagsUserAliasMatchSource checks the full Ask pipeline, not just
+// the audit projection: a private alias must bind the ship and be tagged.
+func TestAskAuditTagsUserAliasMatchSource(t *testing.T) {
+	conn := testfixture.New(t)
+	path := filepath.Join(t.TempDir(), "user_aliases.json")
+	if err := os.WriteFile(path, []byte(`[{"alias":"大北极星","target":"Anvil Carrack","kind":"ship","lang":"zh"}]`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("SC_SEARCH_USER_ALIASES", path)
+	memory.ResetUserAliasesCache()
+	t.Cleanup(memory.ResetUserAliasesCache)
+
+	res := NewEngine(conn).Ask(context.Background(), AskInput{
+		Question: "大北极星货舱多大", TraceLevel: "full",
+	})
+	if res.Audit == nil {
+		t.Fatalf("audit is nil: ok=%v status=%s", res.OK, res.Status)
+	}
+	found := false
+	for _, binding := range res.Audit.BoundEntities {
+		if binding.CanonicalName != "Anvil Carrack" {
+			continue
+		}
+		found = true
+		if binding.MatchSource != "user_alias" {
+			t.Fatalf("binding=%+v want match_source=user_alias evidence=%+v slots=%+v", binding, res.Evidence, res.Slots)
+		}
+	}
+	if !found {
+		t.Fatalf("bound_entities=%+v missing Anvil Carrack (primary=%s status=%s path=%s slots=%+v evidence=%+v draft=%s)",
+			res.Audit.BoundEntities, res.Primary, res.Status, res.Path, res.Slots, res.Evidence, res.AnswerDraft)
+	}
+}
+
+// TestAuditPreservesUserAliasMatchSource keeps the private-memory binding
+// provenance visible to hosts instead of rewriting it to sc_resolve_name.
+func TestAuditPreservesUserAliasMatchSource(t *testing.T) {
+	conn := testfixture.New(t)
+	st := &State{
+		Question: "大北极星货舱多大",
+		Primary:  "ship_stats",
+		Status:   StatusCompleted,
+		Slots:    map[string]any{"ship": "大北极星"},
+		Meta:     map[string]any{"as_of": "4.10.3"},
+		Evidence: []map[string]any{{
+			"id": "r1", "tool": "sc_resolve_name", "ok": true,
+			"data": []map[string]any{{
+				"canonical_name": "Anvil Carrack", "kind": "ship",
+				"matched_alias": "大北极星", "match_source": "user_alias",
+			}},
+		}},
+	}
+	rep := buildAudit(conn, st)
+	if len(rep.BoundEntities) == 0 {
+		t.Fatal("bound_entities is empty")
+	}
+	if rep.BoundEntities[0].MatchSource != "user_alias" {
+		t.Fatalf("match_source=%q want user_alias", rep.BoundEntities[0].MatchSource)
 	}
 }
 

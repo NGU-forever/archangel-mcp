@@ -31,6 +31,9 @@ func entityBrief(m map[string]any) map[string]any {
 			brief["zh"] = alias
 		}
 	}
+	if source := anyx.String(m["match_source"]); source != "" {
+		brief["match_source"] = source
+	}
 	return brief
 }
 
