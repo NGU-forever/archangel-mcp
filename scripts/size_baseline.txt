@@ -5,29 +5,3 @@
 #   func <path> <name> <lines>
 #
 # Any new exception requires a one-line reason comment above it.
-
-# Six-source consolidation orchestrator and wide-table materializer
-file go/internal/ingest/consolidate.go 917
-# 2D intent router and multi-hop DAG expansion rules
-file go/internal/router/dag.go 736
-# Multi-entity bucket and constraint slot extractor
-file go/internal/query/extract.go 634
-# Cross-entity relation and blueprint chain queries
-file go/internal/query/relations.go 587
-# Domain x QueryShape two-dimensional classifier
-file go/internal/query/route_classify.go 573
-# Orchestration policy, mismatch classification, and retry loop
-file go/internal/orchestrate/policy.go 569
-# Answer draft presenter dispatch and evidence formatting
-file go/internal/orchestrate/present.go 501
-
-# Consolidation staging SQL pipeline across six source tables
-func go/internal/ingest/consolidate.go stageAllFiltered 291
-# Cross-source deterministic entity alignment pass
-func go/internal/ingest/consolidate_align.go alignEntities 280
-# Canonical entity and alias rebuild transaction
-func go/internal/ingest/consolidate_write.go rebuildCanonical 264
-# Per-node argument binding across conditional DAG steps
-func go/internal/router/dag.go argsFor 217
-# SCMDB reference pool normalization across mission/blueprint schemas
-func go/internal/ingest/scmdb_extra.go (ascmdbApply).referencePools 132

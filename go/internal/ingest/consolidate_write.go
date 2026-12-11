@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
-	"sort"
 	"strings"
 )
 
@@ -36,254 +35,25 @@ func clearCanonical(tx *sql.Tx) error {
 
 func rebuildCanonical(tx *sql.Tx, data stagedData, align *alignResult) (rebuildStats, error) {
 	var stats rebuildStats
-
-	// Aliases: keep one row per (entity, alias, language), highest-priority source.
-	type aliasKey struct {
-		Entity int64
-		Alias  string
-		Lang   string
-	}
-	bestAlias := map[aliasKey]stagedAlias{}
-	for _, a := range data.Aliases {
-		group := align.BySrc[srcKey{a.Source, a.Kind, a.SourceUID}]
-		if group == nil {
-			continue
-		}
-		alias := strings.TrimSpace(a.Alias)
-		en := strings.TrimSpace(a.EnName)
-		if alias == "" || en == "" {
-			continue
-		}
-		if alias == group.Name && a.Lang == "en" {
-			continue
-		}
-		k := aliasKey{Entity: group.ID, Alias: alias, Lang: a.Lang}
-		cur, ok := bestAlias[k]
-		if !ok || kindSourceRank(group.Kind, a.Source) < kindSourceRank(group.Kind, cur.Source) {
-			bestAlias[k] = a
-		}
-	}
-	aliasStmt, err := tx.Prepare("INSERT OR IGNORE INTO aliases (entity_id, alias, lang, source) VALUES (?, ?, ?, ?)")
-	if err != nil {
+	var err error
+	if stats.Aliases, err = rebuildAliases(tx, data.Aliases, align); err != nil {
 		return stats, err
 	}
-	aliasKeys := make([]aliasKey, 0, len(bestAlias))
-	for k := range bestAlias {
-		aliasKeys = append(aliasKeys, k)
-	}
-	sort.Slice(aliasKeys, func(i, j int) bool {
-		if aliasKeys[i].Entity != aliasKeys[j].Entity {
-			return aliasKeys[i].Entity < aliasKeys[j].Entity
-		}
-		return aliasKeys[i].Alias < aliasKeys[j].Alias
-	})
-	for _, k := range aliasKeys {
-		a := bestAlias[k]
-		if _, err := aliasStmt.Exec(k.Entity, k.Alias, k.Lang, a.Source); err != nil {
-			aliasStmt.Close()
-			return stats, err
-		}
-		stats.Aliases++
-	}
-	aliasStmt.Close()
-
-	// Facts: canonicalize synonymous keys, then keep one value per (entity, key).
-	type factKey struct {
-		Entity int64
-		Key    string
-	}
-	bestFact := map[factKey]stagedFact{}
-	for _, f := range data.Facts {
-		group := align.BySrc[srcKey{f.Source, f.Kind, f.UID}]
-		if group == nil {
-			continue
-		}
-		key := canonicalFactKey(f.Key)
-		if key == "" {
-			continue
-		}
-		if f.ValueText == "" && f.ValueNum == nil {
-			continue
-		}
-		k := factKey{Entity: group.ID, Key: key}
-		cur, ok := bestFact[k]
-		if !ok {
-			bestFact[k] = f
-			continue
-		}
-		// Higher-priority source wins; on ties prefer a non-null numeric value.
-		ri := kindSourceRank(group.Kind, f.Source)
-		rj := kindSourceRank(group.Kind, cur.Source)
-		if ri < rj || (ri == rj && cur.ValueNum == nil && f.ValueNum != nil) {
-			bestFact[k] = f
-		}
-	}
-	factStmt, err := tx.Prepare(`
-		INSERT INTO facts (entity_id, key, value_text, value_num, unit, source, game_version)
-		VALUES (?, ?, ?, ?, ?, ?, ?)
-	`)
-	if err != nil {
+	if stats.Facts, err = rebuildFacts(tx, data.Facts, align); err != nil {
 		return stats, err
 	}
-	factKeys := make([]factKey, 0, len(bestFact))
-	for k := range bestFact {
-		factKeys = append(factKeys, k)
-	}
-	sort.Slice(factKeys, func(i, j int) bool {
-		if factKeys[i].Entity != factKeys[j].Entity {
-			return factKeys[i].Entity < factKeys[j].Entity
-		}
-		return factKeys[i].Key < factKeys[j].Key
-	})
-	for _, k := range factKeys {
-		f := bestFact[k]
-		var num any
-		if f.ValueNum != nil {
-			num = *f.ValueNum
-		}
-		if _, err := factStmt.Exec(k.Entity, k.Key, nullStr(f.ValueText), num, nullStr(f.Unit), f.Source, f.GameVersion); err != nil {
-			factStmt.Close()
-			return stats, err
-		}
-		stats.Facts++
-	}
-	factStmt.Close()
-
-	// Relations: remap both endpoints, dedupe by (from, to, type) preferring the
-	// higher-priority source.
-	type relKey struct {
-		From int64
-		To   int64
-		Type string
-	}
-	bestRel := map[relKey]stagedRelation{}
-	for _, r := range data.Relations {
-		from := align.BySrc[srcKey{r.Source, r.FromKind, r.FromUID}]
-		to := align.BySrc[srcKey{r.Source, r.ToKind, r.ToUID}]
-		if from == nil || to == nil || from.ID == to.ID {
-			continue
-		}
-		k := relKey{From: from.ID, To: to.ID, Type: r.RelType}
-		cur, ok := bestRel[k]
-		if !ok || kindSourceRank(from.Kind, r.Source) < kindSourceRank(from.Kind, cur.Source) {
-			bestRel[k] = r
-		}
-	}
-	relStmt, err := tx.Prepare(`
-		INSERT INTO relations (from_id, to_id, rel_type, qty, meta_json, source, game_version)
-		VALUES (?, ?, ?, ?, ?, ?, ?)
-	`)
-	if err != nil {
+	if stats.Relations, err = rebuildRelations(tx, data.Relations, align); err != nil {
 		return stats, err
 	}
-	relKeys := make([]relKey, 0, len(bestRel))
-	for k := range bestRel {
-		relKeys = append(relKeys, k)
-	}
-	sort.Slice(relKeys, func(i, j int) bool {
-		if relKeys[i].From != relKeys[j].From {
-			return relKeys[i].From < relKeys[j].From
-		}
-		if relKeys[i].To != relKeys[j].To {
-			return relKeys[i].To < relKeys[j].To
-		}
-		return relKeys[i].Type < relKeys[j].Type
-	})
-	for _, k := range relKeys {
-		r := bestRel[k]
-		var qty any
-		if r.Qty != nil {
-			qty = *r.Qty
-		}
-		if _, err := relStmt.Exec(k.From, k.To, k.Type, qty, nullStr(r.Meta), r.Source, r.GameVersion); err != nil {
-			relStmt.Close()
-			return stats, err
-		}
-		stats.Relations++
-	}
-	relStmt.Close()
-
-	// Prices: endpoints are canonical now, so commodities/ships share one id.
-	priceStmt, err := tx.Prepare(`
-		INSERT OR IGNORE INTO prices (
-		  commodity_entity_id, terminal_entity_id, side, price, scu_available,
-		  reported_at, source, game_version
-		) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-	`)
-	if err != nil {
+	if stats.Prices, err = rebuildPrices(tx, data.Prices, align); err != nil {
 		return stats, err
 	}
-	for _, p := range data.Prices {
-		item := align.BySrc[srcKey{p.Source, p.ItemKind, p.ItemUID}]
-		terminal := align.BySrc[srcKey{p.Source, "terminal", p.TerminalUID}]
-		if item == nil || terminal == nil {
-			continue
-		}
-		var scu any
-		if p.SCU != nil {
-			scu = *p.SCU
-		}
-		res, err := priceStmt.Exec(item.ID, terminal.ID, p.Side, p.Price, scu, nullStr(p.ReportedAt), p.Source, p.GameVersion)
-		if err != nil {
-			priceStmt.Close()
-			return stats, err
-		}
-		if n, _ := res.RowsAffected(); n > 0 {
-			stats.Prices++
-		}
-	}
-	priceStmt.Close()
-
-	// Documents: attach to the canonical entity when a target can be resolved.
-	docStmt, err := tx.Prepare(`
-		INSERT INTO documents (entity_id, title, url, body, source, game_version)
-		VALUES (?, ?, ?, ?, ?, ?)
-	`)
-	if err != nil {
+	if stats.Documents, err = rebuildDocuments(tx, data.Docs, align); err != nil {
 		return stats, err
 	}
-	for _, d := range data.Docs {
-		var entityID any
-		if d.TargetKind != "" {
-			if g := align.BySrc[srcKey{d.Source, d.TargetKind, d.SourceUID}]; g != nil {
-				entityID = g.ID
-			}
-		}
-		if entityID == nil {
-			if id, ok := resolveDocTarget(align, d); ok {
-				entityID = id
-			}
-		}
-		if _, err := docStmt.Exec(entityID, d.Title, nullStr(d.URL), d.Body, d.Source, d.GameVersion); err != nil {
-			docStmt.Close()
-			return stats, err
-		}
-		stats.Documents++
-	}
-	docStmt.Close()
-
-	// Lineage.
-	srcStmt, err := tx.Prepare(`
-		INSERT OR REPLACE INTO entity_sources (entity_id, source, source_uid, raw_name, game_version, match_rule)
-		VALUES (?, ?, ?, ?, ?, ?)
-	`)
-	if err != nil {
+	if err = rebuildEntitySources(tx, align.Groups); err != nil {
 		return stats, err
 	}
-	for _, g := range align.Groups {
-		for _, m := range g.Members {
-			rule := g.Rules[srcKey{m.Source, m.Kind, m.UID}]
-			if rule == "" {
-				rule = "exact_name"
-			}
-			if _, err := srcStmt.Exec(g.ID, m.Source, m.UID, m.RawName, m.GameVersion, rule); err != nil {
-				srcStmt.Close()
-				return stats, err
-			}
-		}
-	}
-	srcStmt.Close()
-
 	// Alias collision flag for ResolveName ordering.
 	if _, err := tx.Exec(`
 		UPDATE aliases SET is_ambiguous = 1
@@ -294,7 +64,6 @@ func rebuildCanonical(tx *sql.Tx, data stagedData, align *alignResult) (rebuildS
 	`); err != nil {
 		return stats, err
 	}
-
 	stats.Entities = len(align.Groups)
 	return stats, nil
 }

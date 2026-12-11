@@ -12,50 +12,9 @@ import (
 // dropped after JSON decode: resource/ship/cargo pools, reputation scopes and
 // the region topology.
 func (a *scmdbApply) referencePools(payload map[string]any) error {
-	for uid, raw := range anyx.StringMap(payload["resourcePools"]) {
-		meta := anyx.StringMap(raw)
-		if meta == nil {
-			continue
-		}
-		if name := strings.TrimSpace(anyx.String(meta["name"])); name != "" {
-			a.resourceNames[uid] = name
-		}
-	}
-	for uid, raw := range anyx.StringMap(payload["shipPools"]) {
-		names := anyx.Strings(raw)
-		if len(names) > 0 {
-			a.shipPools[uid] = names
-		}
-	}
-	for key, raw := range anyx.StringMap(payload["cargoManifestPools"]) {
-		meta := anyx.StringMap(raw)
-		if meta == nil {
-			continue
-		}
-		var names []string
-		for _, resRaw := range anyx.Slice(meta["resources"]) {
-			res := anyx.StringMap(resRaw)
-			if name := strings.TrimSpace(anyx.String(res["name"])); name != "" {
-				names = append(names, name)
-			}
-		}
-		a.cargoPools[key] = names
-	}
-	for guid, raw := range anyx.StringMap(payload["scopes"]) {
-		scope := anyx.StringMap(raw)
-		if scope == nil {
-			continue
-		}
-		name := anyx.First(anyx.String(scope["displayName"]), guid)
-		entityID, err := UpsertEntity(a.conn, "scope", name, a.version, "", "scmdb-scope-"+guid)
-		if err != nil {
-			return err
-		}
-		_ = UpsertAlias(a.conn, entityID, name, "en", scmdbSource)
-		ranks, _ := json.Marshal(anyx.Slice(scope["ranks"]))
-		_ = UpsertFact(a.conn, entityID, "ranks_json", scmdbSource, a.version, &a.runID, string(ranks), nil, "")
-		a.scopeIDs[guid] = entityID
-		a.count++
+	a.ingestNamedPools(payload)
+	if err := a.ingestScopes(payload["scopes"]); err != nil {
+		return err
 	}
 	for systemKey, raw := range anyx.StringMap(payload["regions"]) {
 		region := anyx.StringMap(raw)
@@ -63,33 +22,8 @@ func (a *scmdbApply) referencePools(payload map[string]any) error {
 			continue
 		}
 		system := anyx.First(anyx.String(region["name"]), systemKey)
-		var starID int64
-		for _, locRaw := range anyx.Slice(region["locations"]) {
-			loc := anyx.StringMap(locRaw)
-			if loc == nil {
-				continue
-			}
-			name := strings.TrimSpace(anyx.String(loc["name"]))
-			if name == "" || strings.HasPrefix(name, "@") {
-				continue
-			}
-			nav := anyx.String(loc["navIcon"])
-			locID, err := UpsertEntity(a.conn, "location", name, a.version, "", "scmdb-loc-"+strings.TrimSpace(anyx.String(loc["guid"])))
-			if err != nil {
-				return err
-			}
-			_ = UpsertAlias(a.conn, locID, name, "en", scmdbSource)
-			_ = UpsertFact(a.conn, locID, "system", scmdbSource, a.version, &a.runID, system, nil, "")
-			if nav != "" && nav != "Default" {
-				_ = UpsertFact(a.conn, locID, "location_type", scmdbSource, a.version, &a.runID, nav, nil, "")
-			}
-			if nav == "Star" {
-				starID = locID
-			} else if starID != 0 && locID != starID {
-				meta, _ := json.Marshal(map[string]any{"nav_icon": nav})
-				_ = InsertRelation(a.conn, locID, starID, "located_in", scmdbSource, a.version, nil, string(meta))
-			}
-			a.count++
+		if err := a.ingestRegionLocations(system, "", region, 0); err != nil {
+			return err
 		}
 	}
 	// Reputation reward ladders: an array of pools referenced by
@@ -112,34 +46,98 @@ func (a *scmdbApply) referencePools(payload map[string]any) error {
 		}
 		var starID int64
 		_ = a.conn.QueryRow("SELECT id FROM entities WHERE kind = 'location' AND canonical_name = 'Pyro' ORDER BY id LIMIT 1").Scan(&starID)
-		for _, locRaw := range anyx.Slice(region["locations"]) {
-			loc := anyx.StringMap(locRaw)
-			if loc == nil {
-				continue
-			}
-			name := strings.TrimSpace(anyx.String(loc["name"]))
-			if name == "" || strings.HasPrefix(name, "@") {
-				continue
-			}
-			nav := anyx.String(loc["navIcon"])
-			locID, err := UpsertEntity(a.conn, "location", name, a.version, "", "scmdb-loc-"+strings.TrimSpace(anyx.String(loc["guid"])))
-			if err != nil {
-				return err
-			}
-			_ = UpsertAlias(a.conn, locID, name, "en", scmdbSource)
-			_ = UpsertFact(a.conn, locID, "system", scmdbSource, a.version, &a.runID, "Pyro", nil, "")
-			_ = UpsertFact(a.conn, locID, "pyro_region", scmdbSource, a.version, &a.runID, regionKey, nil, "")
-			if nav != "" && nav != "Default" {
-				_ = UpsertFact(a.conn, locID, "location_type", scmdbSource, a.version, &a.runID, nav, nil, "")
-			}
-			if nav == "Star" {
-				starID = locID
-			} else if starID != 0 && locID != starID {
-				meta, _ := json.Marshal(map[string]any{"nav_icon": nav, "pyro_region": regionKey})
-				_ = InsertRelation(a.conn, locID, starID, "located_in", scmdbSource, a.version, nil, string(meta))
-			}
-			a.count++
+		if err := a.ingestRegionLocations("Pyro", regionKey, region, starID); err != nil {
+			return err
 		}
+	}
+	return nil
+}
+
+func (a *scmdbApply) ingestNamedPools(payload map[string]any) {
+	for uid, raw := range anyx.StringMap(payload["resourcePools"]) {
+		meta := anyx.StringMap(raw)
+		if meta == nil {
+			continue
+		}
+		if name := strings.TrimSpace(anyx.String(meta["name"])); name != "" {
+			a.resourceNames[uid] = name
+		}
+	}
+	for uid, raw := range anyx.StringMap(payload["shipPools"]) {
+		if names := anyx.Strings(raw); len(names) > 0 {
+			a.shipPools[uid] = names
+		}
+	}
+	for key, raw := range anyx.StringMap(payload["cargoManifestPools"]) {
+		meta := anyx.StringMap(raw)
+		if meta == nil {
+			continue
+		}
+		var names []string
+		for _, resRaw := range anyx.Slice(meta["resources"]) {
+			res := anyx.StringMap(resRaw)
+			if name := strings.TrimSpace(anyx.String(res["name"])); name != "" {
+				names = append(names, name)
+			}
+		}
+		a.cargoPools[key] = names
+	}
+}
+
+func (a *scmdbApply) ingestScopes(rawScopes any) error {
+	for guid, raw := range anyx.StringMap(rawScopes) {
+		scope := anyx.StringMap(raw)
+		if scope == nil {
+			continue
+		}
+		name := anyx.First(anyx.String(scope["displayName"]), guid)
+		entityID, err := UpsertEntity(a.conn, "scope", name, a.version, "", "scmdb-scope-"+guid)
+		if err != nil {
+			return err
+		}
+		_ = UpsertAlias(a.conn, entityID, name, "en", scmdbSource)
+		ranks, _ := json.Marshal(anyx.Slice(scope["ranks"]))
+		_ = UpsertFact(a.conn, entityID, "ranks_json", scmdbSource, a.version, &a.runID, string(ranks), nil, "")
+		a.scopeIDs[guid] = entityID
+		a.count++
+	}
+	return nil
+}
+
+func (a *scmdbApply) ingestRegionLocations(system, pyroRegion string, region map[string]any, starID int64) error {
+	for _, locRaw := range anyx.Slice(region["locations"]) {
+		loc := anyx.StringMap(locRaw)
+		if loc == nil {
+			continue
+		}
+		name := strings.TrimSpace(anyx.String(loc["name"]))
+		if name == "" || strings.HasPrefix(name, "@") {
+			continue
+		}
+		nav := anyx.String(loc["navIcon"])
+		locID, err := UpsertEntity(a.conn, "location", name, a.version, "", "scmdb-loc-"+strings.TrimSpace(anyx.String(loc["guid"])))
+		if err != nil {
+			return err
+		}
+		_ = UpsertAlias(a.conn, locID, name, "en", scmdbSource)
+		_ = UpsertFact(a.conn, locID, "system", scmdbSource, a.version, &a.runID, system, nil, "")
+		if pyroRegion != "" {
+			_ = UpsertFact(a.conn, locID, "pyro_region", scmdbSource, a.version, &a.runID, pyroRegion, nil, "")
+		}
+		if nav != "" && nav != "Default" {
+			_ = UpsertFact(a.conn, locID, "location_type", scmdbSource, a.version, &a.runID, nav, nil, "")
+		}
+		if nav == "Star" {
+			starID = locID
+		} else if starID != 0 && locID != starID {
+			metaMap := map[string]any{"nav_icon": nav}
+			if pyroRegion != "" {
+				metaMap["pyro_region"] = pyroRegion
+			}
+			meta, _ := json.Marshal(metaMap)
+			_ = InsertRelation(a.conn, locID, starID, "located_in", scmdbSource, a.version, nil, string(meta))
+		}
+		a.count++
 	}
 	return nil
 }

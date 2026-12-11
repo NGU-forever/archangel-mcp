@@ -3,7 +3,6 @@ package ingest
 import (
 	"database/sql"
 	"encoding/json"
-	"fmt"
 	"os"
 	"path/filepath"
 	"sort"
@@ -154,47 +153,8 @@ func alignEntities(tx *sql.Tx, data stagedData, opts ConsolidateOptions) (*align
 	_, overrides, keepSeparate := loadOverrides(opts)
 
 	// Membership signal used to drop localization-only zombie entities.
-	dataKeys := map[srcKey]bool{}
-	note := func(k srcKey) {
-		if k.Source != "" && k.UID != "" {
-			dataKeys[k] = true
-		}
-	}
-	for _, f := range data.Facts {
-		note(srcKey{f.Source, f.Kind, f.UID})
-	}
-	for _, r := range data.Relations {
-		note(srcKey{r.Source, r.FromKind, r.FromUID})
-		note(srcKey{r.Source, r.ToKind, r.ToUID})
-	}
-	for _, p := range data.Prices {
-		note(srcKey{p.Source, p.ItemKind, p.ItemUID})
-		note(srcKey{p.Source, "terminal", p.TerminalUID})
-	}
-	for _, d := range data.Docs {
-		if d.TargetKind != "" {
-			note(srcKey{d.Source, d.TargetKind, d.SourceUID})
-		}
-	}
-
-	// Index staged rows by kind and normalized name variant.
-	byKind := map[string]map[string][]stagedEntity{}
-	for _, e := range data.Entities {
-		name := CanonicalDisplayName(e.RawName)
-		if IsRejectedEntityName(name) {
-			continue
-		}
-		key := NormalizeCanonicalKey(e.Kind, name)
-		if key == "" {
-			continue
-		}
-		if byKind[e.Kind] == nil {
-			byKind[e.Kind] = map[string][]stagedEntity{}
-		}
-		cp := e
-		cp.RawName = name
-		byKind[e.Kind][key] = append(byKind[e.Kind][key], cp)
-	}
+	dataKeys := collectDataKeys(data)
+	byKind := indexStagedByKind(data.Entities)
 
 	res := &alignResult{
 		BySrc:    map[srcKey]*alignedGroup{},
@@ -209,222 +169,59 @@ func alignEntities(tx *sql.Tx, data stagedData, opts ConsolidateOptions) (*align
 	}
 	sort.Strings(kinds)
 	for _, kind := range kinds {
-		variants := byKind[kind]
-		keys := make([]string, 0, len(variants))
-		for k := range variants {
-			keys = append(keys, k)
-		}
-		sort.Strings(keys)
+		alignOneKind(kind, byKind[kind], mergeMap, overrides, keepSeparate, zhBySrc, dataKeys, res)
+	}
 
-		// Short-name anchors for ship alignment (manufacturer prefix removed).
-		fullByShort := map[string][]string{}
-		moduleKeys := map[string]bool{}
-		if kind == "ship" {
-			for _, key := range keys {
-				name := variants[key][0].RawName
-				if ShipModuleName(name) {
-					moduleKeys[key] = true
-					continue
-				}
-				if short, ok := ShipShortKey(name); ok && short != key {
-					fullByShort[short] = append(fullByShort[short], key)
-				}
-			}
-		}
+	if err := insertAlignedEntities(tx, res); err != nil {
+		return nil, err
+	}
+	if err := writeMergeMap(tx, res.Merges); err != nil {
+		return nil, err
+	}
+	return res, nil
+}
 
-		target := map[string]string{}
-		reason := map[string]string{}
-		for _, key := range keys {
-			if mapped := mergeMap[kind][key]; mapped != "" {
-				target[key] = mapped
-				reason[key] = "mapping_table"
-				continue
-			}
-			if mapped := overrides[kind][key]; mapped != "" {
-				target[key] = mapped
-				reason[key] = "mapping_table"
-				continue
-			}
-			target[key] = key
-			reason[key] = "exact_name"
-		}
+func alignOneKind(kind string, variants map[string][]stagedEntity, mergeMap, overrides map[string]map[string]string, keepSeparate map[string]bool, zhBySrc map[srcKey]string, dataKeys map[srcKey]bool, res *alignResult) {
+	keys := make([]string, 0, len(variants))
+	for k := range variants {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
 
-		if kind == "ship" {
-			for _, key := range keys {
-				if target[key] != key || moduleKeys[key] {
-					continue
-				}
-				if keepSeparate[key] {
-					continue
-				}
-				name := variants[key][0].RawName
-				if _, hasPrefix := ShipShortKey(name); hasPrefix {
-					continue // manufacturer form is the anchor
-				}
-				candidates := fullByShort[key]
-				if len(candidates) == 1 {
-					target[key] = candidates[0]
-					reason[key] = "normalized_name"
-					continue
-				}
-				if len(candidates) > 1 {
-					candidatesCopy := append([]string{}, candidates...)
-					sort.Strings(candidatesCopy)
-					res.Ambiguous = append(res.Ambiguous, map[string]string{
-						"kind": kind, "name": name, "candidates": strings.Join(candidatesCopy, ", "),
-					})
-				}
-			}
-		}
+	target, reason := resolveKindTargets(kind, keys, variants, mergeMap, overrides, keepSeparate, res)
 
-		groups := map[string][]stagedEntity{}
-		rules := map[string]map[srcKey]string{}
-		for _, key := range keys {
-			t := target[key]
-			groups[t] = append(groups[t], variants[key]...)
-			if rules[t] == nil {
-				rules[t] = map[srcKey]string{}
-			}
-			for _, e := range variants[key] {
-				rule := reason[key]
-				if rule == "" {
-					rule = "normalized_name"
-				}
-				rules[t][srcKey{e.Source, e.Kind, e.UID}] = rule
-			}
-			if t != key {
-				res.Merges = append(res.Merges, mergeDecision{
-					Kind: kind, SourceKey: key, TargetKey: t, Reason: reason[key],
-				})
-			}
+	groups := map[string][]stagedEntity{}
+	rules := map[string]map[srcKey]string{}
+	for _, key := range keys {
+		t := target[key]
+		groups[t] = append(groups[t], variants[key]...)
+		if rules[t] == nil {
+			rules[t] = map[srcKey]string{}
 		}
-
-		groupKeys := make([]string, 0, len(groups))
-		for k := range groups {
-			groupKeys = append(groupKeys, k)
+		for _, e := range variants[key] {
+			rule := reason[key]
+			if rule == "" {
+				rule = "normalized_name"
+			}
+			rules[t][srcKey{e.Source, e.Kind, e.UID}] = rule
 		}
-		sort.Strings(groupKeys)
-		for _, key := range groupKeys {
-			members := groups[key]
-			sort.SliceStable(members, func(i, j int) bool {
-				ri := kindSourceRank(kind, members[i].Source)
-				rj := kindSourceRank(kind, members[j].Source)
-				if ri != rj {
-					return ri < rj
-				}
-				return members[i].UID < members[j].UID
+		if t != key {
+			res.Merges = append(res.Merges, mergeDecision{
+				Kind: kind, SourceKey: key, TargetKey: t, Reason: reason[key],
 			})
-			g := &alignedGroup{
-				Kind: kind, Key: key, Members: members, Rules: rules[key],
-			}
-			g.PrimarySource = members[0].Source
-			g.GameVersion = members[0].GameVersion
-			g.Name = members[0].RawName
-			g.Slug = members[0].Slug
-			g.UUID = entityExtraUUID(members[0])
-			if kind == "ship" && !hasManufacturerPrefix(g.Name) {
-				for _, m := range members {
-					if hasManufacturerPrefix(m.RawName) {
-						g.Name = m.RawName
-						break
-					}
-				}
-			}
-			for _, m := range members {
-				if g.Slug == "" {
-					g.Slug = m.Slug
-				}
-				if g.UUID == "" {
-					g.UUID = entityExtraUUID(m)
-				}
-				if zh := zhBySrc[srcKey{m.Source, m.Kind, m.UID}]; zh != "" && g.DisplayZH == "" {
-					g.DisplayZH = zh
-				}
-			}
-			if g.DisplayZH == "" {
-				for _, m := range members {
-					if zh := zhBySrc[srcKey{m.Source, m.Kind, m.UID}]; zh != "" {
-						g.DisplayZH = zh
-						break
-					}
-				}
-			}
-			// Drop pseudo/empty entities: localization-only descriptions and any
-			// low-signal row (uex/seed/alias shell) with no facts, relations,
-			// prices or docs. Factions stay as reference data.
-			hasData := false
-			for _, m := range members {
-				if dataKeys[srcKey{m.Source, m.Kind, m.UID}] {
-					hasData = true
-					break
-				}
-			}
-			if !hasData {
-				localizationOnly := true
-				for _, m := range members {
-					if m.Source != "localization" {
-						localizationOnly = false
-						break
-					}
-				}
-				if localizationOnly || kind != "faction" {
-					reason := "no_evidence"
-					if localizationOnly {
-						reason = "localization_pseudo_entity"
-					}
-					for _, m := range members {
-						res.Dropped = append(res.Dropped, droppedEntity{
-							Kind: kind, Name: m.RawName, Source: m.Source, Reason: reason,
-						})
-					}
-					continue
-				}
-			}
+		}
+	}
+
+	groupKeys := make([]string, 0, len(groups))
+	for k := range groups {
+		groupKeys = append(groupKeys, k)
+	}
+	sort.Strings(groupKeys)
+	for _, key := range groupKeys {
+		if g := buildAlignedGroup(kind, key, groups[key], rules[key], zhBySrc, dataKeys, res); g != nil {
 			res.Groups = append(res.Groups, g)
 		}
 	}
-
-	// Insert canonical entities in deterministic order.
-	for i, g := range res.Groups {
-		now := utcNow()
-		r, err := tx.Exec(`
-			INSERT INTO entities (kind, canonical_key, canonical_name, display_zh, slug, uuid, primary_source, game_version, updated_at)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-		`, g.Kind, g.Key, g.Name, nullStr(g.DisplayZH), nullStr(g.Slug), nullStr(g.UUID), g.PrimarySource, g.GameVersion, now)
-		if err != nil {
-			return nil, fmt.Errorf("insert entity %s/%s: %w", g.Kind, g.Key, err)
-		}
-		id, err := r.LastInsertId()
-		if err != nil {
-			return nil, err
-		}
-		g.ID = id
-		res.ByKey[g.Kind+"/"+g.Key] = id
-		for _, m := range g.Members {
-			res.BySrc[srcKey{m.Source, m.Kind, m.UID}] = g
-		}
-		_ = i
-	}
-
-	// Merge memory is always rebuilt from scratch so removed/renamed variants do
-	// not keep stale forced merges alive.
-	if _, err := tx.Exec("DELETE FROM entity_merge_map"); err != nil {
-		return nil, err
-	}
-	if len(res.Merges) > 0 {
-		stmt, err := tx.Prepare("INSERT OR REPLACE INTO entity_merge_map (kind, source_key, target_key, reason) VALUES (?, ?, ?, ?)")
-		if err != nil {
-			return nil, err
-		}
-		for _, m := range res.Merges {
-			if _, err := stmt.Exec(m.Kind, m.SourceKey, m.TargetKey, m.Reason); err != nil {
-				stmt.Close()
-				return nil, err
-			}
-		}
-		stmt.Close()
-	}
-	return res, nil
 }
 
 func hasManufacturerPrefix(name string) bool {
