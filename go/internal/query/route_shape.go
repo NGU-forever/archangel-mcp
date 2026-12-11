@@ -175,13 +175,17 @@ func deriveFilterKind(ctx ExtractedContext) string {
 	if _, ok := ctx.Constraints["max_craft_seconds"]; ok {
 		return "blueprint"
 	}
-	if len(ctx.EntitiesByKind["blueprint"]) > 0 || strings.Contains(ctx.Question, "蓝图") {
+	if strings.Contains(ctx.Question, "蓝图") || strings.Contains(strings.ToLower(ctx.Question), "blueprint") {
 		return "blueprint"
 	}
-	// v0.2 Module 2 item filters must win over the generic max_price ship path.
+	// v0.2 Module 2 item filters must win over generic blueprint aliases (e.g.
+	// FR-76 aliased as "护盾") and over the max_price ship path.
 	if ctx.Constraints["item_type"] != nil || ctx.Constraints["size"] != nil ||
 		ctx.Constraints["grade"] != nil || ctx.Constraints["class"] != nil {
 		return "item"
+	}
+	if len(ctx.EntitiesByKind["blueprint"]) > 0 {
+		return "blueprint"
 	}
 	if boolConstraint(ctx.Constraints, "can_be_shared") ||
 		boolConstraint(ctx.Constraints, "has_blueprint_reward") ||

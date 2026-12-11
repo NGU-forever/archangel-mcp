@@ -6,10 +6,10 @@ import (
 )
 
 var (
-	itemFilterCueRE = regexp.MustCompile(`(?i)(有哪些|哪些|哪款|哪件|筛选|列表|条件|以内|以上|以下|最便宜|最贵|多少钱|在哪买|哪里买|能买|可以买|推荐|价格)`)
+	itemFilterCueRE = regexp.MustCompile(`(?i)(有哪些|哪些|哪款|哪件|哪把好|哪把|哪个好|最高|怎么弄|什么属性|筛选|列表|条件|以内|以上|以下|最便宜|最贵|多少钱|在哪买|哪里买|能买|可以买|推荐|价格)`)
 	itemSizeRE      = regexp.MustCompile(`(?i)\bs\s*(\d{1,2})\b`)
 	itemGradeRE     = regexp.MustCompile(`(?i)(?:grade\s*([a-d])|([a-d])\s*级)`)
-	itemTypeWordRE  = regexp.MustCompile(`(?i)(护盾|量子|发电机|冷却器|舰炮|机炮|步枪|机枪|冲锋枪|手枪|护甲|头盔|胸甲|采矿激光|配件|组件)`)
+	itemTypeWordRE  = regexp.MustCompile(`(?i)(护盾|量子引擎|量子|发电机|冷却器|舰炮|机炮|步枪|机枪|冲锋枪|手枪|霰弹枪|狙击枪|护甲|头盔|胸甲|采矿激光|激光头|导弹|鱼雷|gadget|打捞|工具|配件|组件)`)
 )
 
 var itemClassREs = []struct {

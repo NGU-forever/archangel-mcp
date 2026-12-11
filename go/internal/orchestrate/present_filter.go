@@ -116,6 +116,19 @@ func filterRowDescription(row map[string]any) string {
 	}
 	if v := asString(row["size"]); v != "" {
 		parts = append(parts, "尺寸 "+v)
+	} else if row["size"] != nil {
+		if v := formatNum(row["size"]); v != "" {
+			parts = append(parts, "尺寸 S"+v)
+		}
+	}
+	if v := asString(row["item_type"]); v != "" {
+		parts = append(parts, "类别 "+v)
+	}
+	if v := asString(row["grade"]); v != "" {
+		parts = append(parts, "等级 "+v)
+	}
+	if v := asString(row["class"]); v != "" {
+		parts = append(parts, "级别 "+v)
 	}
 	if v := asString(row["mission_type"]); v != "" {
 		parts = append(parts, "任务类型 "+v)

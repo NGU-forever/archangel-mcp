@@ -166,19 +166,24 @@ func matchLatinEntry(entry phoneticEntry, segments []string, add func(phoneticEn
 
 func matchPinyinEntry(entry phoneticEntry, segments []string, add func(phoneticEntry, float64)) {
 	for _, segment := range segments {
-		for _, candidate := range []string{entry.Full, entry.Abbr} {
-			if candidate == "" || len([]rune(candidate)) < 2 {
-				continue
-			}
-			if segment == candidate {
+		if isNumericOnly(segment) || latinSegmentStop[segment] {
+			continue
+		}
+		if full := entry.Full; len([]rune(full)) >= 4 {
+			if segment == full {
 				add(entry, 0.84)
 				continue
 			}
-			if len([]rune(candidate)) >= 3 &&
-				abs(len([]rune(segment))-len([]rune(candidate))) <= 1 &&
-				DamerauLevenshtein(segment, candidate, 1) <= 1 {
+			if len([]rune(full)) >= 5 && len([]rune(segment)) >= 5 &&
+				abs(len([]rune(segment))-len([]rune(full))) <= 1 &&
+				DamerauLevenshtein(segment, full, 1) <= 1 {
 				add(entry, 0.78)
 			}
+		}
+		// Pinyin initials (e.g. "scz" for 嗜尘者) must never use edit distance,
+		// otherwise common 3-letter SC terms like "scu" or "ado" collide.
+		if abbr := entry.Abbr; len([]rune(abbr)) >= 4 && segment == abbr {
+			add(entry, 0.80)
 		}
 	}
 }
@@ -188,20 +193,32 @@ func matchHanEntry(entry phoneticEntry, runs []string, add func(phoneticEntry, f
 	if len(aliasRunes) < 2 {
 		return
 	}
+	// Two-character CJK names (e.g. 雷电/新星/耶拉) cannot allow edit-distance 1
+	// over sliding windows, or any shared character in a question false-fires.
+	minWidth, maxWidth := len(aliasRunes)-1, len(aliasRunes)+1
+	maxDist := 1
+	if len(aliasRunes) == 2 {
+		minWidth, maxWidth = 2, 2
+		maxDist = 0
+	} else if minWidth < 3 {
+		minWidth = 3
+	}
 	for _, run := range runs {
 		if abs(len([]rune(run))-len(aliasRunes)) > 6 {
 			continue
 		}
-		for _, window := range windowsOfWidths(run, len(aliasRunes)-1, len(aliasRunes)+1) {
-			if abs(len([]rune(window))-len(aliasRunes)) > 1 {
+		for _, window := range windowsOfWidths(run, minWidth, maxWidth) {
+			if abs(len([]rune(window))-len(aliasRunes)) > maxDist {
 				continue
 			}
-			distance := DamerauLevenshtein(window, entry.AliasText, 1)
+			distance := DamerauLevenshtein(window, entry.AliasText, maxDist)
 			switch distance {
 			case 0:
 				add(entry, 0.90)
 			case 1:
-				add(entry, 0.80)
+				if maxDist >= 1 {
+					add(entry, 0.80)
+				}
 			}
 		}
 	}

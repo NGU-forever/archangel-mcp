@@ -24,7 +24,13 @@ type DualTrackInput struct {
 	Constraints map[string]any
 }
 
-var tradeIntentRE = regexp.MustCompile(`(?i)(跑商|跑货|跑一趟|贸易路线|最赚|赚钱|利润|trade\s*route|haul(?:ing)?|profit)`)
+var (
+	tradeIntentRE  = regexp.MustCompile(`(?i)(跑商|跑货|跑一趟|贸易路线|最赚|赚钱|利润|trade\s*route|haul(?:ing)?|profit)`)
+	compareCueRE   = regexp.MustCompile(`(?i)(对比|比较|哪个(?:更)?(?:大|小|强|好|高|快|便宜|贵|多|少|划算|能打|耐打)|谁(?:更)?(?:强|好|快|大|多|值得)|区别|差异|\bvs\b)`)
+	compareTailRE  = regexp.MustCompile(`(?i)\s*(?:的)?(?:货舱和价格对比|性价比对比|拉货性价比对比|挖矿收益对比|拉货对比|收益对比|对比|比较|狗斗谁强|哪个.*|谁.*|区别|差异)\s*$`)
+	compareSplitRE = regexp.MustCompile(`(?i)\s*(?:和|与|跟|以及|、|，|,|\bvs\b)\s*`)
+	compareLeadRE  = regexp.MustCompile(`^(?:医疗船|货船|战斗机|矿船|打捞船|飞船)\s*`)
+)
 
 // ParseDualTrack normalizes the host fast-track payload and infers a compare /
 // trade_plan intent when the structured fields make the goal unambiguous.
@@ -54,9 +60,40 @@ func ParseDualTrack(entities []string, intent string, constraints map[string]any
 			dt.Intent = "trade_plan"
 		case len(dt.Entities) == 1:
 			dt.Intent = "lookup"
+		default:
+			if inferred := inferCompareEntities(question); len(inferred) >= 2 {
+				dt.Entities = inferred
+				dt.Intent = "compare"
+			}
 		}
 	}
 	return dt
+}
+
+func inferCompareEntities(question string) []string {
+	q := strings.TrimSpace(question)
+	if q == "" || !compareCueRE.MatchString(q) {
+		return nil
+	}
+	trimmed := strings.TrimSpace(compareTailRE.ReplaceAllString(q, ""))
+	if trimmed == "" {
+		return nil
+	}
+	parts := compareSplitRE.Split(trimmed, -1)
+	if len(parts) < 2 || len(parts) > 4 {
+		return nil
+	}
+	out := make([]string, 0, len(parts))
+	for _, p := range parts {
+		p = strings.TrimSpace(compareLeadRE.ReplaceAllString(strings.TrimSpace(p), ""))
+		if p != "" {
+			out = append(out, p)
+		}
+	}
+	if len(out) < 2 {
+		return nil
+	}
+	return cleanInputEntities(out)
 }
 
 func looksLikeTradePlan(question string, constraints map[string]any) bool {
@@ -104,6 +141,9 @@ func applyCompareTrack(db *sql.DB, st *State, dt DualTrackInput) (Phase, bool, e
 		return PhaseFailed, false, err
 	}
 	if len(res.Resolved) < 2 {
+		if len(st.InputEntities) == 0 {
+			return PhaseClassify, false, nil
+		}
 		return applyLookupTrack(db, st, dt)
 	}
 	st.Operator = &OperatorResult{Kind: "compare", Compare: res}

@@ -108,6 +108,15 @@ func pickFacts(facts []map[string]any, question string, limit int) ([]map[string
 		{"多长", []string{"length"}},
 		{"宽", []string{"beam"}},
 		{"高", []string{"height"}},
+		{"尺寸", []string{"size"}},
+		{"大小", []string{"size"}},
+		{"职业", []string{"career"}},
+		{"定位", []string{"foci", "career"}},
+		{"乘员", []string{"crew"}},
+		{"速度", []string{"speed", "scm", "max_speed"}},
+		{"护盾", []string{"shield"}},
+		{"装甲", []string{"armor", "hp"}},
+		{"生产状态", []string{"production_status"}},
 	}
 	for _, f := range facts {
 		key := strings.ToLower(anyx.String(f["key"]))
