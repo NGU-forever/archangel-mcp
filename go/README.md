@@ -83,8 +83,28 @@ Cursor / client config（只需 command + args + env；`cwd` 非 MCP 标准字�
 }
 ```
 
+## Install, doctor and HTTP serve
+
+```bash
+# Global anchor: ~/.config/sc-search/config.json (Windows %APPDATA%\sc-search\config.json)
+./go/sc-search install                 # also registers ~/.local/bin/sc-search on POSIX
+./go/sc-search doctor [--json]         # 5 checks: binary/config, DB, freshness+overlay, private memory, host conflicts
+./go/sc-search serve --addr 127.0.0.1:8787
+SC_SEARCH_HTTP_TOKEN=secret ./go/sc-search serve --addr 0.0.0.0:8787
+```
+
+`serve` is a read-only, standard-library `net/http` gateway for Koishi /
+NoneBot / AstrBot: `POST /v1/ask`, `GET /v1/meta`, `GET /v1/health`. Non-loopback
+addresses require `SC_SEARCH_HTTP_TOKEN`; requests are capped at 64KB, 5s and use
+a read-only SQLite handle. No ingest or private-memory write endpoint exists.
+
+The optional `npx -y sc-search-mcp` launcher lives in
+[`packages/sc-search-mcp`](../packages/sc-search-mcp/README.md).
+
 ## Tests
 
 ```bash
-cd go && go test ./...
+cd go && gofmt -l . && go vet ./... && go test -race -count=1 ./...
+SIZE_RATCHET=1 ./scripts/size_report.sh
+cd ../packages/sc-search-mcp && npm test
 ```

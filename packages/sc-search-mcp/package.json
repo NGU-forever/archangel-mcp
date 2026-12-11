@@ -1,0 +1,40 @@
+{
+  "name": "sc-search-mcp",
+  "version": "0.2.0",
+  "description": "Zero-config npx launcher for the local sc-search Star Citizen MCP server (downloads and verifies the platform runtime, then proxies stdio).",
+  "type": "module",
+  "bin": {
+    "sc-search-mcp": "./dist/cli.js"
+  },
+  "files": [
+    "dist/cli.js",
+    "dist/config.js",
+    "dist/downloader.js",
+    "dist/platform.js",
+    "README.md"
+  ],
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.0"
+  },
+  "engines": {
+    "node": ">=18.17"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test dist/test/*.test.js",
+    "prepublishOnly": "npm test"
+  },
+  "keywords": [
+    "star-citizen",
+    "mcp",
+    "sc-search"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/NGU-forever/archangel-mcp",
+    "directory": "packages/sc-search-mcp"
+  }
+}

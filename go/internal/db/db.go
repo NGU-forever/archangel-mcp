@@ -4,24 +4,22 @@ import (
 	"database/sql"
 	"fmt"
 	"os"
-	"path/filepath"
 
 	_ "modernc.org/sqlite"
 
 	"github.com/frankxiong/sc-search/internal/ingest"
+	"github.com/frankxiong/sc-search/internal/repo"
 )
 
-// Open opens the knowledge SQLite DB (SC_SEARCH_DB or <repo>/data/sc_knowledge.sqlite).
+// Open opens the knowledge SQLite DB using contract D priority:
+// SC_SEARCH_DB -> <repo>/data/sc_knowledge.sqlite -> ~/.config/sc-search/config.json.
 func Open(repoRoot string) (*sql.DB, error) {
-	path := os.Getenv("SC_SEARCH_DB")
+	path := repo.ResolveDBPath(repoRoot)
 	if path == "" {
-		if repoRoot == "" {
-			return nil, fmt.Errorf("db: empty repoRoot and no SC_SEARCH_DB")
-		}
-		path = filepath.Join(repoRoot, "data", "sc_knowledge.sqlite")
+		return nil, fmt.Errorf("db: no database path; set SC_SEARCH_DB or run: sc-search install")
 	}
 	if _, err := os.Stat(path); err != nil {
-		return nil, fmt.Errorf("database missing: %s; run Python ingest first", path)
+		return nil, fmt.Errorf("database missing: %s; run sc-search install or the Python ingest first", path)
 	}
 	// modernc driver name is "sqlite"
 	conn, err := sql.Open("sqlite", path)

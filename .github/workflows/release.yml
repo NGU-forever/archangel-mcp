@@ -188,10 +188,18 @@ jobs:
           path: dist
           merge-multiple: true
 
+      - name: Generate SHA256SUMS.txt
+        run: |
+          cd dist
+          shasum -a 256 *.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/*.zip
+          files: |
+            dist/*.zip
+            dist/SHA256SUMS.txt
           generate_release_notes: true
           body: |
             ## 使用方式（无需安装 Go）
@@ -202,4 +210,5 @@ jobs:
             3. 重载 MCP 后即可提问
 
             包内已含预编译二进制与知识库；初始化**不会**编译或重新写库。
+            有 Node.js ≥ 18 时也可 `npx -y sc-search-mcp` 零配置启动（自动下载本页 zip 并校验 SHA256）。
             需要刷新数据时，配置 `config/.env` 的 `UEX_API_TOKEN`（可选）后再跑 `scripts/sync_all.sh`（用包内二进制，仍不必装 Go）。
