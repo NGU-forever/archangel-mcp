@@ -2,12 +2,13 @@ package query
 
 import (
 	"os"
-	"path/filepath"
 	"sort"
 	"strings"
 	"sync"
 	"time"
 	"unicode"
+
+	"github.com/frankxiong/sc-search/internal/memory"
 )
 
 // UserTip is one section of the user-private TIPS.md file. It is loaded from
@@ -82,37 +83,10 @@ func resetTipsCache(path string) {
 }
 
 // ResolveUserTipsPath locates the private TIPS.md without ever touching the
-// public DB: SC_SEARCH_TIPS wins, then the release layout around SC_SEARCH_DB,
-// then the current checkout (repo root or its go/ subdirectory).
+// public DB. Path precedence lives in the memory package (contract D) so the
+// reader and the remember writer always agree.
 func ResolveUserTipsPath() string {
-	if p := strings.TrimSpace(os.Getenv("SC_SEARCH_TIPS")); p != "" {
-		return p
-	}
-	if dbPath := strings.TrimSpace(os.Getenv("SC_SEARCH_DB")); dbPath != "" {
-		dataDir := filepath.Dir(dbPath)
-		for _, cand := range []string{
-			filepath.Join(dataDir, "TIPS.md"),
-			filepath.Join(filepath.Dir(dataDir), "TIPS.md"),
-		} {
-			if isRegularFile(cand) {
-				return cand
-			}
-		}
-	}
-	if wd, err := os.Getwd(); err == nil {
-		for _, dir := range []string{wd, filepath.Dir(wd)} {
-			cand := filepath.Join(dir, "TIPS.md")
-			if isRegularFile(cand) {
-				return cand
-			}
-		}
-	}
-	return ""
-}
-
-func isRegularFile(path string) bool {
-	st, err := os.Stat(path)
-	return err == nil && !st.IsDir()
+	return memory.ResolveTipsPath()
 }
 
 // parseUserTips splits Markdown into ## / ### sections.

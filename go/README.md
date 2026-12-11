@@ -57,7 +57,8 @@ End users: download a GitHub Release zip (binary + SQLite) and run `../scripts/s
 
 ```bash
 ./go/sc-search mcp                    # default: 5 orthogonal tools
-./go/sc-search mcp --tools=full       # debug: all 17 tools
+./go/sc-search mcp --tools=full       # debug: 17 tools + opt-in sc_remember
+./go/sc-search mcp --tools=memory     # default 5 tools + sc_remember
 SC_MCP_TOOLS=full ./go/sc-search mcp  # same via env (CLI --tools wins)
 # or
 ./scripts/run_mcp.sh

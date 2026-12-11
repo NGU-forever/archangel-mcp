@@ -39,9 +39,9 @@
 - 实体名一律用 Layer 1 的 `canonical_name`；外校搜索词优先取告警里的英文 `search_term`，外搜 query 必须含 `星际公民` / `Star Citizen` / `SC`。
 - 用户分享的站点立即追加到 [SOURCES.md](SOURCES.md)；`leave_open` 交互站摘要后把页面留给用户。
 - **改装**：社区优先 [Erkul Browse](https://erkul.games/browse)，Reddit 只采最新帖；先基于本地船参 + 通用配装思路成文，再问是否打开。
-- 公共资产（`SOURCES.md`、`community_guides.json`、`data/sc_knowledge.sqlite`）可随 Release 分发；`TIPS.md` 与个人俗称仅本机（`.gitignore`），不写入公共库。运行时按 `mtime` 热加载。
-
-开发说明（非运行时真相源）：[ORCHESTRATION.md](ORCHESTRATION.md)、[`docs/state_machine_orchestration_design.md`](docs/state_machine_orchestration_design.md)。机器可读剧本：[`go/internal/router/intent_tools.json`](go/internal/router/intent_tools.json)。
+- 公共资产（`SOURCES.md`、`community_guides.json`、`data/sc_knowledge.sqlite`）可随 Release 分发；`TIPS.md` 与 `user_aliases.json`（个人俗称）仅本机（`.gitignore`），不写入公共库，运行时按 `mtime` 热加载。有终端能力时用 `sc-search remember alias|tip` 写入，纯对话宿主可开 `SC_MCP_ENABLE_REMEMBER=1` 或 `SC_MCP_TOOLS=memory` 启用 `sc_remember`。
+- `SC_MCP_TOOLS=full`（或 `--tools=full`）启动调试 17 工具；默认保持 5 工具正交面，不要建议用户手拼 DAG。
+- 开发说明（非运行时真相源）：[ORCHESTRATION.md](ORCHESTRATION.md)、[`docs/state_machine_orchestration_design.md`](docs/state_machine_orchestration_design.md)。机器可读剧本：[`go/internal/router/intent_tools.json`](go/internal/router/intent_tools.json)。
 
 ## 用户说「初始化」时（Agent 必跑）
 

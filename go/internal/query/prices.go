@@ -45,6 +45,8 @@ func BestPrices(db *sql.DB, commodity, side string, system string, limit int) ([
 		SELECT
 		  c.canonical_name AS commodity,
 		  t.canonical_name AS terminal,
+		  p.commodity_entity_id AS commodity_id,
+		  p.terminal_entity_id AS terminal_id,
 		  p.side,
 		  p.price,
 		  p.scu_available,
@@ -59,9 +61,16 @@ func BestPrices(db *sql.DB, commodity, side string, system string, limit int) ([
 		WHERE p.commodity_entity_id = ?
 		  AND p.side = ?
 	`
+	snap := overlayActive(db)
+	if snap != nil && fetchLimit < 500 {
+		// The overlay can add/replace rows beyond the base head; fetch a wide
+		// deterministic pool and let Go choose the final top-N.
+		fetchLimit = 500
+	}
 	for _, entity := range candidates {
+		entityID := asInt64(entity["id"])
 		sqlText := baseSQL + fmt.Sprintf(" ORDER BY p.price %s LIMIT ?", order)
-		args := []any{entity["id"], side, fetchLimit}
+		args := []any{entityID, side, fetchLimit}
 		rows, err := db.Query(sqlText, args...)
 		if err != nil {
 			return nil, err
@@ -71,31 +80,11 @@ func BestPrices(db *sql.DB, commodity, side string, system string, limit int) ([
 		if err != nil {
 			return nil, err
 		}
-		if sys != "" {
-			filtered := make([]map[string]any, 0, limit)
-			lowerSys := strings.ToLower(sys)
-			for _, row := range items {
-				terminalSystem := strings.ToLower(anyx.String(row["terminal_system"]))
-				inSystem := (terminalSystem != "" && strings.Contains(terminalSystem, lowerSys)) ||
-					TerminalMatchesSystem(anyx.String(row["terminal"]), sys)
-				if inSystem {
-					delete(row, "terminal_system")
-					filtered = append(filtered, row)
-					if len(filtered) >= limit {
-						break
-					}
-				}
-			}
-			items = filtered
-		} else {
-			for _, row := range items {
-				delete(row, "terminal_system")
-			}
+		if snap != nil {
+			items = mergeCommodityOverlay(items, entityID, side, snap)
 		}
+		items = finalizePriceRows(items, sys, order, limit)
 		if len(items) > 0 {
-			if len(items) > limit {
-				items = items[:limit]
-			}
 			return items, nil
 		}
 	}
@@ -132,6 +121,8 @@ func TerminalPrices(db *sql.DB, terminal string, side string) ([]map[string]any,
 		SELECT
 		  c.canonical_name AS commodity,
 		  t.canonical_name AS terminal,
+		  c.id AS commodity_id,
+		  t.id AS terminal_id,
 		  p.side,
 		  p.price,
 		  p.scu_available,
@@ -152,8 +143,20 @@ func TerminalPrices(db *sql.DB, terminal string, side string) ([]map[string]any,
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
-	return scanMaps(rows)
+	items, err := scanMaps(rows)
+	rows.Close()
+	if err != nil {
+		return nil, err
+	}
+	if snap := overlayActive(db); snap != nil {
+		items = mergeTerminalOverlay(items, ids, side, snap)
+	}
+	for _, row := range items {
+		delete(row, "commodity_id")
+		delete(row, "terminal_id")
+		delete(row, "terminal_system")
+	}
+	return items, nil
 }
 
 func terminalCandidateIDs(matches []map[string]any, limit int) []int64 {

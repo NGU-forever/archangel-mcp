@@ -1,0 +1,61 @@
+name: Market Overlay
+
+on:
+  schedule:
+    - cron: "15 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: market-overlay
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go/go.mod
+          cache-dependency-path: go/go.sum
+
+      - name: Build sc-search
+        run: |
+          cd go
+          CGO_ENABLED=0 go build -o sc-search ./cmd/sc-search
+
+      - name: Export overlay package
+        env:
+          UEX_API_TOKEN: ${{ secrets.UEX_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${UEX_API_TOKEN:-}" ]]; then
+            echo "UEX_API_TOKEN secret is required for the market overlay job" >&2
+            exit 1
+          fi
+          mkdir -p config dist/overlay
+          printf 'UEX_API_TOKEN=%s\n' "$UEX_API_TOKEN" > config/.env
+          ./go/sc-search ingest init
+          # SCMDB supplies the canonical ship/terminal keys that the base DB
+          # uses; without it the overlay keys would not resolve on player DBs.
+          ./go/sc-search ingest sync scmdb || echo "warning: scmdb sync failed; overlay keys may be partial"
+          ./go/sc-search ingest sync uex
+          ./go/sc-search ingest export-overlay \
+            --out dist/overlay \
+            --base-url "https://ngu-forever.github.io/archangel-mcp/overlay"
+          test -s dist/overlay/market_overlay.json.gz
+          test -s dist/overlay/manifest.json
+
+      - name: Publish to gh-pages /overlay
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: dist/overlay
+          destination_dir: overlay
+          keep_files: true
+          commit_message: "chore(overlay): refresh UEX market overlay"

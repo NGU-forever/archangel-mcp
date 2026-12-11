@@ -15,6 +15,7 @@ func TestMCPToolModeResolution(t *testing.T) {
 	}{
 		{name: "default_orthogonal", env: "", want: scmcp.ToolModeOrthogonal},
 		{name: "env_full", env: "full", want: scmcp.ToolModeFull},
+		{name: "env_memory", env: "memory", want: scmcp.ToolModeMemory},
 		{name: "flag_full", env: "", args: []string{"--tools=full"}, want: scmcp.ToolModeFull},
 		{name: "flag_overrides_env", env: "full", args: []string{"--tools=orthogonal"}, want: scmcp.ToolModeOrthogonal},
 	}

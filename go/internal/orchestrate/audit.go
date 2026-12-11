@@ -149,9 +149,13 @@ func buildBoundEntities(st *State) []EntityBindingAudit {
 		if raw == "" {
 			raw = anyx.First(asString(first["matched_alias"]), canonical)
 		}
+		matchSource := asString(first["match_source"])
+		if matchSource == "" {
+			matchSource = "sc_resolve_name"
+		}
 		addBinding(&out, seen, EntityBindingAudit{
 			RawTerm: raw, Kind: asString(first["kind"]), CanonicalName: canonical,
-			MatchSource: "sc_resolve_name", AmbiguousCandidates: candidateNames(rows),
+			MatchSource: matchSource, AmbiguousCandidates: candidateNames(rows),
 		})
 	}
 	if st.Route != nil {

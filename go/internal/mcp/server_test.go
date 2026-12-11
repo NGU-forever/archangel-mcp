@@ -3,6 +3,7 @@ package mcp
 import (
 	"context"
 	"database/sql"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -48,6 +49,7 @@ var allToolNames = []string{
 	"sc_query_relations",
 	"sc_filter_entities",
 	"sc_blueprint_chain",
+	"sc_remember",
 }
 
 // dbToolNames are the tools that require a database handle.
@@ -169,6 +171,7 @@ func toolArgs(t *testing.T, session *sdk.ClientSession, names []string) map[stri
 		"sc_query_relations": map[string]any{"entity": "Test BP", "rel_type": "blueprint_requires", "direction": "outbound"},
 		"sc_filter_entities": map[string]any{"kind": "ship", "min_cargo_scu": 100},
 		"sc_blueprint_chain": map[string]any{"blueprint": "Test BP"},
+		"sc_remember":        map[string]any{"kind": "tip", "title": "契约测试", "content": "仅写入临时目录"},
 	}
 	// sc_worker_run is derived from sc_route's plan so the full-mode contract
 	// test exercises both tools end to end.
@@ -259,6 +262,8 @@ func TestServerToolEnvelope(t *testing.T) {
 		for _, eng := range engines {
 			eng := eng
 			t.Run(mode.name+"/"+eng.name, func(t *testing.T) {
+				t.Setenv("SC_SEARCH_USER_ALIASES", filepath.Join(t.TempDir(), "user_aliases.json"))
+				t.Setenv("SC_SEARCH_TIPS", filepath.Join(t.TempDir(), "TIPS.md"))
 				session := connectServer(t, testfixture.NewWithOptions(t, eng.opts), mode.mode)
 				args := toolArgs(t, session, mode.tools)
 				for _, name := range mode.tools {

@@ -111,6 +111,30 @@ func acquisitionShopYes(shops []map[string]any, hintZH string) map[string]any {
 }
 
 func shipBuyPrices(db *sql.DB, entityID int64, limit int) ([]map[string]any, error) {
+	if snap := overlayActive(db); snap != nil {
+		rows := overlayEntityPriceRows(snap, entityID)
+		if len(rows) > 0 {
+			buy := make([]map[string]any, 0, len(rows))
+			for _, row := range rows {
+				if anyx.String(row["side"]) == "buy" {
+					buy = append(buy, row)
+				}
+			}
+			if len(buy) > 0 {
+				sort.SliceStable(buy, func(i, j int) bool {
+					pi, pj := anyx.Float(buy[i]["price"]), anyx.Float(buy[j]["price"])
+					if pi != pj {
+						return pi < pj
+					}
+					return anyx.String(buy[i]["terminal"]) < anyx.String(buy[j]["terminal"])
+				})
+				if limit > 0 && len(buy) > limit {
+					buy = buy[:limit]
+				}
+				return buy, nil
+			}
+		}
+	}
 	rows, err := db.Query(`
 		SELECT
 		  c.canonical_name AS commodity,

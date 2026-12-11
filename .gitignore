@@ -37,6 +37,21 @@ TIPS.md
 GEMINI.md
 docs/superpowers/
 
+# Private memory + hot market overlay (never shipped in Release zips)
+user_aliases.json
+data/user_aliases.json
+market_overlay.json.gz
+market_overlay.json.gz.tmp
+market_overlay.json.gz.lock
+market_overlay.manifest.json
+data/market_overlay.json.gz
+data/market_overlay.json.gz.tmp
+data/market_overlay.manifest.json
+.market_overlay.json.gz.tmp-*
+data/.market_overlay.json.gz.tmp-*
+.user_aliases.json.tmp-*
+.TIPS.md.tmp-*
+
 # Dev docs (design/logs/reviews) stay local; only player-facing templates are published
 docs/*
 !docs/answer_templates.md

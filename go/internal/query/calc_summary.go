@@ -97,6 +97,7 @@ func LoadBlueprintMaterials(db *sql.DB, bpID int64) (materials []map[string]any,
 		parsed = append(parsed, m)
 	}
 	live, _ := LiveGameVersion(db)
+	snap := overlayActive(db)
 	materials = make([]map[string]any, 0, len(parsed))
 	missing = []string{}
 	for _, m := range parsed {
@@ -107,6 +108,17 @@ func LoadBlueprintMaterials(db *sql.DB, bpID int64) (materials []map[string]any,
 		entry := map[string]any{
 			"name": m.Name, "qty": qty, "unit": m.Unit, "ingredient_kind": m.IngredientKind,
 			"entity_id": m.EntityID,
+		}
+		if q, ok := snap.BestBuy(m.EntityID); ok {
+			entry["best_buy_price"] = q.Price
+			entry["best_buy_terminal"] = q.Terminal
+			entry["price_source"] = "uex"
+			entry["price_game_version"] = q.GameVersion
+			entry["price_stale"] = false
+			entry["price_reported_at"] = q.ReportedAt
+			entry["price_overlay"] = true
+			materials = append(materials, entry)
+			continue
 		}
 		var price float64
 		var terminal, gv, reported string

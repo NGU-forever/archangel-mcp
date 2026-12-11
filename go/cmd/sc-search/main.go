@@ -33,6 +33,16 @@ func main() {
 			fmt.Fprintf(os.Stderr, "sc-search ingest: %v\n", err)
 			os.Exit(1)
 		}
+	case "update":
+		if err := runUpdate(os.Args[2:]); err != nil {
+			fmt.Fprintf(os.Stderr, "sc-search update: %v\n", err)
+			os.Exit(1)
+		}
+	case "remember":
+		if err := runRemember(os.Args[2:]); err != nil {
+			fmt.Fprintf(os.Stderr, "sc-search remember: %v\n", err)
+			os.Exit(1)
+		}
 	case "mcp-config":
 		// Hidden helper for setup_mcp: renders MCP configs with absolute paths.
 		// No Python/Go toolchain needed on the user's machine.
@@ -54,12 +64,16 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintf(os.Stderr, "usage: sc-search <mcp|ingest|mcp-config|help>\n")
-	fmt.Fprintf(os.Stderr, "  mcp [--tools=orthogonal|full]  start stdio MCP server (default orthogonal: 5 tools)\n")
+	fmt.Fprintf(os.Stderr, "usage: sc-search <mcp|ingest|update|remember|mcp-config|help>\n")
+	fmt.Fprintf(os.Stderr, "  mcp [--tools=orthogonal|memory|full]  start stdio MCP server (default orthogonal: 5 tools)\n")
 	fmt.Fprintf(os.Stderr, "  ingest init            create/apply schema\n")
 	fmt.Fprintf(os.Stderr, "  ingest status          show recent ingest_runs\n")
 	fmt.Fprintf(os.Stderr, "  ingest sync aliases|wiki|localization|uex|scmdb|scw|scw-blueprints|sources\n")
 	fmt.Fprintf(os.Stderr, "  ingest consolidate [--report]  rebuild canonical entities + serving tables\n")
+	fmt.Fprintf(os.Stderr, "  ingest export-overlay [--out dir] [--base-url URL]  build market_overlay.json.gz + manifest.json\n")
+	fmt.Fprintf(os.Stderr, "  update [--overlay-url URL] [--data-dir DIR]  fetch/hash-verify/atomically install the price overlay\n")
+	fmt.Fprintf(os.Stderr, "  remember alias <alias> <target> [--kind ship] [--lang zh]\n")
+	fmt.Fprintf(os.Stderr, "  remember tip <title> <content>  append a private TIPS.md section\n")
 }
 
 // mcpToolMode resolves the MCP surface: CLI --tools wins over SC_MCP_TOOLS,
@@ -170,6 +184,8 @@ func runIngest(args []string) error {
 		})
 		fmt.Println(string(payload))
 		return nil
+	case "export-overlay":
+		return runExportOverlay(path, args[1:])
 	case "sync":
 		if len(args) < 2 {
 			return fmt.Errorf("usage: sc-search ingest sync <aliases|wiki|localization|uex|scmdb|scw|scw-blueprints|sources>")

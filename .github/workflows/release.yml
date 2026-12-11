@@ -10,6 +10,14 @@ on:
         description: "Version label without leading v (e.g. 0.1.0). Empty = tag or short SHA."
         required: false
         default: ""
+      allow_stale_uex:
+        description: "Emergency only: allow UEX major version to lag SCMDB."
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
 
 permissions:
   contents: write
@@ -44,6 +52,53 @@ jobs:
             cp config/.env.example config/.env
           fi
           ./scripts/sync_all.sh
+
+      - name: Price freshness gate
+        env:
+          ALLOW_STALE_UEX: ${{ github.event.inputs.allow_stale_uex }}
+        run: |
+          set -euo pipefail
+          if [[ ! -f data/sc_knowledge.sqlite ]]; then
+            echo "price gate: data/sc_knowledge.sqlite missing" >&2
+            exit 1
+          fi
+          python3 - <<'PYGATE'
+          import os, sqlite3, sys
+
+          conn = sqlite3.connect("data/sc_knowledge.sqlite")
+          price_rows = conn.execute("SELECT COUNT(*) FROM prices").fetchone()[0]
+          if price_rows < 1000:
+              print(f"price gate: prices row_count={price_rows} < 1000", file=sys.stderr)
+              sys.exit(1)
+
+          def latest(source):
+              row = conn.execute(
+                  "SELECT game_version FROM ingest_runs "
+                  "WHERE source = ? AND status = 'ok' ORDER BY id DESC LIMIT 1",
+                  (source,),
+              ).fetchone()
+              return (row[0] or "").strip() if row else ""
+
+          uex = latest("uex")
+          scmdb = latest("scmdb")
+          if not uex:
+              print("price gate: latest successful uex game_version is empty", file=sys.stderr)
+              sys.exit(1)
+
+          def major(version):
+              head = version.split(".")[0]
+              return int(head) if head.isdigit() else -1
+
+          allow_stale = os.environ.get("ALLOW_STALE_UEX", "").strip().lower() == "true"
+          if scmdb and major(uex) < major(scmdb) and not allow_stale:
+              print(
+                  f"price gate: uex major {major(uex)} lags scmdb major {major(scmdb)} "
+                  f"(uex={uex!r}, scmdb={scmdb!r}); set allow_stale_uex=true only for emergencies",
+                  file=sys.stderr,
+              )
+              sys.exit(1)
+          print(f"price gate OK: prices={price_rows}, uex={uex!r}, scmdb={scmdb!r}, allow_stale_uex={allow_stale}")
+          PYGATE
 
       - name: Upload DB bundle
         uses: actions/upload-artifact@v4

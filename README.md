@@ -153,7 +153,7 @@ Agent / MCP 默认入口是 **`sc_ask`**（见 [AGENTS.md](AGENTS.md)）。开�
 | 调试：简单事实旁路 / 路由 DAG / 意图 | `sc_answer` / `sc_route` / `sc_worker_run` / `sc_query_plan` / `sc_intents` |
 | 调试：俗称解析 / 任务列表 / 地点名录 / 蓝图全链 / 数据新鲜度 | `sc_resolve_name` / `sc_list_missions` / `sc_locations` / `sc_blueprint_chain` / `sc_data_freshness` |
 
-> 调试工具默认不暴露；需要手调时用 `./go/sc-search mcp --tools=full` 或 `SC_MCP_TOOLS=full` 启动 17 工具全量模式。`sc_filter_entities` 已吸收地点/任务筛选，`sc_best_prices` 已吸收终端查价。
+> 调试工具默认不暴露；需要手调时用 `./go/sc-search mcp --tools=full` 或 `SC_MCP_TOOLS=full` 启动 17 个调试工具（另含可选 `sc_remember`）。`sc_filter_entities` 已吸收地点/任务筛选，`sc_best_prices` 已吸收终端查价。
 
 ### 5. 游戏大版本更新后（可选）
 
@@ -178,6 +178,18 @@ cp config/.env.example config/.env
 4. 生成 `data/consolidate_report.json`，列出未合并飞船、模块豁免、无报价商品与别名碰撞。
 
 可单独执行：`./go/sc-search ingest consolidate --report`。
+
+### 6. 免 Token 物价热更新与私有记忆（可选）
+
+```bash
+./go/sc-search update                 # 拉取 6 小时物价 overlay；无需 UEX Token
+./go/sc-search remember alias 大北极星 "Anvil Carrack" --kind ship
+./go/sc-search remember tip "18 区卖黄金" "TDD 比 Checkmate 收购价高"
+```
+
+- `update` 会校验 `manifest.json` 的 SHA256 与 Gzip 完整性，再原子替换 `data/market_overlay.json.gz`；删除该文件即回退基础库物价。
+- `remember` 只写本机私有层（`TIPS.md` / `user_aliases.json`），不写公共 SQLite，也**不会**进入 Release zip。
+- 纯对话宿主需要写回时，用 `SC_MCP_TOOLS=memory`（或 `SC_MCP_ENABLE_REMEMBER=1`）开启可选 `sc_remember` 工具，默认 5 工具面不变。
 
 ---
 

@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"regexp"
 	"strings"
+	"time"
 
 	"github.com/frankxiong/sc-search/internal/anyx"
 )
@@ -80,12 +81,19 @@ func DataFreshness(db *sql.DB, source string) ([]map[string]any, error) {
 // AnnotateFreshnessRows adds per-source as_of / stale flags (only comparable game versions).
 func AnnotateFreshnessRows(db *sql.DB, rows []map[string]any) (annotated []map[string]any, meta map[string]any) {
 	live, _ := LiveGameVersion(db)
+	snap := overlayActive(db)
 	staleSources := []string{}
 	out := make([]map[string]any, 0, len(rows))
 	for _, row := range rows {
 		cp := map[string]any{}
 		for k, v := range row {
 			cp[k] = v
+		}
+		if snap != nil && strings.EqualFold(anyx.String(cp["source"]), "uex") {
+			cp["game_version"] = snap.GameVersion
+			cp["finished_at"] = snap.GeneratedAt.UTC().Format(time.RFC3339)
+			cp["row_count"] = snap.Overlay.RowCount()
+			cp["overlay"] = true
 		}
 		gv := ShortLiveLabel(anyx.String(cp["game_version"]))
 		comparable := IsComparableGameVersion(gv)
@@ -104,6 +112,11 @@ func AnnotateFreshnessRows(db *sql.DB, rows []map[string]any) (annotated []map[s
 		"as_of":         live,
 		"stale_any":     len(staleSources) > 0,
 		"stale_sources": staleSources,
+	}
+	if snap != nil {
+		meta["overlay"] = true
+		meta["overlay_game_version"] = snap.GameVersion
+		meta["overlay_generated_at"] = snap.GeneratedAt.UTC().Format(time.RFC3339)
 	}
 	return out, meta
 }
@@ -138,6 +151,12 @@ func AttachFreshness(db *sql.DB, meta map[string]any) map[string]any {
 	}
 	live, _ := LiveGameVersion(db)
 	out["as_of"] = live
+	if snap := overlayActive(db); snap != nil && strings.EqualFold(anyx.String(out["source"]), "uex") {
+		out["game_version"] = snap.GameVersion
+		out["source"] = "uex"
+		out["overlay"] = true
+		out["overlay_generated_at"] = snap.GeneratedAt.UTC().Format(time.RFC3339)
+	}
 	rowVer := ShortLiveLabel(anyx.String(out["game_version"]))
 	if !IsComparableGameVersion(rowVer) {
 		out["stale"] = false

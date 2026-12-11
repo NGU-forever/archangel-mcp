@@ -18,8 +18,10 @@ const (
 	// ToolModeOrthogonal is the default 5-tool surface: sc_ask,
 	// sc_entity_facts, sc_filter_entities, sc_best_prices, sc_query_relations.
 	ToolModeOrthogonal ToolMode = "orthogonal"
-	// ToolModeFull is the debug surface with all 17 tools.
+	// ToolModeFull is the debug surface with all 17 tools plus opt-in memory.
 	ToolModeFull ToolMode = "full"
+	// ToolModeMemory is the orthogonal query surface plus sc_remember.
+	ToolModeMemory ToolMode = "memory"
 )
 
 // NewServer builds the stdio MCP server with the default orthogonal tool
@@ -31,7 +33,7 @@ func NewServer(db *sql.DB) *mcp.Server {
 // NewServerWithMode builds the stdio MCP server for the requested surface.
 // Empty or unknown modes fall back to ToolModeOrthogonal. db must be non-nil.
 func NewServerWithMode(db *sql.DB, mode ToolMode) *mcp.Server {
-	if mode != ToolModeFull {
+	if mode != ToolModeFull && mode != ToolModeMemory {
 		mode = ToolModeOrthogonal
 	}
 	server := mcp.NewServer(&mcp.Implementation{
@@ -43,6 +45,9 @@ func NewServerWithMode(db *sql.DB, mode ToolMode) *mcp.Server {
 	registerCoreTools(server, d)
 	if mode == ToolModeFull {
 		registerExtendedTools(server, d)
+	}
+	if rememberEnabled(mode) {
+		registerRememberTool(server, d)
 	}
 	return server
 }
