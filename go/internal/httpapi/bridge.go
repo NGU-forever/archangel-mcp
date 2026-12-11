@@ -60,45 +60,21 @@ func (r *AskRequest) normalize() error {
 	return nil
 }
 
-// buildAskInput bridges the structured contract to the current
-// orchestrate.AskInput (Question/Primary/Slots) without touching Module 1.
+// buildAskInput passes the structured contract A fields (entities, intent,
+// constraints, format) straight into Module 1's dual-track orchestrator.
 func buildAskInput(req AskRequest, focus *SessionFocus) orchestrate.AskInput {
 	entities := append([]string(nil), req.Entities...)
 	if len(entities) == 0 && focus != nil && isPronounFollowup(req.Question) {
 		entities = append(entities, focus.Entities...)
 	}
-	question := strings.TrimSpace(req.Question)
-	if len(entities) > 0 && !mentionsAll(question, entities) {
-		question = strings.Join(entities, " vs ") + " " + question
-	}
-	if req.Intent == "compare" && len(entities) > 1 && !strings.Contains(question, "对比") {
-		question = strings.TrimSpace(question + " 对比")
-	}
-	slots := map[string]any{}
-	for key, value := range req.Constraints {
-		slots[key] = value
-	}
 	return orchestrate.AskInput{
-		Question:    question,
-		Primary:     primaryForIntent(req.Intent),
-		Slots:       slots,
+		Question:    req.Question,
+		Entities:    entities,
+		Intent:      req.Intent,
+		Constraints: cloneConstraints(req.Constraints),
+		Format:      req.Format,
 		DetailLevel: "brief",
 		TraceLevel:  "none",
-	}
-}
-
-func primaryForIntent(intent string) string {
-	switch intent {
-	case "trade_plan":
-		return "trade_route"
-	case "blueprint_chain":
-		return "blueprint"
-	case "mission_lookup":
-		return "mission_money"
-	case "guide":
-		return "howto"
-	default:
-		return ""
 	}
 }
 
@@ -109,16 +85,6 @@ func isPronounFollowup(question string) bool {
 		}
 	}
 	return false
-}
-
-func mentionsAll(question string, entities []string) bool {
-	lower := strings.ToLower(question)
-	for _, entity := range entities {
-		if !strings.Contains(lower, strings.ToLower(strings.TrimSpace(entity))) {
-			return false
-		}
-	}
-	return true
 }
 
 func focusEntities(res orchestrate.AskResult, requested []string) []string {

@@ -41,13 +41,13 @@ func (idx *Index) matchDictionary(text string, kinds []string) []Hit {
 	}
 	for _, entry := range idx.substring {
 		switch {
-		case strings.Contains(nq, entry.Key):
+		case entry.Runes >= 4 && strings.Contains(nq, entry.Key):
 			add(entry.Hit, 0.90)
-		case len([]rune(nq)) >= 2 && strings.Contains(entry.Key, nq):
+		case len([]rune(nq)) >= 4 && !isNumericOnly(nq) && strings.Contains(entry.Key, nq):
 			add(entry.Hit, 0.85)
 		}
 	}
-	tokens := Tokenize(text)
+	tokens := meaningfulOverlapTokens(Tokenize(text))
 	if len(tokens) > 0 {
 		counts := map[int64]int{}
 		for _, token := range tokens {
@@ -68,6 +68,34 @@ func (idx *Index) matchDictionary(text string, kinds []string) []Hit {
 		}
 	}
 	return rankHits(best, 10)
+}
+
+func isNumericOnly(s string) bool {
+	if s == "" {
+		return false
+	}
+	for _, r := range s {
+		if r < '0' || r > '9' {
+			return false
+		}
+	}
+	return true
+}
+
+func meaningfulOverlapTokens(tokens []string) []string {
+	out := make([]string, 0, len(tokens))
+	hasAlpha := false
+	for _, tok := range tokens {
+		if len([]rune(tok)) < 2 || isNumericOnly(tok) {
+			continue
+		}
+		hasAlpha = true
+		out = append(out, tok)
+	}
+	if !hasAlpha {
+		return nil
+	}
+	return out
 }
 
 // matchPhonetic is Tier 3: pinyin full/abbr plus Damerau-Levenshtein <= 1 on
@@ -110,17 +138,26 @@ func (idx *Index) matchPhonetic(text string, kinds []string) []Hit {
 	return rankHits(best, 10)
 }
 
+var latinSegmentStop = map[string]bool{
+	"scu": true, "uec": true, "auec": true, "dps": true, "fps": true,
+	"min": true, "max": true, "live": true, "wiki": true,
+}
+
 func matchLatinEntry(entry phoneticEntry, segments []string, add func(phoneticEntry, float64)) {
 	target := normalizeLatin(entry.AliasText)
-	if len([]rune(target)) < 3 {
+	if len([]rune(target)) < 3 || isNumericOnly(target) {
 		return
 	}
 	for _, segment := range segments {
+		if isNumericOnly(segment) || latinSegmentStop[segment] {
+			continue
+		}
 		if segment == target {
 			add(entry, 0.84)
 			continue
 		}
-		if abs(len([]rune(segment))-len([]rune(target))) <= 1 &&
+		if len([]rune(target)) >= 4 && len([]rune(segment)) >= 4 &&
+			abs(len([]rune(segment))-len([]rune(target))) <= 1 &&
 			DamerauLevenshtein(segment, target, 1) <= 1 {
 			add(entry, 0.76)
 		}

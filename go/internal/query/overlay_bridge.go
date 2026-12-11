@@ -217,3 +217,55 @@ func finalizeShipOverlayRows(rows []map[string]any, p FilterEntitiesParams) []ma
 	}
 	return out
 }
+
+// mergeTradeQuotesOverlay overlays commodity quotes onto trade_planner inputs
+// so PlanTradeRoutes automatically reflects fresh market_overlay prices.
+func mergeTradeQuotesOverlay(db *sql.DB, side string, base []tradeQuote) []tradeQuote {
+	snap := overlayActive(db)
+	if snap == nil {
+		return base
+	}
+	over := snap.CommoditySideQuotes(side)
+	if len(over) == 0 {
+		return base
+	}
+	type pair struct{ cid, tid int64 }
+	byPair := map[pair]overlay.Quote{}
+	covered := map[int64]bool{}
+	for _, q := range over {
+		if q.Price <= 0 {
+			continue
+		}
+		byPair[pair{q.CommodityID, q.TerminalID}] = q
+		covered[q.CommodityID] = true
+	}
+	out := make([]tradeQuote, 0, len(base)+len(over))
+	used := map[pair]bool{}
+	for _, row := range base {
+		k := pair{row.CommodityID, row.TerminalID}
+		if q, ok := byPair[k]; ok {
+			out = append(out, toTradeQuote(q))
+			used[k] = true
+			continue
+		}
+		if covered[row.CommodityID] && strings.EqualFold(row.Source, "uex") {
+			continue
+		}
+		out = append(out, row)
+	}
+	for k, q := range byPair {
+		if !used[k] {
+			out = append(out, toTradeQuote(q))
+		}
+	}
+	return out
+}
+
+func toTradeQuote(q overlay.Quote) tradeQuote {
+	return tradeQuote{
+		CommodityID: q.CommodityID, Commodity: q.Commodity,
+		TerminalID: q.TerminalID, Terminal: q.Terminal,
+		System: q.TerminalSystem, Price: q.Price,
+		Stock: q.SCU, GameVersion: q.GameVersion, Source: "uex",
+	}
+}

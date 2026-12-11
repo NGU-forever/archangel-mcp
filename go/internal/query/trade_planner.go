@@ -234,7 +234,7 @@ func loadTradeQuotesSide(db *sql.DB, side string) ([]tradeQuote, error) {
 			Source:      anyx.String(item["source"]),
 		})
 	}
-	return out, nil
+	return mergeTradeQuotesOverlay(db, side, out), nil
 }
 
 func tradeVersionState(db *sql.DB, buys []tradeQuote) (string, bool) {

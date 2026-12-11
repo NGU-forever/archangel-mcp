@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	scmcp "github.com/frankxiong/sc-search/internal/mcp"
 	"github.com/frankxiong/sc-search/internal/orchestrate"
 )
 
@@ -50,6 +51,12 @@ func (s *Server) handleAsk(w http.ResponseWriter, r *http.Request) {
 		pointer = &focus
 	}
 	result := orchestrate.NewEngine(s.db).Ask(r.Context(), buildAskInput(req, pointer))
+	md := strings.TrimSpace(result.AnswerDraft)
+	if req.Format == "markdown" {
+		if rendered, _ := scmcp.RenderAskMarkdown(result); rendered != "" {
+			md = rendered
+		}
+	}
 	response := AskResponse{
 		OK:             result.OK,
 		Status:         result.Status,
@@ -57,7 +64,7 @@ func (s *Server) handleAsk(w http.ResponseWriter, r *http.Request) {
 		VerificationOK: verificationOK(result),
 		Stale:          staleResult(result),
 		GameVersion:    gameVersion(result),
-		Markdown:       strings.TrimSpace(result.AnswerDraft),
+		Markdown:       md,
 		SessionID:      req.SessionID,
 		ElapsedMS:      time.Since(started).Milliseconds(),
 	}

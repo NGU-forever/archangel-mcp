@@ -122,7 +122,7 @@ type Policy struct {
 // DefaultPolicy returns v1 limits from the design doc.
 func DefaultPolicy() Policy {
 	return Policy{
-		MaxSteps:     8,
+		MaxSteps:     12,
 		MaxReplan:    1,
 		MaxSlotRetry: 1,
 		AllowRetry:   true,

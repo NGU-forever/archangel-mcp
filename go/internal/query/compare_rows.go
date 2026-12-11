@@ -66,6 +66,9 @@ func loadShipProfileRows(db *sql.DB, ids []int64) map[int64]map[string]any {
 	for _, item := range items {
 		out[asInt64(item["entity_id"])] = item
 	}
+	if snap := overlayActive(db); snap != nil && snap.HasShipPurchases() {
+		applyShipPriceOverlay(items, snap)
+	}
 	return out
 }
 

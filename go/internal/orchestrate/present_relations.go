@@ -127,8 +127,8 @@ func relationAnchor(rows []map[string]any, st *State) string {
 }
 
 func relationOtherName(row map[string]any, direction string) string {
-	from := asString(row["from_name"])
-	to := asString(row["to_name"])
+	from := anyx.First(asString(row["from_display"]), asString(row["from_name"]))
+	to := anyx.First(asString(row["to_display"]), asString(row["to_name"]))
 	if direction == "outbound" {
 		return anyx.First(to, from)
 	}

@@ -90,7 +90,65 @@ func QueryRelationsByKind(db *sql.DB, entity, kind, relType, direction, system s
 		}
 		delete(row, "meta_json")
 	}
+	enrichMissionRelationDisplays(db, out)
 	return out, nil
+}
+
+func enrichMissionRelationDisplays(db *sql.DB, rows []map[string]any) {
+	if db == nil || len(rows) == 0 || !hasRows(db, "mission_profiles") {
+		return
+	}
+	ids := map[int64]bool{}
+	for _, row := range rows {
+		if anyx.String(row["from_kind"]) == "mission" {
+			if id := asInt64(row["from_id"]); id != 0 {
+				ids[id] = true
+			}
+		}
+		if anyx.String(row["to_kind"]) == "mission" {
+			if id := asInt64(row["to_id"]); id != 0 {
+				ids[id] = true
+			}
+		}
+	}
+	if len(ids) == 0 {
+		return
+	}
+	placeholders := make([]string, 0, len(ids))
+	args := make([]any, 0, len(ids))
+	for id := range ids {
+		placeholders = append(placeholders, "?")
+		args = append(args, id)
+	}
+	rs, err := db.Query(`
+		SELECT entity_id, debug_name, COALESCE(title, '') AS title, COALESCE(title_zh, '') AS title_zh
+		FROM mission_profiles WHERE entity_id IN (`+strings.Join(placeholders, ", ")+`)`, args...)
+	if err != nil {
+		return
+	}
+	defer rs.Close()
+	titles := map[int64]string{}
+	for rs.Next() {
+		var id int64
+		var debugName, title, titleZh string
+		if rs.Scan(&id, &debugName, &title, &titleZh) == nil {
+			titles[id] = MissionDisplayTitle(map[string]any{
+				"debug_name": debugName, "title": title, "title_zh": titleZh,
+			})
+		}
+	}
+	for _, row := range rows {
+		if anyx.String(row["from_kind"]) == "mission" {
+			if d := titles[asInt64(row["from_id"])]; d != "" {
+				row["from_display"] = d
+			}
+		}
+		if anyx.String(row["to_kind"]) == "mission" {
+			if d := titles[asInt64(row["to_id"])]; d != "" {
+				row["to_display"] = d
+			}
+		}
+	}
 }
 
 func queryRelationsForID(db *sql.DB, entityID int64, relType, direction string, limit int) ([]map[string]any, error) {
@@ -142,30 +200,6 @@ func queryRelationsForID(db *sql.DB, entityID int64, relType, direction string, 
 func FilterEntities(db *sql.DB, p FilterEntitiesParams) ([]map[string]any, error) {
 	rows, _, err := FilterEntitiesWithMeta(db, p)
 	return rows, err
-}
-
-// careerFilterTerms expands a normalized career family into every label the
-// profile writers may store. The live DB records cargo ships as "Transporter"
-// while the extractor normalizes 运输/货船 to "Cargo", so a naive LIKE misses
-// the whole family.
-func careerFilterTerms(career string) []string {
-	switch strings.ToLower(strings.TrimSpace(career)) {
-	case "cargo":
-		return []string{"Cargo", "Transporter", "Transport", "Freight", "Hauling"}
-	default:
-		return []string{career}
-	}
-}
-
-// careerWhere builds the OR-ed career/foci predicate for ship filters.
-func careerWhere(args []any, terms []string, careerCol, fociCol string) (string, []any) {
-	ors := make([]string, 0, len(terms))
-	for _, term := range terms {
-		ors = append(ors, "COALESCE("+careerCol+", '') LIKE ? COLLATE NOCASE OR COALESCE("+fociCol+", '') LIKE ? COLLATE NOCASE")
-		args = append(args, "%"+term+"%", "%"+term+"%")
-	}
-	return " AND (" + strings.Join(ors, " OR ") + ")", args
-}
 }
 
 func filterMissionsFromProfiles(db *sql.DB, p FilterEntitiesParams) ([]map[string]any, error) {

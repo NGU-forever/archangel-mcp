@@ -155,7 +155,6 @@ func dictionaryOrEmpty(db Queryer, q string) ([]map[string]any, error) {
 	return []map[string]any{}, nil
 }
 
-<<<<<<< HEAD
 // resolveUserAliasRows turns private alias hits into canonical entity rows.
 // Targets are canonical names validated at write time, so this only needs an
 // exact canonical lookup instead of the full fallback cascade.

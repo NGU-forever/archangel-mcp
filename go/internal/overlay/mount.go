@@ -442,6 +442,22 @@ func (s *Snapshot) ShipQuotes(shipID int64) []Quote {
 	return append([]Quote(nil), s.shipQuotes[shipID]...)
 }
 
+// CommoditySideQuotes returns every active commodity quote matching side ("buy"/"sell").
+func (s *Snapshot) CommoditySideQuotes(side string) []Quote {
+	if s == nil || !s.Active {
+		return nil
+	}
+	var out []Quote
+	for _, terms := range s.byCommodity {
+		for _, sides := range terms {
+			if q, ok := sides[side]; ok && !q.Ship {
+				out = append(out, q)
+			}
+		}
+	}
+	return out
+}
+
 // BestBuy returns the cheapest overlay buy quote for one entity.
 func (s *Snapshot) BestBuy(entityID int64) (Quote, bool) {
 	quotes := s.EntitySideQuotes(entityID, "buy")

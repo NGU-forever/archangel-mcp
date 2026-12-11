@@ -10,6 +10,12 @@ import (
 
 const notFactMarkdown = "[NOT_FACT] 非游戏事实查询，请直接自然对话，勿引用本地知识库。"
 
+// RenderAskMarkdown renders a compact Markdown fact sheet plus minimal
+// structured metadata for MCP and HTTP callers.
+func RenderAskMarkdown(res orchestrate.AskResult) (string, map[string]any) {
+	return buildAskMarkdown(res)
+}
+
 // buildAskMarkdown renders a compact Markdown fact sheet plus minimal
 // structured metadata. AUDIT_ALERTS is omitted entirely when verification_ok is
 // true, so a clean answer pays zero audit tokens.

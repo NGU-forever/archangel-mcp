@@ -334,19 +334,40 @@ func TestValidateAddrRejectsMissingPort(t *testing.T) {
 func TestBridgeStructuredIntentAndConstraints(t *testing.T) {
 	focus := &SessionFocus{Entities: []string{"Polaris"}}
 	in := buildAskInput(AskRequest{
-		Question: "它货舱多大", Intent: "lookup",
+		Question: "它货舱多大", Intent: "lookup", Format: "markdown",
 	}, focus)
-	if !strings.HasPrefix(in.Question, "Polaris ") {
-		t.Fatalf("focus question=%q", in.Question)
+	if len(in.Entities) != 1 || in.Entities[0] != "Polaris" || in.Intent != "lookup" || in.Format != "markdown" {
+		t.Fatalf("unexpected focus dual-track input=%+v", in)
 	}
 	in = buildAskInput(AskRequest{
 		Question: "跑商", Intent: "trade_plan",
 		Constraints: map[string]any{"max_budget": float64(2000000)},
 	}, nil)
-	if in.Primary != "trade_route" || in.Slots["max_budget"] != float64(2000000) {
+	if in.Intent != "trade_plan" || in.Constraints["max_budget"] != float64(2000000) {
 		t.Fatalf("input=%+v", in)
 	}
 	if err := (&AskRequest{Question: "x", Intent: "bogus"}).normalize(); err == nil {
 		t.Fatal("bogus intent must fail")
+	}
+}
+
+func TestAskCompareOverHTTP(t *testing.T) {
+	dbPath := newFixtureDB(t)
+	srv := mustServer(t, Config{Addr: "127.0.0.1:8787", DBPath: dbPath})
+	ts := httptest.NewServer(srv.Handler())
+	defer ts.Close()
+
+	resp, body := postAsk(t, ts.URL, map[string]any{
+		"question": "这两艘船对比一下",
+		"entities": []string{"Anvil Carrack", "RSI Polaris"},
+		"intent":   "compare",
+		"format":   "markdown",
+	}, "")
+	if resp.StatusCode != http.StatusOK || body["ok"] != true {
+		t.Fatalf("compare status=%d body=%v", resp.StatusCode, body)
+	}
+	md, _ := body["markdown"].(string)
+	if !strings.Contains(md, "Carrack") || !strings.Contains(md, "Polaris") {
+		t.Fatalf("expected both compared ships in markdown, got:\n%s", md)
 	}
 }
