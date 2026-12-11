@@ -75,6 +75,11 @@ func classifyQueryShape(ctx ExtractedContext) QueryShape {
 	if ctx.RelCue.Active {
 		return ShapeRelationTraversal
 	}
+	// Item attribute filters ("S2 军用 A 级护盾有哪些") must stay a filter even
+	// when a generic shortcode like S2 happened to bind one concrete item.
+	if hasItemFilterConstraints(ctx.Constraints) && hasFilterConstraints(ctx.Constraints, ctx.Question) {
+		return ShapeAttributeFilter
+	}
 	// Commodity + terminal/location is a price cross-query; check it before the
 	// location-scope filter so it keeps its parallel sc_terminal_prices node.
 	if isMultiEntityPriceQuery(ctx) {
@@ -132,6 +137,7 @@ func hasFilterConstraints(constraints map[string]any, question string) bool {
 	for _, key := range []string{
 		"min_cargo_scu", "max_price", "max_craft_seconds", "buyable_only",
 		"location_type", "can_be_shared", "has_blueprint_reward", "sort_by",
+		"item_type", "size", "grade", "class",
 	} {
 		if _, ok := constraints[key]; ok {
 			return true
@@ -171,6 +177,11 @@ func deriveFilterKind(ctx ExtractedContext) string {
 	}
 	if len(ctx.EntitiesByKind["blueprint"]) > 0 || strings.Contains(ctx.Question, "蓝图") {
 		return "blueprint"
+	}
+	// v0.2 Module 2 item filters must win over the generic max_price ship path.
+	if ctx.Constraints["item_type"] != nil || ctx.Constraints["size"] != nil ||
+		ctx.Constraints["grade"] != nil || ctx.Constraints["class"] != nil {
+		return "item"
 	}
 	if boolConstraint(ctx.Constraints, "can_be_shared") ||
 		boolConstraint(ctx.Constraints, "has_blueprint_reward") ||

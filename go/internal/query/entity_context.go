@@ -26,6 +26,13 @@ func entityBrief(m map[string]any) map[string]any {
 	brief := map[string]any{
 		"id": m["id"], "kind": m["kind"], "canonical_name": m["canonical_name"],
 	}
+	// Fuzzy tiers surface provenance so Audit.BoundEntities can label it.
+	if source := anyx.String(m["match_source"]); source != "" {
+		brief["match_source"] = source
+	}
+	if confidence, ok := m["confidence"]; ok && confidence != nil {
+		brief["confidence"] = confidence
+	}
 	if anyx.String(m["matched_lang"]) == "zh" {
 		if alias := anyx.String(m["matched_alias"]); alias != "" {
 			brief["zh"] = alias
@@ -93,7 +100,11 @@ func resolveEntities(db *sql.DB, hint, question string) ([]map[string]any, error
 		if preferBP {
 			tokens = append(tokens, extractNameTokens(q)...)
 		}
+		skipSizeToken := itemFilterSignal(q) && itemTypeWordRE.MatchString(q)
 		for _, tok := range tokens {
+			if skipSizeToken && isItemSizeToken(tok) {
+				continue
+			}
 			hits, err := ResolveName(db, tok)
 			if err != nil {
 				return nil, err

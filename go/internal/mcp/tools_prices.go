@@ -45,7 +45,13 @@ func bestPricesCommodity(d serverDeps, input BestPricesIn) (*mcp.CallToolResult,
 	if limit <= 0 {
 		limit = 10
 	}
-	data, err := query.BestPrices(d.db, commodity, side, input.System, limit)
+	var data []map[string]any
+	var err error
+	if strings.TrimSpace(input.Location) != "" {
+		data, err = query.BestPricesInLocation(d.db, commodity, side, input.Location, limit)
+	} else {
+		data, err = query.BestPrices(d.db, commodity, side, input.System, limit)
+	}
 	if err != nil {
 		return d.envResult(errEnv(err.Error()), true)
 	}
@@ -63,7 +69,13 @@ func bestPricesCommodity(d serverDeps, input BestPricesIn) (*mcp.CallToolResult,
 // default so both buy and sell rows are listed.
 func bestPricesTerminalOnly(d serverDeps, input BestPricesIn) (*mcp.CallToolResult, map[string]any, error) {
 	terminal := strings.TrimSpace(input.Terminal)
-	data, err := query.TerminalPrices(d.db, terminal, input.Side)
+	var data []map[string]any
+	var err error
+	if strings.TrimSpace(input.Location) != "" {
+		data, err = query.TerminalPricesInLocation(d.db, input.Location, input.Side)
+	} else {
+		data, err = query.TerminalPrices(d.db, terminal, input.Side)
+	}
 	if err != nil {
 		return d.envResult(errEnv(err.Error()), true)
 	}
@@ -80,7 +92,13 @@ func bestPricesTerminalOnly(d serverDeps, input BestPricesIn) (*mcp.CallToolResu
 func bestPricesCross(d serverDeps, input BestPricesIn) (*mcp.CallToolResult, map[string]any, error) {
 	terminal := strings.TrimSpace(input.Terminal)
 	commodity := strings.TrimSpace(input.Commodity)
-	data, err := query.TerminalPrices(d.db, terminal, input.Side)
+	var data []map[string]any
+	var err error
+	if strings.TrimSpace(input.Location) != "" {
+		data, err = query.TerminalPricesInLocation(d.db, input.Location, input.Side)
+	} else {
+		data, err = query.TerminalPrices(d.db, terminal, input.Side)
+	}
 	if err != nil {
 		return d.envResult(errEnv(err.Error()), true)
 	}

@@ -137,24 +137,6 @@ func queryRelationsForID(db *sql.DB, entityID int64, relType, direction string, 
 	return scanMaps(rows)
 }
 
-// FilterEntitiesParams is the multi-criteria entity filter.
-type FilterEntitiesParams struct {
-	Kind                string
-	Query               string
-	LocationType        string
-	Faction             string
-	RankKeyword         string
-	Manufacturer        string
-	ExcludeManufacturer string
-	System              string
-	Career              string
-	MinCargoSCU         *float64
-	MaxPrice            *float64
-	BuyableOnly         bool
-	SortBy              string
-	Limit               int
-}
-
 // FilterEntities answers attribute questions ("cargo > 100 SCU and buyable")
 // through the serving tables, falling back to fact lookups on unconsolidated DBs.
 func FilterEntities(db *sql.DB, p FilterEntitiesParams) ([]map[string]any, error) {

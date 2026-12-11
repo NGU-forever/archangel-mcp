@@ -650,7 +650,7 @@
         "tool": "sc_filter_entities",
         "when": {
           "shapes": ["AttributeFilter"],
-          "entity_kinds": ["ship", "blueprint", "mission"]
+          "entity_kinds": ["ship", "blueprint", "mission", "item"]
         }
       },
       {

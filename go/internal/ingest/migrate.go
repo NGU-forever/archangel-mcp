@@ -58,7 +58,38 @@ func MigrateSchema(conn *sql.DB) error {
 		}
 	}
 
+	// v0.2 Module 2: four-level spatial tree. CREATE TABLE IF NOT EXISTS never
+	// adds columns, so a legacy location_directory needs the two columns before
+	// the embedded schema creates idx_location_dir_ancestry.
+	if err := migrateLocationDirectory(conn); err != nil {
+		return err
+	}
+
 	return backfillCanonicalKeys(conn)
+}
+
+func migrateLocationDirectory(conn *sql.DB) error {
+	ok, err := tableExists(conn, "location_directory")
+	if err != nil || !ok {
+		return err
+	}
+	cols, err := tableColumns(conn, "location_directory")
+	if err != nil {
+		return err
+	}
+	addColumns := []struct{ name, ddl string }{
+		{"ancestry_path", "ALTER TABLE location_directory ADD COLUMN ancestry_path TEXT"},
+		{"depth", "ALTER TABLE location_directory ADD COLUMN depth INTEGER"},
+	}
+	for _, c := range addColumns {
+		if _, exists := cols[c.name]; exists {
+			continue
+		}
+		if _, err := conn.Exec(c.ddl); err != nil {
+			return fmt.Errorf("migrate location_directory.%s: %w", c.name, err)
+		}
+	}
+	return nil
 }
 
 func tableExists(conn *sql.DB, name string) (bool, error) {

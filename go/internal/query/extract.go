@@ -79,11 +79,13 @@ func buildExtractedContext(db *sql.DB, q string, ents []map[string]any) (Extract
 		}
 	}
 
+	constraints := extractConstraints(q)
+	enrichConstraintsFromSearch(db, q, constraints)
 	ctx := ExtractedContext{
 		Question:       q,
 		Entities:       b.entities,
 		EntitiesByKind: b.buckets,
-		Constraints:    extractConstraints(q),
+		Constraints:    constraints,
 		IsChitchat:     IsChitchat(q) && len(b.entities) == 0,
 	}
 	ctx.RelCue = detectRelationCue(q, ctx.EntitiesByKind)

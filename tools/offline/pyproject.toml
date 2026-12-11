@@ -1,0 +1,39 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sc-offline"
+version = "0.2.0"
+description = "Star Citizen Search offline enhancement factory: items, spatial tree, phonetics, int8 vectors, benchmark eval."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "SC Search" }]
+# Core dependencies are optional at import time: every module has a stdlib
+# fallback so unit tests and CI can run without the heavy model stack.
+dependencies = [
+  "httpx>=0.27",
+  "pypinyin>=0.53",
+  "numpy>=1.26",
+  "polars>=1.0",
+]
+
+[project.optional-dependencies]
+models = [
+  "onnxruntime>=1.18",
+  "tokenizers>=0.20",
+]
+dev = [
+  "pytest>=8.0",
+]
+
+[project.scripts]
+sc-offline = "sc_offline.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["sc_offline"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

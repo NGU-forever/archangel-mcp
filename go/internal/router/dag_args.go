@@ -221,7 +221,7 @@ func argsForFilterEntities(slots map[string]any) map[string]any {
 			args[key] = v
 		}
 	}
-	copyOptionalSlots(args, slots, "min_cargo_scu", "max_price")
+	copyOptionalSlots(args, slots, "min_cargo_scu", "max_price", "item_type", "size", "grade", "class")
 	if args["max_price"] == nil && kind == "blueprint" {
 		copyOptionalSlots(args, slots, "max_craft_seconds")
 		if v, ok := args["max_craft_seconds"]; ok {

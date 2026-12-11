@@ -43,6 +43,11 @@ func main() {
 			fmt.Fprintf(os.Stderr, "sc-search remember: %v\n", err)
 			os.Exit(1)
 		}
+	case "ask":
+		if err := runAsk(os.Args[2:]); err != nil {
+			fmt.Fprintf(os.Stderr, "sc-search ask: %v\n", err)
+			os.Exit(1)
+		}
 	case "mcp-config":
 		// Hidden helper for setup_mcp: renders MCP configs with absolute paths.
 		// No Python/Go toolchain needed on the user's machine.
@@ -81,8 +86,9 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintf(os.Stderr, "usage: sc-search <mcp|install|doctor|serve|ingest|update|remember|mcp-config|version|help>\n")
+	fmt.Fprintf(os.Stderr, "usage: sc-search <mcp|ask|install|doctor|serve|ingest|update|remember|mcp-config|version|help>\n")
 	fmt.Fprintf(os.Stderr, "  mcp [--tools=orthogonal|memory|full]  start stdio MCP server (default orthogonal: 5 tools)\n")
+	fmt.Fprintf(os.Stderr, "  ask [--question Q] [--json|--jsonl]  run single-shot or batch sc_ask evaluation\n")
 	fmt.Fprintf(os.Stderr, "  install [--json] [--db PATH]   write ~/.config/sc-search/config.json + user entry\n")
 	fmt.Fprintf(os.Stderr, "  doctor [--json]                five local environment checks\n")
 	fmt.Fprintf(os.Stderr, "  serve [--addr 127.0.0.1:8787]  read-only HTTP gateway (POST /v1/ask)\n")

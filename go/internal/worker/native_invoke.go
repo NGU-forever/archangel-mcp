@@ -209,6 +209,10 @@ func nativeFilterEntities(db *sql.DB, args map[string]any) (map[string]any, bool
 	sortBy, _ := args["sort_by"].(string)
 	data, err := query.FilterEntities(db, query.FilterEntitiesParams{
 		Kind:                kind,
+		Query:               argString(args["query"]),
+		LocationType:        argString(args["location_type"]),
+		Faction:             argString(args["faction"]),
+		RankKeyword:         argString(args["rank_keyword"]),
 		Manufacturer:        manufacturer,
 		ExcludeManufacturer: excludeManufacturer,
 		System:              system,
@@ -217,6 +221,10 @@ func nativeFilterEntities(db *sql.DB, args map[string]any) (map[string]any, bool
 		MaxPrice:            argFloatPtr(args["max_price"]),
 		BuyableOnly:         argBool(args["buyable_only"], false),
 		SortBy:              sortBy,
+		ItemType:            argString(args["item_type"]),
+		Size:                argIntPtr(args["size"]),
+		Grade:               argString(args["grade"]),
+		Class:               argString(args["class"]),
 		Limit:               argInt(args["limit"], 20),
 	})
 	if err != nil {
@@ -350,4 +358,30 @@ func argBool(v any, fallback bool) bool {
 	default:
 		return fallback
 	}
+}
+
+func argString(v any) string {
+	if s, ok := v.(string); ok {
+		return strings.TrimSpace(s)
+	}
+	return ""
+}
+
+func argIntPtr(v any) *int {
+	switch t := v.(type) {
+	case int:
+		return &t
+	case int64:
+		n := int(t)
+		return &n
+	case float64:
+		n := int(t)
+		return &n
+	case string:
+		n, err := strconv.Atoi(strings.TrimSpace(t))
+		if err == nil {
+			return &n
+		}
+	}
+	return nil
 }

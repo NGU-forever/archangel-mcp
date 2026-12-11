@@ -31,6 +31,7 @@ var sharedRoutingSlots = map[string]struct{}{
 	"system": {}, "side": {}, "exclude_illegal": {}, "round_trip": {}, "same_system_only": {},
 	"max_budget": {}, "cargo_scu": {},
 	"location_type": {}, "sort_by": {}, "rel_type": {}, "direction": {}, "entity": {},
+	"item_type": {}, "size": {}, "grade": {}, "class": {},
 	"location": {}, "kind": {}, "entity_kind": {}, "mission": {}, "wants_materials": {},
 	"can_be_shared": {}, "has_blueprint_reward": {}, "limit": {},
 	// Typed entity slots: multi-entity questions bind each slot independently
@@ -158,7 +159,7 @@ func hasFilterConstraintSlot(slots map[string]any) bool {
 	for _, key := range []string{
 		"min_cargo_scu", "max_price", "max_craft_seconds", "buyable_only",
 		"manufacturer", "career", "can_be_shared", "has_blueprint_reward",
-		"location_type", "sort_by",
+		"location_type", "sort_by", "item_type", "size", "grade", "class",
 	} {
 		if slotPresent(slots, key) {
 			return true

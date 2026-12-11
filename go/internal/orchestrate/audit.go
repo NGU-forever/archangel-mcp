@@ -174,9 +174,13 @@ func buildBoundEntities(st *State) []EntityBindingAudit {
 			if canonical == "" {
 				continue
 			}
+			source := asString(first["match_source"])
+			if source == "" {
+				source = "route.entities_by_kind"
+			}
 			addBinding(&out, seen, EntityBindingAudit{
 				RawTerm: anyx.First(asString(first["zh"]), canonical), Kind: kind,
-				CanonicalName: canonical, MatchSource: "route.entities_by_kind",
+				CanonicalName: canonical, MatchSource: source,
 				AmbiguousCandidates: candidateNames(rows),
 			})
 		}
