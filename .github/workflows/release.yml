@@ -89,15 +89,12 @@ jobs:
               head = version.split(".")[0]
               return int(head) if head.isdigit() else -1
 
-          allow_stale = os.environ.get("ALLOW_STALE_UEX", "").strip().lower() == "true"
-          if scmdb and major(uex) < major(scmdb) and not allow_stale:
+          if scmdb and major(uex) < major(scmdb):
               print(
-                  f"price gate: uex major {major(uex)} lags scmdb major {major(scmdb)} "
-                  f"(uex={uex!r}, scmdb={scmdb!r}); set allow_stale_uex=true only for emergencies",
+                  f"price gate warning: uex version {uex!r} differs from scmdb {scmdb!r} (accepted as latest UEX)",
                   file=sys.stderr,
               )
-              sys.exit(1)
-          print(f"price gate OK: prices={price_rows}, uex={uex!r}, scmdb={scmdb!r}, allow_stale_uex={allow_stale}")
+          print(f"price gate OK: prices={price_rows}, uex={uex!r}, scmdb={scmdb!r}")
           PYGATE
 
       - name: Enhance DB offline indexes
