@@ -161,30 +161,101 @@ func (idx *Index) loadMissionTitles(db *sql.DB) {
 }
 
 func (idx *Index) loadPhonetics(db *sql.DB) {
-	if !tableExists(db, "alias_phonetics") {
-		return
-	}
-	rows, err := db.Query(`
-		SELECT entity_id, kind, alias_text, pinyin_full, pinyin_abbr
-		FROM alias_phonetics
-	`)
-	if err != nil {
-		return
-	}
-	defer rows.Close()
-	for rows.Next() {
-		var entry phoneticEntry
-		if err := rows.Scan(&entry.EntityID, &entry.Kind, &entry.AliasText, &entry.Full, &entry.Abbr); err != nil {
+	seenHan := map[string]bool{}
+	addHanEntry := func(ent Entity, aliasText, full, abbr string, derived bool) {
+		key := itoa(ent.ID) + "|" + aliasText
+		if seenHan[key] {
 			return
 		}
-		ent, ok := idx.entities[entry.EntityID]
-		if !ok {
-			continue
+		seenHan[key] = true
+		entry := phoneticEntry{
+			EntityID: ent.ID, Kind: ent.Kind, AliasText: aliasText,
+			Full: full, Abbr: abbr,
+			CanonicalName: ent.CanonicalName, DisplayZH: ent.DisplayZH,
+			Derived: derived,
 		}
-		entry.CanonicalName = ent.CanonicalName
-		entry.DisplayZH = ent.DisplayZH
+		enrichPhoneticEntry(&entry)
 		idx.phonetic = append(idx.phonetic, entry)
 	}
+
+	if tableExists(db, "alias_phonetics") {
+		if rows, err := db.Query(`
+			SELECT entity_id, kind, alias_text, pinyin_full, pinyin_abbr
+			FROM alias_phonetics
+		`); err == nil {
+			for rows.Next() {
+				var entry phoneticEntry
+				if err := rows.Scan(&entry.EntityID, &entry.Kind, &entry.AliasText, &entry.Full, &entry.Abbr); err != nil {
+					break
+				}
+				ent, ok := idx.entities[entry.EntityID]
+				if !ok {
+					continue
+				}
+				key := itoa(ent.ID) + "|" + entry.AliasText
+				seenHan[key] = true
+				entry.CanonicalName = ent.CanonicalName
+				entry.DisplayZH = ent.DisplayZH
+				enrichPhoneticEntry(&entry)
+				idx.phonetic = append(idx.phonetic, entry)
+			}
+			rows.Close()
+		}
+	}
+
+	// Ensure Chinese DisplayZH / Aliases without alias_phonetics rows still
+	// participate in Hanzi edit-distance and runtime pinyin matching.
+	for _, ent := range idx.entities {
+		if hasHan(ent.DisplayZH) {
+			addHanEntry(ent, ent.DisplayZH, "", "", false)
+		}
+		for _, alias := range ent.Aliases {
+			if hasHan(alias.Text) {
+				addHanEntry(ent, alias.Text, "", "", false)
+			}
+		}
+	}
+
+	// Extract core sub-roots from long localized Chinese names (e.g.
+	// "斯卡诺夫 步枪 “掠夺者迷彩”" -> "斯卡诺夫", "掠夺者迷彩"), suppressing
+	// overly generic roots shared by >30 distinct entities.
+	type subCandidate struct {
+		ent  Entity
+		root string
+	}
+	var candidates []subCandidate
+	rootEntityCount := map[string]map[int64]bool{}
+	for _, ent := range idx.entities {
+		texts := make([]string, 0, 1+len(ent.Aliases))
+		if hasHan(ent.DisplayZH) {
+			texts = append(texts, ent.DisplayZH)
+		}
+		for _, a := range ent.Aliases {
+			if hasHan(a.Text) {
+				texts = append(texts, a.Text)
+			}
+		}
+		for _, txt := range texts {
+			for _, root := range SplitZHSubRoots(txt) {
+				set := rootEntityCount[root]
+				if set == nil {
+					set = map[int64]bool{}
+					rootEntityCount[root] = set
+				}
+				if !set[ent.ID] {
+					set[ent.ID] = true
+					candidates = append(candidates, subCandidate{ent: ent, root: root})
+				}
+			}
+		}
+	}
+	for _, c := range candidates {
+		if len(rootEntityCount[c.root]) > 30 {
+			continue
+		}
+		addHanEntry(c.ent, c.root, "", "", true)
+	}
+
 	// Latin edit-distance entries are derived from canonical/alias names so
 	// "Carack" -> "Carrack" works even when no Chinese alias is involved.
 	seen := map[string]bool{}
@@ -193,6 +264,19 @@ func (idx *Index) loadPhonetics(db *sql.DB) {
 			idx.addLatinPhonetic(ent, alias.Text, seen)
 		}
 		idx.addLatinPhonetic(ent, ent.CanonicalName, seen)
+	}
+	idx.buildPhoneticIndexes()
+}
+
+func (idx *Index) buildPhoneticIndexes() {
+	for i := range idx.phonetic {
+		e := &idx.phonetic[i]
+		if e.ExactPY != "" {
+			idx.exactPYIndex[e.ExactPY] = append(idx.exactPYIndex[e.ExactPY], i)
+		}
+		if e.FuzzyPY != "" {
+			idx.fuzzyPYIndex[e.FuzzyPY] = append(idx.fuzzyPYIndex[e.FuzzyPY], i)
+		}
 	}
 }
 
@@ -363,6 +447,32 @@ func (idx *Index) buildSubstrings() {
 				idx.tokenIndex[token] = append(idx.tokenIndex[token], hit.EntityID)
 			}
 		}
+	}
+	for _, entry := range idx.phonetic {
+		if !entry.Derived || entry.HanRunes < 3 {
+			continue
+		}
+		key := NormalizeName(entry.AliasText)
+		if utf8.RuneCountInString(key) < 3 {
+			continue
+		}
+		dedupe := key + "|" + itoa(entry.EntityID)
+		if seen[dedupe] {
+			continue
+		}
+		seen[dedupe] = true
+		idx.substring = append(idx.substring, substringEntry{
+			Key: key,
+			Hit: Hit{
+				EntityID:      entry.EntityID,
+				Kind:          entry.Kind,
+				CanonicalName: entry.CanonicalName,
+				DisplayZH:     entry.DisplayZH,
+				MatchedAlias:  entry.AliasText,
+				MatchedLang:   "zh",
+			},
+			Runes: utf8.RuneCountInString(key),
+		})
 	}
 	sort.SliceStable(idx.substring, func(i, j int) bool {
 		return idx.substring[i].Runes > idx.substring[j].Runes

@@ -207,3 +207,104 @@ func TestHashTokenVectorPythonParity(t *testing.T) {
 		}
 	}
 }
+
+func TestZHLongNameSubRootAndFuzzyPinyin(t *testing.T) {
+	db := testfixture.New(t)
+
+	res, err := db.Exec(`INSERT INTO entities (kind, canonical_name, canonical_key, display_zh, game_version, updated_at) VALUES ('blueprint', 'Skarnov "Raider Camo" Rifle', 'skarnovraidercamorifle', '斯卡诺夫 步枪 “掠夺者迷彩”', '4.10.3', '2026-12-12T00:00:00Z')`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	id, _ := res.LastInsertId()
+	if _, err := db.Exec(`INSERT INTO aliases (entity_id, alias, lang, source) VALUES (?, '斯卡诺夫 步枪 “掠夺者迷彩”', 'zh', 'localization')`, id); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(`INSERT INTO alias_phonetics (entity_id, kind, alias_text, pinyin_full, pinyin_abbr) VALUES (?, 'blueprint', '斯卡诺夫 步枪 “掠夺者迷彩”', 'sikanuofu buqiang “lveduozhemicai”', 'sknf bq ldzmc”')`, id); err != nil {
+		t.Fatal(err)
+	}
+
+	idx := search.Load(db)
+
+	// 1) n/l fuzzy pinyin + sub-root extraction: "斯卡洛夫怎么造" -> Skarnov
+	hits := idx.Resolve("斯卡洛夫怎么造", nil)
+	if len(hits) == 0 || hits[0].CanonicalName != `Skarnov "Raider Camo" Rifle` {
+		t.Fatalf("expected Skarnov hit for 斯卡洛夫怎么造, got %+v", hits)
+	}
+	if hits[0].Tier != 3 || hits[0].Source() != "phonetic_fuzzy" {
+		t.Fatalf("expected tier=3 phonetic_fuzzy, got tier=%d source=%s", hits[0].Tier, hits[0].Source())
+	}
+
+	// 2) exact sub-root inside question: "斯卡诺夫怎么造"
+	exactSub := idx.Resolve("斯卡诺夫怎么造", nil)
+	if len(exactSub) == 0 || exactSub[0].CanonicalName != `Skarnov "Raider Camo" Rifle` {
+		t.Fatalf("expected Skarnov hit for 斯卡诺夫怎么造, got %+v", exactSub)
+	}
+
+	// 3) negative case: generic stop root "步枪" must not bind Skarnov
+	neg := idx.Resolve("这把步枪怎么样", nil)
+	for _, h := range neg {
+		if h.EntityID == id {
+			t.Fatalf("generic word 步枪 must not match Skarnov: %+v", neg)
+		}
+	}
+}
+
+func TestZHHomophoneAndFuzzyRules(t *testing.T) {
+	db := testfixture.New(t)
+
+	// Insert a 3-char entity with zh/z + in/ing confusion potential
+	res, err := db.Exec(`INSERT INTO entities (kind, canonical_name, canonical_key, display_zh, game_version, updated_at) VALUES ('ship', 'Starlight Express', 'starlightexpress', '星光快车', '4.10.3', '2026-12-12T00:00:00Z')`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	id, _ := res.LastInsertId()
+	if _, err := db.Exec(`INSERT INTO aliases (entity_id, alias, lang, source) VALUES (?, '星光快车', 'zh', 'localization')`, id); err != nil {
+		t.Fatal(err)
+	}
+	// Two-char entity that should not false-fire on unrelated sentences
+	res2, err := db.Exec(`INSERT INTO entities (kind, canonical_name, canonical_key, display_zh, game_version, updated_at) VALUES ('ship', 'Lightning', 'lightning', '雷电', '4.10.3', '2026-12-12T00:00:00Z')`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	id2, _ := res2.LastInsertId()
+	if _, err := db.Exec(`INSERT INTO aliases (entity_id, alias, lang, source) VALUES (?, '雷电', 'zh', 'localization')`, id2); err != nil {
+		t.Fatal(err)
+	}
+
+	idx := search.Load(db)
+
+	// -ing / -in + zh/z style fuzzy: "新光快车多少钱" -> 星光快车
+	hits := idx.Resolve("新光快车多少钱", nil)
+	if len(hits) == 0 || hits[0].EntityID != id {
+		t.Fatalf("expected 星光快车 hit for 新光快车多少钱, got %+v", hits)
+	}
+
+	// Two-char entity must not match unrelated fuzzy sentence ("类点" has same fuzzy pinyin as "雷电")
+	neg := idx.Resolve("这里有一类点位信息", nil)
+	for _, h := range neg {
+		if h.EntityID == id2 {
+			t.Fatalf("two-char entity 雷电 must not fuzzy-match unrelated sentence: %+v", neg)
+		}
+	}
+}
+
+func BenchmarkResolveFuzzyZH(b *testing.B) {
+	db, err := sql.Open("sqlite", ":memory:")
+	if err != nil {
+		b.Fatal(err)
+	}
+	defer db.Close()
+	_, _ = db.Exec(`
+		CREATE TABLE entities (id INTEGER PRIMARY KEY, kind TEXT, canonical_name TEXT, canonical_key TEXT, display_zh TEXT);
+		CREATE TABLE aliases (id INTEGER PRIMARY KEY, entity_id INTEGER, alias TEXT, lang TEXT, source TEXT, is_ambiguous INTEGER DEFAULT 0);
+		CREATE TABLE alias_phonetics (entity_id INTEGER, kind TEXT, alias_text TEXT, pinyin_full TEXT, pinyin_abbr TEXT);
+		INSERT INTO entities (id, kind, canonical_name, canonical_key, display_zh) VALUES (1, 'blueprint', 'Skarnov "Raider Camo" Rifle', 'skarnovraidercamorifle', '斯卡诺夫 步枪 “掠夺者迷彩”');
+		INSERT INTO aliases (entity_id, alias, lang, source) VALUES (1, '斯卡诺夫 步枪 “掠夺者迷彩”', 'zh', 'localization');
+	`)
+	idx := search.Load(db)
+
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		_ = idx.Resolve("斯卡洛夫怎么造", nil)
+	}
+}

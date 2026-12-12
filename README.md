@@ -241,7 +241,7 @@ cp config/.env.example config/.env
 ### 6. 免 Token 物价热更新与私有记忆（可选）
 
 ```bash
-./go/sc-search update                 # 拉取 6 小时物价 overlay；无需 UEX Token
+./go/sc-search update                 # 拉取 24 小时物价 overlay；无需 UEX Token
 ./go/sc-search remember alias 大北极星 "Anvil Carrack" --kind ship
 ./go/sc-search remember tip "18 区卖黄金" "TDD 比 Checkmate 收购价高"
 ```

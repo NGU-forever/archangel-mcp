@@ -15,6 +15,10 @@ type phoneticEntry struct {
 	CanonicalName string
 	DisplayZH     string
 	Latin         bool
+	Derived       bool
+	HanRunes      int
+	ExactPY       string
+	FuzzyPY       string
 }
 
 // DamerauLevenshtein computes the Optimal String Alignment distance (adjacent
@@ -204,4 +208,120 @@ func windowsOfWidths(run string, minWidth, maxWidth int) []string {
 		}
 	}
 	return out
+}
+
+var zhStopRoots = map[string]bool{
+	"步枪": true, "手枪": true, "冲锋枪": true, "狙击枪": true, "霰弹枪": true, "机枪": true,
+	"能量步枪": true, "突击步枪": true, "狙击步枪": true, "轻机枪": true,
+	"推进器": true, "护盾": true, "量子引擎": true, "跃迁引擎": true, "发电机": true, "冷却器": true,
+	"涂装": true, "迷彩": true, "步枪电池": true, "弹匣": true, "瞄准镜": true,
+	"空间站": true, "空间港": true, "前哨站": true, "采矿站": true, "精炼站": true,
+	"货舱": true, "战斗机": true, "采矿船": true, "运输船": true, "探索船": true,
+	"怎么造": true, "在哪里": true, "多少钱": true,
+}
+
+func isZHSeparator(r rune) bool {
+	switch r {
+	case ' ', '\t', '\n', '\r',
+		'"', '\'', '“', '”', '‘', '’',
+		'(', ')', '（', '）', '[', ']', '【', '】', '「', '」', '《', '》',
+		'·', '-', '_', '/', ':', '：', ',', '，', '、', '。', '；', ';':
+		return true
+	}
+	return false
+}
+
+// SplitZHSubRoots extracts core Chinese sub-roots (rune length >= 3) from a
+// long localized name such as `斯卡诺夫 步枪 “掠夺者迷彩”` -> ["斯卡诺夫", "掠夺者迷彩"].
+func SplitZHSubRoots(text string) []string {
+	if !hasHan(text) {
+		return nil
+	}
+	parts := strings.FieldsFunc(text, isZHSeparator)
+	var out []string
+	seen := map[string]bool{strings.TrimSpace(text): true}
+	for _, part := range parts {
+		for _, run := range hanRuns(part) {
+			if runeLen(run) < 3 || zhStopRoots[run] || seen[run] {
+				continue
+			}
+			seen[run] = true
+			out = append(out, run)
+		}
+	}
+	return out
+}
+
+func extractHanRunes(text string) []rune {
+	var out []rune
+	for _, r := range text {
+		if isHan(r) {
+			out = append(out, r)
+		}
+	}
+	return out
+}
+
+func enrichPhoneticEntry(e *phoneticEntry) {
+	if e == nil || e.Latin {
+		return
+	}
+	runes := extractHanRunes(e.AliasText)
+	e.HanRunes = len(runes)
+	if e.HanRunes < 3 {
+		return
+	}
+	exact, fuzzy, mapped := hanToPinyinPair(runes)
+	if mapped == e.HanRunes && exact != "" {
+		e.ExactPY = exact
+		e.FuzzyPY = fuzzy
+	}
+}
+
+type hanWindow struct {
+	Text    string
+	Runes   int
+	ExactPY string
+	FuzzyPY string
+}
+
+// buildHanWindows precomputes all contiguous CJK windows (len >= 3, len <= 12)
+// with their exact and fuzzy-normalized pinyin strings.
+func buildHanWindows(runs []string) map[int][]hanWindow {
+	if len(runs) == 0 {
+		return nil
+	}
+	byLen := map[int][]hanWindow{}
+	seen := map[string]bool{}
+	for _, run := range runs {
+		rr := []rune(run)
+		if len(rr) < 3 {
+			continue
+		}
+		maxW := len(rr)
+		if maxW > 12 {
+			maxW = 12
+		}
+		for width := 3; width <= maxW; width++ {
+			for start := 0; start+width <= len(rr); start++ {
+				sub := rr[start : start+width]
+				txt := string(sub)
+				if seen[txt] {
+					continue
+				}
+				seen[txt] = true
+				exact, fuzzy, mapped := hanToPinyinPair(sub)
+				if mapped != width || exact == "" {
+					continue
+				}
+				byLen[width] = append(byLen[width], hanWindow{
+					Text:    txt,
+					Runes:   width,
+					ExactPY: exact,
+					FuzzyPY: fuzzy,
+				})
+			}
+		}
+	}
+	return byLen
 }

@@ -124,6 +124,27 @@ func (idx *Index) matchPhonetic(text string, kinds []string) []Hit {
 	}
 	segments := latinSegments(text)
 	runs := hanRuns(text)
+	windowsByLen := buildHanWindows(runs)
+	for _, wins := range windowsByLen {
+		for _, w := range wins {
+			for _, idxPos := range idx.exactPYIndex[w.ExactPY] {
+				entry := idx.phonetic[idxPos]
+				score := 0.86
+				if entry.Derived {
+					score = 0.84
+				}
+				add(entry, score)
+			}
+			for _, idxPos := range idx.fuzzyPYIndex[w.FuzzyPY] {
+				entry := idx.phonetic[idxPos]
+				score := 0.83
+				if entry.Derived {
+					score = 0.81
+				}
+				add(entry, score)
+			}
+		}
+	}
 	for _, entry := range idx.phonetic {
 		if entry.Latin {
 			matchLatinEntry(entry, segments, add)
@@ -133,9 +154,34 @@ func (idx *Index) matchPhonetic(text string, kinds []string) []Hit {
 		}
 		if hasHan(entry.AliasText) {
 			matchHanEntry(entry, runs, add)
+			if len(windowsByLen) > 0 && entry.ExactPY != "" && len([]rune(entry.ExactPY)) >= 6 {
+				if cur, ok := best[entry.EntityID]; !ok || cur.Score < 0.78 {
+					matchHanPinyinEdit(entry, windowsByLen[entry.HanRunes], add)
+				}
+			}
 		}
 	}
 	return rankHits(best, 10)
+}
+
+func matchHanPinyinEdit(entry phoneticEntry, wins []hanWindow, add func(phoneticEntry, float64)) {
+	if len(wins) == 0 {
+		return
+	}
+	targetLen := len([]rune(entry.ExactPY))
+	score := 0.78
+	if entry.Derived {
+		score = 0.76
+	}
+	for _, w := range wins {
+		if abs(len([]rune(w.ExactPY))-targetLen) > 1 {
+			continue
+		}
+		if DamerauLevenshtein(w.ExactPY, entry.ExactPY, 1) <= 1 {
+			add(entry, score)
+			return
+		}
+	}
 }
 
 var latinSegmentStop = map[string]bool{

@@ -65,9 +65,11 @@ type Index struct {
 	entities   map[int64]Entity
 	exact      map[string][]Hit
 	substring  []substringEntry
-	tokenIndex map[string][]int64
-	phonetic   []phoneticEntry
-	dict       *DictMatcher
+	tokenIndex   map[string][]int64
+	phonetic     []phoneticEntry
+	exactPYIndex map[string][]int
+	fuzzyPYIndex map[string][]int
+	dict         *DictMatcher
 	encoder    *Encoder
 	vectors    []EntityVector
 	dim        int
@@ -78,8 +80,10 @@ func newIndex() *Index {
 	return &Index{
 		entities:   map[int64]Entity{},
 		exact:      map[string][]Hit{},
-		tokenIndex: map[string][]int64{},
-		dict:       NewDictMatcher(nil),
+		tokenIndex:   map[string][]int64{},
+		exactPYIndex: map[string][]int{},
+		fuzzyPYIndex: map[string][]int{},
+		dict:         NewDictMatcher(nil),
 		encoder:    NewEncoder(nil, 128),
 		dim:        0,
 	}
