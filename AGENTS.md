@@ -23,7 +23,8 @@
    - `snapshot_stale`：按本地快照作答并注明 `as_of` 版本；用户要求实时数据时按 `external_hints` 核对。
    - `partial` / `missing`：禁止编造缺失数字；用本地返回的英文 `canonical_name` + `external_hints` 去外站核对。
    - `ambiguous_candidates`：先向用户确认候选，别硬猜。
-3. **三层资产与私人宝藏网站**：
+3. **成文扩写（有温度、不编数）**：哪怕是简单单点题，也先给出工具返回的硬事实，再补充 **2~3 句老玩家视角的简短实用点评**（定位、优缺点、常见用法/避坑，自然融入命中的 `TIPS.md`，可选带 1 句延伸方向）；扩写严禁编造工具未返回的精确数值，篇幅保持精炼。
+4. **三层资产与私人宝藏网站**：
    - **Layer 1 公共库**（`data/sc_knowledge.sqlite`）：硬事实与英文标准名锚点；`sc-search update --db` / `--all` 可直接从 GitHub Releases 拉取更新。
    - **Layer 2 私有记忆**（`~/.config/sc-search/`，`mtime` 热加载、整库更新不覆盖）：`user_aliases.json`（个人黑话）、`TIPS.md`（个人笔记）、**私有 `SOURCES.md`（个人信任网站，优先级高于公共 `SOURCES.md`）**；可通过 `sc_remember(kind="alias|tip|source")` 或 `sc-search remember` 写入。
    - **Layer 3 外部实时源**：按 `external_hints` 定向核对（外搜 query 须含 `星际公民` / `Star Citizen` / `SC`），打开交互站前先征得用户确认。

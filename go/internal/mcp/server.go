@@ -23,6 +23,9 @@ const serverInstructions = "Star Citizen local knowledge base MCP (v2).\n" +
 	"   - snapshot_stale: answer with snapshot version noted; verify live only if requested or critical.\n" +
 	"   - partial/missing: never invent numbers; use returned canonical_name + external_hints to verify externally.\n" +
 	"   - ambiguous_candidates: confirm with the user before assuming.\n" +
+	"5. Presentation: lead with the verified hard facts (never invent missing numbers), then add 2-3 concise\n" +
+	"   sentences of practical Star Citizen context (role, trade-offs, tips from TIPS.md, or a natural next step)\n" +
+	"   so even simple lookups read like an experienced player rather than a raw database dump.\n" +
 	"Do not call tools for greetings or pure chitchat."
 
 func boolPtr(v bool) *bool { return &v }
