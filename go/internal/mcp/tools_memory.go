@@ -8,6 +8,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"github.com/frankxiong/sc-search/internal/memory"
+	"github.com/frankxiong/sc-search/internal/search"
 )
 
 // RememberIn is the optional private-memory write tool input. It never accepts
@@ -30,6 +31,7 @@ func registerRememberTool(server *mcp.Server, d serverDeps) {
 		Description: "Opt-in private memory write: remember alias (private ship/commodity slang) or tip (append to local TIPS.md). " +
 			"Writes only to the user config dir; target aliases are validated against the local DB first. " +
 			"Enable with SC_MCP_TOOLS=memory/full or SC_MCP_ENABLE_REMEMBER=1.",
+		Annotations: localWriteToolAnnotations(),
 	}, func(ctx context.Context, req *mcp.CallToolRequest, input RememberIn) (*mcp.CallToolResult, map[string]any, error) {
 		return d.remember(input)
 	})
@@ -42,6 +44,7 @@ func (d serverDeps) remember(in RememberIn) (*mcp.CallToolResult, map[string]any
 		if err != nil {
 			return d.envResult(errEnv(err.Error()), true)
 		}
+		search.Invalidate(d.db)
 		return d.envResult(okEnv(map[string]any{
 			"mode": "alias", "alias": entry.Alias, "target": entry.Target,
 			"kind": entry.Kind, "lang": entry.Lang, "path": memory.ResolveUserAliasesPath(),

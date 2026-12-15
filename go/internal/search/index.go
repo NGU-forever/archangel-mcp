@@ -9,7 +9,6 @@ package search
 import (
 	"database/sql"
 	"strings"
-	"sync"
 	"unicode"
 )
 
@@ -62,53 +61,30 @@ func (h Hit) Source() string {
 
 // Index is an immutable snapshot of one knowledge DB.
 type Index struct {
-	entities   map[int64]Entity
-	exact      map[string][]Hit
-	substring  []substringEntry
+	entities     map[int64]Entity
+	exact        map[string][]Hit
+	substring    []substringEntry
 	tokenIndex   map[string][]int64
 	phonetic     []phoneticEntry
 	exactPYIndex map[string][]int
 	fuzzyPYIndex map[string][]int
 	dict         *DictMatcher
-	encoder    *Encoder
-	vectors    []EntityVector
-	dim        int
-	loaded     bool
+	encoder      *Encoder
+	vectors      []EntityVector
+	dim          int
+	loaded       bool
 }
 
 func newIndex() *Index {
 	return &Index{
-		entities:   map[int64]Entity{},
-		exact:      map[string][]Hit{},
+		entities:     map[int64]Entity{},
+		exact:        map[string][]Hit{},
 		tokenIndex:   map[string][]int64{},
 		exactPYIndex: map[string][]int{},
 		fuzzyPYIndex: map[string][]int{},
 		dict:         NewDictMatcher(nil),
-		encoder:    NewEncoder(nil, 128),
-		dim:        0,
-	}
-}
-
-var cache sync.Map // map[*sql.DB]*Index
-
-// ForDB returns the cached index for db, loading it on first use. A nil db or a
-// load failure yields an empty index so callers can always degrade safely.
-func ForDB(db *sql.DB) *Index {
-	if db == nil {
-		return newIndex()
-	}
-	if cached, ok := cache.Load(db); ok {
-		return cached.(*Index)
-	}
-	idx := Load(db)
-	actual, _ := cache.LoadOrStore(db, idx)
-	return actual.(*Index)
-}
-
-// Invalidate drops the cached index for db (used by tests and after ingest).
-func Invalidate(db *sql.DB) {
-	if db != nil {
-		cache.Delete(db)
+		encoder:      NewEncoder(nil, 128),
+		dim:          0,
 	}
 }
 
@@ -120,6 +96,7 @@ func Load(db *sql.DB) *Index {
 	}
 	idx.loadEntities(db)
 	idx.loadAliases(db)
+	idx.loadUserAliases()
 	idx.loadServingNames(db)
 	idx.loadPhonetics(db)
 	idx.loadVectors(db)
@@ -207,6 +184,29 @@ func kindAllowed(kind string, kinds []string) bool {
 	for _, k := range kinds {
 		if strings.EqualFold(strings.TrimSpace(k), kind) {
 			return true
+		}
+	}
+	return false
+}
+
+// HasEmbeddedExact reports whether text contains any known canonical name or
+// alias accepted by the caller predicate, avoiding full-table SQL LIKE scans.
+func (idx *Index) HasEmbeddedExact(text string, accept func(string) bool) bool {
+	if idx == nil || !idx.loaded {
+		return false
+	}
+	lower := strings.ToLower(strings.TrimSpace(text))
+	if lower == "" {
+		return false
+	}
+	for _, entry := range idx.substring {
+		for _, candidate := range [2]string{entry.Hit.MatchedAlias, entry.Hit.CanonicalName} {
+			if candidate == "" || (accept != nil && !accept(candidate)) {
+				continue
+			}
+			if strings.Contains(lower, strings.ToLower(candidate)) {
+				return true
+			}
 		}
 	}
 	return false

@@ -1,17 +1,19 @@
-package query_test
+package operators_test
 
 import (
 	"database/sql"
 	"strings"
 	"testing"
 
-	"github.com/frankxiong/sc-search/internal/query"
+	"github.com/frankxiong/sc-search/internal/operators"
+	// Blank import registers query's resolution/version hooks into operators.
+	_ "github.com/frankxiong/sc-search/internal/query"
 	"github.com/frankxiong/sc-search/internal/testfixture"
 )
 
 func TestPlanTradeRoutesBudgetCapTruncatesWholeSCU(t *testing.T) {
 	db := testfixture.New(t)
-	res, err := query.PlanTradeRoutes(db, query.TradePlanOpts{
+	res, err := operators.PlanTradeRoutes(db, operators.TradePlanOpts{
 		CargoSCU: 200, MaxBudget: 500000,
 	})
 	if err != nil {
@@ -38,7 +40,7 @@ func TestPlanTradeRoutesBudgetCapTruncatesWholeSCU(t *testing.T) {
 
 func TestPlanTradeRoutesCargoCap(t *testing.T) {
 	db := testfixture.New(t)
-	res, err := query.PlanTradeRoutes(db, query.TradePlanOpts{
+	res, err := operators.PlanTradeRoutes(db, operators.TradePlanOpts{
 		CargoSCU: 50, MaxBudget: 1000000,
 	})
 	if err != nil {
@@ -60,14 +62,14 @@ func TestPlanTradeRoutesExcludesIllegalByDefault(t *testing.T) {
 	db := testfixture.New(t)
 	seedCommodityWithPrices(t, db, "WiDoW", 1000, 9000)
 
-	legal, err := query.PlanTradeRoutes(db, query.TradePlanOpts{CargoSCU: 10, Limit: 20})
+	legal, err := operators.PlanTradeRoutes(db, operators.TradePlanOpts{CargoSCU: 10, Limit: 20})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if tradeRouteByCommodity(legal.Routes, "WiDoW") != nil {
 		t.Fatalf("illegal commodity leaked into default plan: %+v", legal.Routes)
 	}
-	black, err := query.PlanTradeRoutes(db, query.TradePlanOpts{CargoSCU: 10, Limit: 20, AllowIllegal: true})
+	black, err := operators.PlanTradeRoutes(db, operators.TradePlanOpts{CargoSCU: 10, Limit: 20, AllowIllegal: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -82,7 +84,7 @@ func TestPlanTradeRoutesExcludesIllegalByDefault(t *testing.T) {
 
 func TestPlanTradeRoutesRoundTripLoop(t *testing.T) {
 	db := testfixture.New(t)
-	res, err := query.PlanTradeRoutes(db, query.TradePlanOpts{
+	res, err := operators.PlanTradeRoutes(db, operators.TradePlanOpts{
 		CargoSCU: 456, OriginSystem: "stanton", RoundTrip: true, Limit: 5,
 	})
 	if err != nil {
@@ -111,7 +113,7 @@ func TestPlanTradeRoutesRoundTripLoop(t *testing.T) {
 
 func TestPlanTradeRoutesBoundShipFeedsCargo(t *testing.T) {
 	db := testfixture.New(t)
-	res, err := query.PlanTradeRoutes(db, query.TradePlanOpts{
+	res, err := operators.PlanTradeRoutes(db, operators.TradePlanOpts{
 		Ship: "卡拉克", MaxBudget: 1500000, OriginSystem: "stanton",
 	})
 	if err != nil {
@@ -135,7 +137,7 @@ func TestPlanTradeRoutesBoundShipFeedsCargo(t *testing.T) {
 
 func TestPlanTradeRoutesStockWarningAndMissingCargo(t *testing.T) {
 	db := testfixture.New(t)
-	res, err := query.PlanTradeRoutes(db, query.TradePlanOpts{
+	res, err := operators.PlanTradeRoutes(db, operators.TradePlanOpts{
 		CargoSCU: 200, OriginSystem: "stanton", Limit: 5,
 	})
 	if err != nil {
@@ -148,7 +150,7 @@ func TestPlanTradeRoutesStockWarningAndMissingCargo(t *testing.T) {
 		t.Fatalf("expected stock-caveated routes")
 	}
 
-	empty, err := query.PlanTradeRoutes(db, query.TradePlanOpts{})
+	empty, err := operators.PlanTradeRoutes(db, operators.TradePlanOpts{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -157,7 +159,7 @@ func TestPlanTradeRoutesStockWarningAndMissingCargo(t *testing.T) {
 	}
 }
 
-func tradeRouteByCommodity(routes []query.TradeRoute, commodity string) *query.TradeRoute {
+func tradeRouteByCommodity(routes []operators.TradeRoute, commodity string) *operators.TradeRoute {
 	for i := range routes {
 		if routes[i].Commodity == commodity {
 			return &routes[i]

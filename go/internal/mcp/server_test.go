@@ -613,3 +613,32 @@ func assertEnvelope(t *testing.T, env map[string]any) {
 		t.Fatalf("envelope missing meta object: %v", env)
 	}
 }
+
+func TestServerToolAnnotationsAndInstructions(t *testing.T) {
+	session := connectServer(t, testfixture.New(t), ToolModeMemory)
+	initRes := session.InitializeResult()
+	if initRes == nil || strings.TrimSpace(initRes.Instructions) == "" {
+		t.Fatalf("server initialize result missing Instructions: %+v", initRes)
+	}
+	res, err := session.ListTools(context.Background(), nil)
+	if err != nil {
+		t.Fatalf("ListTools: %v", err)
+	}
+	for _, tool := range res.Tools {
+		if tool.Annotations == nil {
+			t.Fatalf("tool %q missing Annotations", tool.Name)
+		}
+		if tool.Annotations.OpenWorldHint == nil || *tool.Annotations.OpenWorldHint {
+			t.Errorf("tool %q OpenWorldHint=%v want false", tool.Name, tool.Annotations.OpenWorldHint)
+		}
+		if tool.Name == "sc_remember" {
+			if tool.Annotations.ReadOnlyHint {
+				t.Errorf("sc_remember must not set ReadOnlyHint=true")
+			}
+			continue
+		}
+		if !tool.Annotations.ReadOnlyHint || !tool.Annotations.IdempotentHint {
+			t.Errorf("tool %q expected ReadOnlyHint+IdempotentHint, got %+v", tool.Name, tool.Annotations)
+		}
+	}
+}

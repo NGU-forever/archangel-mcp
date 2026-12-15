@@ -87,7 +87,7 @@ type AskIn struct {
 	Slots       map[string]any `json:"slots,omitempty" jsonschema:"Optional slot overrides"`
 	SlotsJSON   string         `json:"slots_json,omitempty" jsonschema:"Legacy JSON string form of slots"`
 	DetailLevel string         `json:"detail_level,omitempty" jsonschema:"brief (default) or full"`
-	TraceLevel  string         `json:"trace_level,omitempty" jsonschema:"none, compact (default), or full"`
+	TraceLevel  string         `json:"trace_level,omitempty" jsonschema:"none (default), compact, or full"`
 }
 type QueryRelationsIn struct {
 	Entity     string `json:"entity" jsonschema:"Entity name/alias/id"`

@@ -46,6 +46,15 @@ var nativeTools = map[string]nativeFn{
 	"sc_answer":          nativeAnswer,
 }
 
+// NativeToolNames returns the set of all tools registered in nativeTools.
+func NativeToolNames() map[string]bool {
+	out := make(map[string]bool, len(nativeTools))
+	for name := range nativeTools {
+		out[name] = true
+	}
+	return out
+}
+
 func tryNative(db *sql.DB, tool string, args map[string]any) (map[string]any, bool) {
 	fn, ok := nativeTools[tool]
 	if !ok {

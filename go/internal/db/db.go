@@ -19,7 +19,7 @@ func Open(repoRoot string) (*sql.DB, error) {
 		return nil, fmt.Errorf("db: no database path; set SC_SEARCH_DB or run: sc-search install")
 	}
 	if _, err := os.Stat(path); err != nil {
-		return nil, fmt.Errorf("database missing: %s; run sc-search install or the Python ingest first", path)
+		return nil, fmt.Errorf("database missing: %s; run sc-search install or sc-search ingest init", path)
 	}
 	// modernc driver name is "sqlite"
 	conn, err := sql.Open("sqlite", path)

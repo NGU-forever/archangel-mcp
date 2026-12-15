@@ -118,7 +118,7 @@ export function packageVersion(): string {
       // keep looking
     }
   }
-  return "0.1.6";
+  return "0.1.7";
 }
 
 export function expandHome(value: string): string {

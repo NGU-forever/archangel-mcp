@@ -91,41 +91,38 @@ func dataUseful(data any) bool {
 	}
 }
 
-func evidenceWeight(row map[string]any) int {
-	v, ok := row["evidence_weight"]
-	if !ok {
+func evidenceWeightTyped(row CallResult) int {
+	if row.EvidenceWeight == nil {
 		return 1
 	}
-	switch t := v.(type) {
-	case int:
-		return t
-	case int64:
-		return int(t)
-	case float64:
-		return int(t)
-	default:
-		return 1
-	}
+	return *row.EvidenceWeight
 }
 
-func familiesPresent(callResults []map[string]any) map[string]struct{} {
+func evidenceWeight(row map[string]any) int {
+	return evidenceWeightTyped(CallResultFromMap(row))
+}
+
+func familiesPresentTyped(callResults []CallResult) map[string]struct{} {
 	found := map[string]struct{}{}
 	for _, row := range callResults {
-		if row["ok"] != true {
+		if !row.OK {
 			continue
 		}
-		if evidenceWeight(row) <= 0 {
+		if evidenceWeightTyped(row) <= 0 {
 			continue
 		}
-		if !dataUseful(row["data"]) {
+		if !dataUseful(row.Data) {
 			continue
 		}
-		tool, _ := row["tool"].(string)
-		if fam, ok := toolFamily[tool]; ok {
+		if fam, ok := toolFamily[row.Tool]; ok {
 			found[fam] = struct{}{}
 		}
 	}
 	return found
+}
+
+func familiesPresent(callResults []map[string]any) map[string]struct{} {
+	return familiesPresentTyped(callResultsFromMaps(callResults))
 }
 
 func intersect(a, b map[string]struct{}) bool {
@@ -146,7 +143,7 @@ func subset(a, b map[string]struct{}) bool {
 	return true
 }
 
-func StrongFamilyMissing(primary string, callResults []map[string]any) bool {
+func StrongFamilyMissingTyped(primary string, callResults []CallResult) bool {
 	s := strong[primary]
 	if s == nil {
 		s = strong["other"]
@@ -154,16 +151,20 @@ func StrongFamilyMissing(primary string, callResults []map[string]any) bool {
 	if len(s) == 0 {
 		return false
 	}
-	present := familiesPresent(callResults)
+	present := familiesPresentTyped(callResults)
 	return !intersect(present, s)
 }
 
-func CheckMismatch(primary string, callResults []map[string]any) bool {
+func StrongFamilyMissing(primary string, callResults []map[string]any) bool {
+	return StrongFamilyMissingTyped(primary, callResultsFromMaps(callResults))
+}
+
+func CheckMismatchTyped(primary string, callResults []CallResult) bool {
 	exp := expected[primary]
 	if exp == nil {
 		exp = expected["other"]
 	}
-	present := familiesPresent(callResults)
+	present := familiesPresentTyped(callResults)
 	if len(present) == 0 {
 		return false
 	}
@@ -180,6 +181,10 @@ func CheckMismatch(primary string, callResults []map[string]any) bool {
 		return false
 	}
 	return true
+}
+
+func CheckMismatch(primary string, callResults []map[string]any) bool {
+	return CheckMismatchTyped(primary, callResultsFromMaps(callResults))
 }
 
 func ReplanSuggested(mismatch bool, replanCount, limit int) bool {
@@ -200,31 +205,37 @@ func SlotRetrySuggested(evidenceEmpty, mismatch bool, replanCount, limit int, st
 	return evidenceEmpty || strongMissing
 }
 
-func CollectFailedCalls(callResults []map[string]any) []map[string]any {
+func CollectFailedCallsTyped(callResults []CallResult) []map[string]any {
 	out := []map[string]any{}
 	for _, row := range callResults {
-		tool := row["tool"]
-		args := row["args"]
+		if row.Skipped {
+			continue
+		}
+		args := row.Args
 		if args == nil {
 			args = map[string]any{}
 		}
-		meta, _ := row["meta"].(map[string]any)
+		meta := row.Meta
 		if meta == nil {
 			meta = map[string]any{}
 		}
-		if row["ok"] != true {
+		if !row.OK {
 			out = append(out, map[string]any{
-				"tool": tool, "args": args, "reason": firstNonNil(row["error"], "error"),
+				"tool": row.Tool, "args": args, "reason": firstNonNil(row.Error, "error"),
 			})
 			continue
 		}
 		if meta["why"] == "no_match" {
 			out = append(out, map[string]any{
-				"tool": tool, "args": args, "reason": firstNonNil(meta["message"], "no_match"),
+				"tool": row.Tool, "args": args, "reason": firstNonNil(meta["message"], "no_match"),
 			})
 		}
 	}
 	return out
+}
+
+func CollectFailedCalls(callResults []map[string]any) []map[string]any {
+	return CollectFailedCallsTyped(callResultsFromMaps(callResults))
 }
 
 func firstNonNil(a, b any) any {

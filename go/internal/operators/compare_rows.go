@@ -1,4 +1,4 @@
-package query
+package operators
 
 import (
 	"database/sql"
@@ -64,7 +64,7 @@ func loadShipProfileRows(db *sql.DB, ids []int64) map[int64]map[string]any {
 		return out
 	}
 	for _, item := range items {
-		out[asInt64(item["entity_id"])] = item
+		out[anyx.Int64(item["entity_id"])] = item
 	}
 	if snap := overlayActive(db); snap != nil && snap.HasShipPurchases() {
 		applyShipPriceOverlay(items, snap)
@@ -142,7 +142,7 @@ func compareBlueprintRows(db *sql.DB, ids []int64, res *CompareResult) []map[str
 	}
 	byID := map[int64]map[string]any{}
 	for _, item := range items {
-		byID[asInt64(item["entity_id"])] = item
+		byID[anyx.Int64(item["entity_id"])] = item
 	}
 	out := []map[string]any{}
 	for _, id := range ids {
@@ -226,7 +226,7 @@ func loadCommodityQuote(db *sql.DB, ids []int64, side string, asc bool) (map[int
 		return out, err
 	}
 	for _, item := range items {
-		id := asInt64(item["commodity_entity_id"])
+		id := anyx.Int64(item["commodity_entity_id"])
 		if _, exists := out[id]; exists {
 			continue
 		}
@@ -252,10 +252,10 @@ func compareCraftTimeText(row map[string]any) any {
 func compareGenericRows(db *sql.DB, resolved []map[string]any) []map[string]any {
 	out := []map[string]any{}
 	for _, entity := range resolved {
-		id := asInt64(entity["id"])
+		id := anyx.Int64(entity["id"])
 		name := anyx.String(entity["canonical_name"])
 		values := map[string]any{"类型": nilIfEmpty(entity["kind"]), "说明": nil}
-		if bundle, err := EntityFacts(db, fmt.Sprint(id), "compact"); err == nil && bundle != nil {
+		if bundle, err := entityFacts(db, fmt.Sprint(id), "compact"); err == nil && bundle != nil {
 			for _, f := range anyx.Maps(bundle["facts"]) {
 				if anyx.String(f["key"]) == "description_zh" {
 					values["说明"] = truncateText(factValueOr(f), 240)

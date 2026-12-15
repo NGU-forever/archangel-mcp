@@ -302,6 +302,10 @@ func applyLookupTrack(db *sql.DB, st *State, dt DualTrackInput) (Phase, bool, er
 		primary = "mission_money"
 		shape = query.ShapeCompositeChain
 	}
+	if dt.Intent == "guide" {
+		primary = "howto"
+		shape = query.ShapeDictionaryOrGuide
+	}
 	slots["query_shape"] = string(shape)
 	decision := query.RouteDecision{
 		Primary: primary, QueryShape: shape, Slots: slots, EntitiesByKind: buckets,
@@ -390,8 +394,15 @@ func comparePrimary(kind string) string {
 }
 
 func filterTrackKind(constraints map[string]any) string {
+	switch strings.ToLower(constraintString(constraints, "kind")) {
+	case "ship", "mission", "blueprint", "location", "item":
+		return strings.ToLower(constraintString(constraints, "kind"))
+	}
 	if _, ok := constraints["location_type"]; ok {
 		return "location"
+	}
+	if constraints["item_type"] != nil || constraints["size"] != nil || constraints["grade"] != nil || constraints["class"] != nil {
+		return "item"
 	}
 	if constraints["max_craft_seconds"] != nil {
 		return "blueprint"
@@ -404,7 +415,7 @@ func filterTrackKind(constraints map[string]any) string {
 
 func filterTrackPrimary(kind string) string {
 	switch kind {
-	case "location":
+	case "location", "item":
 		return "other"
 	case "mission":
 		return "mission_money"
@@ -416,13 +427,18 @@ func filterTrackPrimary(kind string) string {
 }
 
 func lookupTrackPrimary(buckets map[string][]map[string]any) string {
-	for _, kind := range []string{"blueprint", "ship", "faction", "commodity", "item", "terminal", "location"} {
-		if len(buckets[kind]) > 0 {
+	for _, kind := range []string{"blueprint", "ship", "faction", "commodity", "terminal", "item", "location"} {
+		if len(buckets[kind]) == 0 {
+			continue
+		}
+		switch kind {
+		case "faction":
+			return "mission_money"
+		case "terminal":
+			return "trade"
+		default:
 			return comparePrimary(kind)
 		}
-	}
-	if len(buckets["dictionary_term"]) > 0 {
-		return "other"
 	}
 	return "other"
 }

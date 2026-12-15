@@ -16,14 +16,14 @@ func resolveViaSearchIndex(db Queryer, text string, kinds []string) ([]map[strin
 	if !ok {
 		return nil, false
 	}
+	idx := search.ForDB(sqlDB)
 	// Preserve the pre-v0.2 resolution order: when the question already
 	// contains an exact alias/canonical name, the legacy embedded-entity path
 	// owns the binding. Fuzzy tiers only run when nothing exact was mentioned,
 	// which is exactly the typo/colloquial case they exist for.
-	if embeddedExactEntityExists(sqlDB, text) {
+	if idx.HasEmbeddedExact(text, aliasLenOK) {
 		return nil, false
 	}
-	idx := search.ForDB(sqlDB)
 	hits := idx.ResolveFuzzy(text, kinds)
 	if len(hits) == 0 {
 		return nil, false
@@ -33,43 +33,6 @@ func resolveViaSearchIndex(db Queryer, text string, kinds []string) ([]map[strin
 		return nil, false
 	}
 	return rows, true
-}
-
-func embeddedExactEntityExists(db *sql.DB, text string) bool {
-	if strings.TrimSpace(text) == "" {
-		return false
-	}
-	rows, err := db.Query(`
-		SELECT alias FROM aliases
-		WHERE ? LIKE '%' || alias || '%' COLLATE NOCASE
-		LIMIT 50
-	`, text)
-	if err == nil {
-		for rows.Next() {
-			var alias string
-			if rows.Scan(&alias) == nil && aliasLenOK(alias) {
-				rows.Close()
-				return true
-			}
-		}
-		rows.Close()
-	}
-	rows, err = db.Query(`
-		SELECT canonical_name FROM entities
-		WHERE ? LIKE '%' || canonical_name || '%' COLLATE NOCASE
-		LIMIT 50
-	`, text)
-	if err != nil {
-		return false
-	}
-	defer rows.Close()
-	for rows.Next() {
-		var name string
-		if rows.Scan(&name) == nil && aliasLenOK(name) {
-			return true
-		}
-	}
-	return false
 }
 
 func fetchSearchHits(db Queryer, hits []search.Hit) ([]map[string]any, error) {

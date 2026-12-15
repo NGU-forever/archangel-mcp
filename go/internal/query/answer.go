@@ -46,7 +46,10 @@ var answerHandlers = map[string]answerHandler{
 	"data_sync":     answerDataSync,
 }
 
-// AnswerQuestion is the Go sc_answer implementation (parity with Python answer_question).
+// AnswerQuestion is the legacy Go sc_answer implementation (parity with Python
+// answer_question). It only serves the single-step simple-fact bypass and the
+// --tools=full sc_answer debug tool; new domain features belong in the
+// orchestrate DAG, not here.
 func AnswerQuestion(db *sql.DB, question, detailLevel, hintEntity string) (map[string]any, error) {
 	ctx, err := newAnswerContext(db, question, detailLevel, hintEntity)
 	if err != nil {

@@ -122,7 +122,7 @@ func openAskDB(path string) (*sql.DB, string, error) {
 		path = root + "/data/sc_knowledge.sqlite"
 	}
 	_ = os.Setenv("SC_SEARCH_DB", path)
-	conn, err := db.Open("")
+	conn, err := db.OpenForRead(root)
 	if err != nil {
 		return nil, root, err
 	}

@@ -12,6 +12,7 @@ func registerQueryRelationsTool(server *mcp.Server, d serverDeps) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "sc_query_relations",
 		Description: "Query inbound/outbound entity relations (blueprint materials, mission locations/rewards, ship spawns). Optional location scopes edges to a planet subtree via ancestry_path.",
+		Annotations: readOnlyToolAnnotations(),
 	}, func(ctx context.Context, req *mcp.CallToolRequest, input QueryRelationsIn) (*mcp.CallToolResult, map[string]any, error) {
 		if d.db == nil {
 			return d.requireDB()
@@ -35,6 +36,7 @@ func registerFilterEntitiesTool(server *mcp.Server, d serverDeps) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "sc_filter_entities",
 		Description: "Filter ships/missions/blueprints/locations/items by attributes (cargo, manufacturer, price, career, system, name query, location_type, faction, rank_keyword, item_type/size/grade/class). Absorbs sc_locations and sc_list_missions.",
+		Annotations: readOnlyToolAnnotations(),
 	}, func(ctx context.Context, req *mcp.CallToolRequest, input FilterEntitiesIn) (*mcp.CallToolResult, map[string]any, error) {
 		if d.db == nil {
 			return d.requireDB()
@@ -84,6 +86,7 @@ func registerBlueprintChainTool(server *mcp.Server, d serverDeps) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "sc_blueprint_chain",
 		Description: "One-shot blueprint chain: craft time, materials with market prices, and missions that drop the blueprint.",
+		Annotations: readOnlyToolAnnotations(),
 	}, func(ctx context.Context, req *mcp.CallToolRequest, input BlueprintChainIn) (*mcp.CallToolResult, map[string]any, error) {
 		if d.db == nil {
 			return d.requireDB()

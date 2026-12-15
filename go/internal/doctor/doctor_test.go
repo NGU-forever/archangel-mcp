@@ -209,6 +209,13 @@ func TestDoctorWarnsOnMalformedHostConfig(t *testing.T) {
 	if host.Status != StatusWarn || !strings.Contains(host.Detail, "JSON 无法解析") {
 		t.Fatalf("host status=%s detail=%s", host.Status, host.Detail)
 	}
+	raw, err := json.Marshal(host.Data)
+	if err != nil {
+		t.Fatalf("marshal host data: %v", err)
+	}
+	if strings.Contains(string(raw), "{}") || !strings.Contains(string(raw), ".mcp.json") {
+		t.Fatalf("host data files must serialize exported path/label fields: %s", string(raw))
+	}
 }
 
 func findCheck(t *testing.T, report Report, name string) Check {

@@ -3,18 +3,23 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
+	"os/signal"
 	"path/filepath"
 	"strings"
+	"syscall"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"github.com/frankxiong/sc-search/internal/db"
 	"github.com/frankxiong/sc-search/internal/ingest"
 	scmcp "github.com/frankxiong/sc-search/internal/mcp"
+	"github.com/frankxiong/sc-search/internal/overlay"
 	"github.com/frankxiong/sc-search/internal/query"
 	"github.com/frankxiong/sc-search/internal/repo"
+	"github.com/frankxiong/sc-search/internal/search"
 )
 
 func main() {
@@ -97,7 +102,8 @@ func usage() {
 	fmt.Fprintf(os.Stderr, "  ingest sync aliases|wiki|localization|uex|scmdb|scw|scw-blueprints|sources\n")
 	fmt.Fprintf(os.Stderr, "  ingest consolidate [--report]  rebuild canonical entities + serving tables\n")
 	fmt.Fprintf(os.Stderr, "  ingest export-overlay [--out dir] [--base-url URL]  build market_overlay.json.gz + manifest.json\n")
-	fmt.Fprintf(os.Stderr, "  update [--overlay-url URL] [--data-dir DIR]  fetch/hash-verify/atomically install the price overlay\n")
+	fmt.Fprintf(os.Stderr, "  ingest export-db [--out dir] [--base-url URL]       build stripped sc_knowledge.sqlite.gz + db_manifest.json\n")
+	fmt.Fprintf(os.Stderr, "  update [--db|--all] [--db-url URL] [--overlay-url URL] [--data-dir DIR]  atomically update overlay and/or full DB\n")
 	fmt.Fprintf(os.Stderr, "  remember alias <alias> <target> [--kind ship] [--lang zh]\n")
 	fmt.Fprintf(os.Stderr, "  remember tip <title> <content>  append a private TIPS.md section\n")
 }
@@ -134,13 +140,22 @@ func runMCP(args []string) error {
 	if root != "" {
 		query.SetGuidesRoot(root)
 	}
-	sqlDB, err := db.Open(root)
+	sqlDB, err := db.OpenForRead(root)
 	if err != nil {
 		return fmt.Errorf("open DB: %w (set SC_SEARCH_DB to data/sc_knowledge.sqlite or run: sc-search ingest init)", err)
 	}
 	defer sqlDB.Close()
+	go func() {
+		_ = search.ForDB(sqlDB)
+		_ = overlay.Current(sqlDB)
+	}()
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
 	server := scmcp.NewServerWithMode(sqlDB, mcpToolMode(args))
-	return server.Run(context.Background(), &mcp.StdioTransport{})
+	if err := server.Run(ctx, &mcp.StdioTransport{}); err != nil && !errors.Is(err, context.Canceled) {
+		return err
+	}
+	return nil
 }
 
 func runIngest(args []string) error {
@@ -212,6 +227,8 @@ func runIngest(args []string) error {
 		return nil
 	case "export-overlay":
 		return runExportOverlay(path, args[1:])
+	case "export-db":
+		return runExportDB(path, args[1:])
 	case "sync":
 		if len(args) < 2 {
 			return fmt.Errorf("usage: sc-search ingest sync <aliases|wiki|localization|uex|scmdb|scw|scw-blueprints|sources>")

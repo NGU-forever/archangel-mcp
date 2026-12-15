@@ -30,10 +30,9 @@ const (
 
 // RouteDecision is the single classification result consumed by orchestrate.
 //
-// Primary / Slots / Bypass are the ideal Phase 3 values. CompatPrimary /
-// CompatSlots / CompatBypass reproduce the legacy classification exactly so
-// Phase 2 can ship without regenerating characterization snapshots. Once the
-// conditional DAG lands, orchestrate can switch to the ideal fields.
+// Primary / Slots / Bypass are the final values consumed by the conditional
+// DAG; QueryShape/EntitiesByKind/Constraints/RelCue carry the richer shape
+// classification.
 type RouteDecision struct {
 	Primary        string
 	QueryShape     QueryShape
@@ -46,11 +45,6 @@ type RouteDecision struct {
 	Confidence     string
 	Reason         string
 	IsChitchat     bool
-
-	// Phase 2 compatibility fields (legacy orchestrate classification).
-	CompatPrimary string
-	CompatSlots   map[string]any
-	CompatBypass  bool
 }
 
 var legacyComplexPrimaries = map[string]struct{}{
@@ -75,9 +69,9 @@ var legacyComplexIntents = map[string]struct{}{
 	"event_guide": {}, "ship_shop": {}, "trade_route": {},
 }
 
-// RouteClassify is the single source of truth for query classification.
-// It keeps the legacy primary/slot mapping in the Compat* fields and exposes
-// the richer QueryShape/EntitiesByKind/Constraints/RelCue classification.
+// RouteClassify is the single source of truth for query classification. It
+// derives the legacy primary/slot mapping internally and exposes the richer
+// QueryShape/EntitiesByKind/Constraints/RelCue classification.
 func RouteClassify(db *sql.DB, question, explicitPrimary string, userSlots map[string]any) (RouteDecision, error) {
 	q := strings.TrimSpace(question)
 	plan, err := QueryPlan(db, q, "")
@@ -152,9 +146,6 @@ func RouteClassify(db *sql.DB, question, explicitPrimary string, userSlots map[s
 		Confidence:     routeConfidence(shape, primary, ctx.Entities),
 		Reason:         routeReason(shape, primary, ctx, filterKind),
 		IsChitchat:     isChitchat,
-		CompatPrimary:  compatPrimary,
-		CompatSlots:    compatSlots,
-		CompatBypass:   compatBypass,
 	}
 	return decision, nil
 }

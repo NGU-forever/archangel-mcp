@@ -1,0 +1,79 @@
+name: Publish Knowledge DB Snapshot
+
+on:
+  schedule:
+    - cron: "30 4 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: db-snapshot
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go/go.mod
+          cache-dependency-path: go/go.sum
+
+      - name: Build sc-search
+        run: |
+          cd go
+          CGO_ENABLED=0 go build -o sc-search ./cmd/sc-search
+
+      - name: Sync and consolidate knowledge DB
+        env:
+          UEX_API_TOKEN: ${{ secrets.UEX_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p config data dist/db
+          if [[ -n "${UEX_API_TOKEN:-}" ]]; then
+            printf 'UEX_API_TOKEN=%s\n' "$UEX_API_TOKEN" > config/.env
+          fi
+          ./go/sc-search ingest init
+          ./go/sc-search ingest sync aliases
+          ./go/sc-search ingest sync localization || echo "warning: localization sync failed"
+          ./go/sc-search ingest sync scmdb || echo "warning: scmdb sync failed"
+          ./go/sc-search ingest sync scw || echo "warning: scw sync failed"
+          ./go/sc-search ingest sync scw-blueprints || echo "warning: scw-blueprints sync failed"
+          ./go/sc-search ingest sync wiki || echo "warning: wiki sync failed"
+          ./go/sc-search ingest sync sources || echo "warning: sources sync failed"
+          if [[ -n "${UEX_API_TOKEN:-}" ]]; then
+            ./go/sc-search ingest sync uex || echo "warning: uex sync failed"
+          fi
+          ./go/sc-search ingest consolidate
+          python3 -m pip install --quiet pypinyin || true
+          PYTHONPATH=tools/offline python3 -m sc_offline.cli enhance-all --db data/sc_knowledge.sqlite || echo "warning: offline enhance-all failed"
+          ./go/sc-search ingest export-db \
+            --out dist/db \
+            --base-url "https://github.com/${{ github.repository }}/releases/download/data-latest"
+          test -s dist/db/sc_knowledge.sqlite.gz
+          test -s dist/db/db_manifest.json
+          cat dist/db/db_manifest.json
+
+      - name: Publish rolling data-latest GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="data-latest"
+          NOTES="Automated Star Citizen knowledge DB snapshot for \`sc-search update --db\`."
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" \
+              --title "Knowledge DB Snapshot (data-latest)" \
+              --notes "$NOTES" \
+              --latest=false \
+              dist/db/sc_knowledge.sqlite.gz \
+              dist/db/db_manifest.json
+          else
+            gh release upload "$TAG" --clobber \
+              dist/db/sc_knowledge.sqlite.gz \
+              dist/db/db_manifest.json
+          fi

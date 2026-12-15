@@ -78,3 +78,21 @@ func TestEngineDualTrackFilterMergesConstraints(t *testing.T) {
 		t.Fatalf("exclude_manufacturer was not applied: %q", joined)
 	}
 }
+
+func TestDualTrackFilterAndLookupMappings(t *testing.T) {
+	if got := filterTrackKind(map[string]any{"item_type": "Shield", "size": 2}); got != "item" {
+		t.Fatalf("filterTrackKind(item_type)=%q want item", got)
+	}
+	if got := filterTrackKind(map[string]any{"kind": "item"}); got != "item" {
+		t.Fatalf("filterTrackKind(kind=item)=%q want item", got)
+	}
+	if got := filterTrackPrimary("item"); got != "other" {
+		t.Fatalf("filterTrackPrimary(item)=%q want other", got)
+	}
+	if got := lookupTrackPrimary(map[string][]map[string]any{"faction": {{"canonical_name": "Bounty Hunters Guild"}}}); got != "mission_money" {
+		t.Fatalf("lookupTrackPrimary(faction)=%q want mission_money", got)
+	}
+	if got := lookupTrackPrimary(map[string][]map[string]any{"terminal": {{"canonical_name": "TDD - Area18"}}}); got != "trade" {
+		t.Fatalf("lookupTrackPrimary(terminal)=%q want trade", got)
+	}
+}

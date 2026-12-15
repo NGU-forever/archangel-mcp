@@ -6,6 +6,7 @@ import (
 	"sync"
 
 	"github.com/frankxiong/sc-search/internal/anyx"
+	"github.com/frankxiong/sc-search/internal/router"
 )
 
 // Invoker runs a named MCP-style tool and returns the parsed envelope map.
@@ -22,30 +23,37 @@ func invoke(handlers Invoker, ctx context.Context, tool string, args map[string]
 	return parsed
 }
 
+// waves keeps the legacy map-based signature for existing callers and tests.
 func waves(ctx context.Context, calls []map[string]any, handlers Invoker) ([]map[string]any, map[string]map[string]any) {
-	pending := map[string]map[string]any{}
+	nodes := make([]router.CallNode, 0, len(calls))
+	for _, c := range calls {
+		nodes = append(nodes, router.CallNodeFromMap(c))
+	}
+	ordered, byID := wavesTyped(ctx, nodes, handlers)
+	return callResultsToMaps(ordered), callResultsByIDToMaps(byID)
+}
+
+// wavesTyped executes a typed DAG wave-by-wave with dependency binding and
+// short-circuiting on upstream failure/empty results.
+func wavesTyped(ctx context.Context, calls []router.CallNode, handlers Invoker) ([]CallResult, map[string]CallResult) {
+	pending := map[string]router.CallNode{}
 	callOrder := map[string]int{}
 	for _, c := range calls {
-		id, _ := c["id"].(string)
-		if id == "" {
+		if c.ID == "" {
 			continue
 		}
-		if _, seen := callOrder[id]; !seen {
-			callOrder[id] = len(callOrder)
+		if _, seen := callOrder[c.ID]; !seen {
+			callOrder[c.ID] = len(callOrder)
 		}
-		cp := map[string]any{}
-		for k, v := range c {
-			cp[k] = v
-		}
-		pending[id] = cp
+		pending[c.ID] = c
 	}
-	results := map[string]map[string]any{}
-	ordered := []map[string]any{}
+	results := map[string]CallResult{}
+	ordered := []CallResult{}
 
 	for len(pending) > 0 {
 		ready := []string{}
 		for cid, c := range pending {
-			if needsSatisfied(c["needs"], results) {
+			if needsSatisfied(c.Needs, results) {
 				ready = append(ready, cid)
 			}
 		}
@@ -60,10 +68,9 @@ func waves(ctx context.Context, calls []map[string]any, handlers Invoker) ([]map
 			sort.Slice(stuck, func(i, j int) bool { return callOrder[stuck[i]] < callOrder[stuck[j]] })
 			for _, cid := range stuck {
 				c := pending[cid]
-				row := map[string]any{
-					"id": cid, "tool": c["tool"], "ok": false,
-					"error": "unsatisfied needs", "data": nil, "meta": map[string]any{},
-					"args": c["args"],
+				row := CallResult{
+					ID: cid, Tool: c.Tool, Args: c.Args, OK: false,
+					Error: "unsatisfied needs", Data: nil, Meta: map[string]any{},
 				}
 				results[cid] = row
 				ordered = append(ordered, row)
@@ -73,7 +80,7 @@ func waves(ctx context.Context, calls []map[string]any, handlers Invoker) ([]map
 
 		type pair struct {
 			cid string
-			row map[string]any
+			row CallResult
 		}
 		ch := make(chan pair, len(ready))
 		var wg sync.WaitGroup
@@ -82,33 +89,41 @@ func waves(ctx context.Context, calls []map[string]any, handlers Invoker) ([]map
 			go func(cid string) {
 				defer wg.Done()
 				c := pending[cid]
-				tool, _ := c["tool"].(string)
-				args, _ := c["args"].(map[string]any)
+				args := c.Args
 				if args == nil {
 					args = map[string]any{}
 				}
-				bound := bindArgs(args, results)
-				parsed := invoke(handlers, ctx, tool, bound)
-				row := map[string]any{
-					"id": cid, "tool": tool, "args": bound,
-					"ok": parsed["ok"] == true, "error": parsed["error"],
-					"data": parsed["data"], "meta": parsed["meta"],
+				outcome := bindArgsChecked(args, c.Needs, results)
+				if outcome.SkipReason != "" {
+					row := CallResult{
+						ID: cid, Tool: c.Tool, Args: outcome.Args, OK: false,
+						Skipped: true, Error: outcome.SkipReason, Data: nil,
+						Meta: map[string]any{
+							"why":         outcome.SkipReason,
+							"failed_need": outcome.FailedNeed,
+						},
+					}
+					ch <- pair{cid: cid, row: row}
+					return
 				}
-				if row["meta"] == nil {
-					row["meta"] = map[string]any{}
+				bound := outcome.Args
+				parsed := invoke(handlers, ctx, c.Tool, bound)
+				meta, _ := parsed["meta"].(map[string]any)
+				if meta == nil {
+					meta = map[string]any{}
 				}
-				if c["augmented"] == true {
-					row["augmented"] = true
-				}
-				if w, ok := c["evidence_weight"]; ok {
-					row["evidence_weight"] = w
+				row := CallResult{
+					ID: cid, Tool: c.Tool, Args: bound,
+					OK: parsed["ok"] == true, Error: parsed["error"],
+					Data: parsed["data"], Meta: meta,
+					Augmented: c.Augmented, EvidenceWeight: c.EvidenceWeight,
 				}
 				ch <- pair{cid: cid, row: row}
 			}(cid)
 		}
 		wg.Wait()
 		close(ch)
-		wave := map[string]map[string]any{}
+		wave := map[string]CallResult{}
 		for p := range ch {
 			wave[p.cid] = p.row
 		}
@@ -122,31 +137,24 @@ func waves(ctx context.Context, calls []map[string]any, handlers Invoker) ([]map
 	return ordered, results
 }
 
-func needsSatisfied(raw any, results map[string]map[string]any) bool {
-	switch needs := raw.(type) {
-	case nil:
-		return true
-	case []string:
-		for _, ns := range needs {
-			if _, have := results[ns]; !have {
-				return false
-			}
+func needsSatisfied(needs []string, results map[string]CallResult) bool {
+	for _, ns := range needs {
+		if ns == "" {
+			continue
 		}
-		return true
-	case []any:
-		for _, n := range needs {
-			ns, _ := n.(string)
-			if ns == "" {
-				continue
-			}
-			if _, have := results[ns]; !have {
-				return false
-			}
+		if _, have := results[ns]; !have {
+			return false
 		}
-		return true
-	default:
-		return true
 	}
+	return true
+}
+
+func callNodesToMaps(calls []router.CallNode) []map[string]any {
+	out := make([]map[string]any, 0, len(calls))
+	for _, c := range calls {
+		out = append(out, c.ToMap())
+	}
+	return out
 }
 
 // RunPlan executes a sc_route DAG (parity with Python worker.executor.run_plan).
@@ -163,60 +171,61 @@ func RunPlan(ctx context.Context, plan map[string]any, handlers Invoker) map[str
 		replanCount = v
 	}
 	question, _ := plan["question"].(string)
-	rawCalls, _ := plan["calls"].([]any)
-	calls := []map[string]any{}
-	for _, c := range rawCalls {
-		if m, ok := c.(map[string]any); ok {
-			calls = append(calls, m)
-		}
+	calls := make([]router.CallNode, 0)
+	for _, m := range anyx.Maps(plan["calls"]) {
+		calls = append(calls, router.CallNodeFromMap(m))
 	}
 
-	callResults, byID := waves(ctx, calls, handlers)
-	augmentedCalls := []map[string]any{}
+	callResults, byID := wavesTyped(ctx, calls, handlers)
+	augmentedCalls := []router.CallNode{}
 	for i := 0; i < 2; i++ {
-		allCalls := append([]map[string]any{}, calls...)
-		allCalls = append(allCalls, augmentedCalls...)
-		extra := MaybeAugment(allCalls, byID, primary, question)
+		allCalls := callNodesToMaps(calls)
+		allCalls = append(allCalls, callNodesToMaps(augmentedCalls)...)
+		extra := MaybeAugment(allCalls, callResultsByIDToMaps(byID), primary, question)
 		if len(extra) == 0 {
 			break
 		}
-		augResults, augByID := waves(ctx, extra, handlers)
+		extraNodes := make([]router.CallNode, 0, len(extra))
+		for _, m := range extra {
+			extraNodes = append(extraNodes, router.CallNodeFromMap(m))
+		}
+		augResults, augByID := wavesTyped(ctx, extraNodes, handlers)
 		callResults = append(callResults, augResults...)
 		for k, v := range augByID {
 			byID[k] = v
 		}
-		augmentedCalls = append(augmentedCalls, extra...)
+		augmentedCalls = append(augmentedCalls, extraNodes...)
 	}
 
 	evidence := []map[string]any{}
 	strongEvidence := []map[string]any{}
 	for _, r := range callResults {
-		if r["ok"] != true || !dataUseful(r["data"]) {
+		if !r.OK || !dataUseful(r.Data) {
 			continue
 		}
 		item := map[string]any{
-			"id": r["id"], "tool": r["tool"], "ok": r["ok"],
-			"data": r["data"], "meta": r["meta"],
+			"id": r.ID, "tool": r.Tool, "ok": r.OK,
+			"data": r.Data, "meta": r.Meta,
 		}
-		if r["augmented"] == true {
+		if r.Augmented {
 			item["augmented"] = true
 		}
-		if w, ok := r["evidence_weight"]; ok {
-			item["evidence_weight"] = w
+		if r.EvidenceWeight != nil {
+			item["evidence_weight"] = *r.EvidenceWeight
 		}
 		evidence = append(evidence, item)
-		if evidenceWeight(r) > 0 {
+		if evidenceWeightTyped(r) > 0 {
 			strongEvidence = append(strongEvidence, item)
 		}
 	}
 
-	mismatch := CheckMismatch(primary, callResults)
+	mismatch := CheckMismatchTyped(primary, callResults)
 	empty := EvidenceIsEmpty(strongEvidence)
-	strongMissing := StrongFamilyMissing(primary, callResults)
-	failed := CollectFailedCalls(callResults)
+	strongMissing := StrongFamilyMissingTyped(primary, callResults)
+	failed := CollectFailedCallsTyped(callResults)
 	suggestReplan := ReplanSuggested(mismatch, replanCount, 1)
 	suggestSlots := SlotRetrySuggested(empty, mismatch, replanCount, 1, strongMissing)
-	aggMeta := AggregateCallMeta(callResults)
+	aggMeta := AggregateCallMetaTyped(callResults)
 
 	hint := ""
 	if suggestReplan {
@@ -246,8 +255,8 @@ func RunPlan(ctx context.Context, plan map[string]any, handlers Invoker) map[str
 		"notes":                 notes,
 		"replan_count":          replanCount,
 		"evidence":              evidence,
-		"call_results":          callResults,
-		"augmented_calls":       augmentedCalls,
+		"call_results":          callResultsToMaps(callResults),
+		"augmented_calls":       callNodesToMaps(augmentedCalls),
 		"mismatch":              mismatch,
 		"replan_suggested":      suggestReplan,
 		"evidence_empty":        empty,
@@ -259,8 +268,9 @@ func RunPlan(ctx context.Context, plan map[string]any, handlers Invoker) map[str
 	}
 }
 
-// AggregateCallMeta preserves per-call freshness into a worker-level summary.
-func AggregateCallMeta(callResults []map[string]any) map[string]any {
+// AggregateCallMetaTyped preserves per-call freshness into a worker-level
+// summary from typed call results.
+func AggregateCallMetaTyped(callResults []CallResult) map[string]any {
 	out := map[string]any{
 		"stale":         false,
 		"sources":       []any{},
@@ -272,14 +282,16 @@ func AggregateCallMeta(callResults []map[string]any) map[string]any {
 	stale := false
 	var asOf any
 	for _, r := range callResults {
-		meta, _ := r["meta"].(map[string]any)
+		if r.Skipped {
+			continue
+		}
+		meta := r.Meta
 		if meta == nil {
 			continue
 		}
-		tool, _ := r["tool"].(string)
 		if meta["stale"] == true {
 			stale = true
-			label := tool
+			label := r.Tool
 			if src := anyx.String(meta["source"]); src != "" {
 				label = src
 			}
@@ -303,8 +315,8 @@ func AggregateCallMeta(callResults []map[string]any) map[string]any {
 				out["game_versions"] = append(out["game_versions"].([]any), gv)
 			}
 		}
-		if tool != "" {
-			out["sources"] = append(out["sources"].([]any), tool)
+		if r.Tool != "" {
+			out["sources"] = append(out["sources"].([]any), r.Tool)
 		}
 	}
 	out["stale"] = stale
@@ -312,4 +324,9 @@ func AggregateCallMeta(callResults []map[string]any) map[string]any {
 		out["as_of"] = asOf
 	}
 	return out
+}
+
+// AggregateCallMeta preserves per-call freshness into a worker-level summary.
+func AggregateCallMeta(callResults []map[string]any) map[string]any {
+	return AggregateCallMetaTyped(callResultsFromMaps(callResults))
 }

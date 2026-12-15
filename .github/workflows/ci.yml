@@ -32,10 +32,25 @@ jobs:
         run: cd go && go vet ./...
 
       - name: Test
-        run: cd go && go test ./... -count=1
+        run: cd go && go test -race -count=1 ./...
 
       - name: Size ratchet
         run: SIZE_RATCHET=1 ./scripts/size_report.sh
+
+  offline-python:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tools/offline
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Test (zero-dependency stdlib unittest)
+        run: python3 -m unittest discover -s tests -v
 
   typescript:
     runs-on: ubuntu-latest

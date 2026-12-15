@@ -47,6 +47,7 @@ type RoutePlan struct {
 	Slots       map[string]any   `json:"slots"`
 	Question    string           `json:"question"`
 	Calls       []map[string]any `json:"calls"`
+	Nodes       []CallNode       `json:"-"`
 	Path        string           `json:"path"`
 	Notes       string           `json:"notes"`
 	ReplanCount int              `json:"replan_count"`
@@ -106,13 +107,17 @@ func ExpandDAG(question, primary string, slots map[string]any, replanCount int) 
 		pb = playbookFor("other")
 	}
 
-	var calls []map[string]any
+	var calls []CallNode
 	if nodes := anyx.Maps(pb["nodes"]); len(nodes) > 0 {
 		calls = expandNodeCalls(nodes, cleaned, question)
 	} else {
 		calls = expandLegacyCalls(pb, key, cleaned, question)
 	}
 	calls = postProcessCalls(calls, key, cleaned)
+	callMaps := make([]map[string]any, 0, len(calls))
+	for _, n := range calls {
+		callMaps = append(callMaps, n.ToMap())
+	}
 
 	if replanCount < 0 {
 		replanCount = 0
@@ -121,7 +126,8 @@ func ExpandDAG(question, primary string, slots map[string]any, replanCount int) 
 		Primary:     key,
 		Slots:       cleaned,
 		Question:    question,
-		Calls:       calls,
+		Calls:       callMaps,
+		Nodes:       calls,
 		Path:        strOr(pb["path"], "mcp_only"),
 		Notes:       strOr(pb["notes"], ""),
 		ReplanCount: replanCount,
@@ -191,7 +197,7 @@ func slotPresent(slots map[string]any, key string) bool {
 // expandNodeCalls evaluates playbook nodes against the routing slots. Resolve
 // nodes (sc_resolve_name + slot) are collected into a slot→node map so every
 // downstream tool can bind its own $r_<slot>.canonical independently.
-func expandNodeCalls(nodes []map[string]any, slots map[string]any, question string) []map[string]any {
+func expandNodeCalls(nodes []map[string]any, slots map[string]any, question string) []CallNode {
 	active := map[string]bool{}
 	for _, node := range nodes {
 		id := anyx.String(node["id"])
@@ -267,7 +273,7 @@ func expandNodeCalls(nodes []map[string]any, slots map[string]any, question stri
 		}
 	}
 
-	calls := []map[string]any{}
+	calls := []CallNode{}
 	seq := 0
 	for _, node := range nodes {
 		id := anyx.String(node["id"])
@@ -285,9 +291,7 @@ func expandNodeCalls(nodes []map[string]any, slots map[string]any, question stri
 		slot := anyx.String(node["slot"])
 		args := argsFor(tool, slots, question, resolveBySlot, slot)
 		needs := anyx.Strings(node["needs"])
-		calls = append(calls, map[string]any{
-			"id": id, "tool": tool, "args": args, "needs": needs,
-		})
+		calls = append(calls, CallNode{ID: id, Tool: tool, Args: args, Needs: needs})
 	}
 	return calls
 }
@@ -366,7 +370,7 @@ func entityKindMatches(want []string, slots map[string]any) bool {
 
 // expandLegacyCalls is the pre-Phase-3 "tools" path: one shared r1 resolve and
 // playbook-order tools. Playbooks without nodes keep working unchanged.
-func expandLegacyCalls(pb map[string]any, key string, slots map[string]any, question string) []map[string]any {
+func expandLegacyCalls(pb map[string]any, key string, slots map[string]any, question string) []CallNode {
 	tools := filterTools(anyx.Strings(pb["tools"]), true)
 	if len(tools) == 0 {
 		tools = filterTools(anyx.Strings(pb["tools"]), false)
@@ -388,7 +392,7 @@ func expandLegacyCalls(pb map[string]any, key string, slots map[string]any, ques
 		resolveBySlot["__default__"] = "r1"
 	}
 
-	calls := []map[string]any{}
+	calls := []CallNode{}
 	seq := 0
 	for _, tool := range tools {
 		seq++
@@ -401,20 +405,18 @@ func expandLegacyCalls(pb map[string]any, key string, slots map[string]any, ques
 			needs = []string{"r1"}
 		}
 		args := argsFor(tool, slots, question, resolveBySlot, "")
-		calls = append(calls, map[string]any{
-			"id": cid, "tool": tool, "args": args, "needs": needs,
-		})
+		calls = append(calls, CallNode{ID: cid, Tool: tool, Args: args, Needs: needs})
 	}
 	return calls
 }
 
 // postProcessCalls applies the cross-playbook safety rules that the DAG must
 // keep regardless of whether it came from nodes or legacy tools.
-func postProcessCalls(calls []map[string]any, key string, slots map[string]any) []map[string]any {
-	out := make([]map[string]any, 0, len(calls))
+func postProcessCalls(calls []CallNode, key string, slots map[string]any) []CallNode {
+	out := make([]CallNode, 0, len(calls))
 	for _, c := range calls {
-		tool := anyx.String(c["tool"])
-		args, _ := c["args"].(map[string]any)
+		tool := c.Tool
+		args := c.Args
 		if args == nil {
 			args = map[string]any{}
 		}
@@ -426,7 +428,7 @@ func postProcessCalls(calls []map[string]any, key string, slots map[string]any) 
 				continue
 			}
 			if args["faction"] == nil {
-				c["needs"] = []string{}
+				c.Needs = []string{}
 			}
 			if key == "mission_money" {
 				args["prefer_fee"] = true
@@ -438,7 +440,7 @@ func postProcessCalls(calls []map[string]any, key string, slots map[string]any) 
 				continue
 			}
 		}
-		c["args"] = args
+		c.Args = args
 		out = append(out, c)
 	}
 	return out

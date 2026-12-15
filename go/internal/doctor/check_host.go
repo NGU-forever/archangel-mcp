@@ -18,17 +18,22 @@ type hostConfig struct {
 	issues []string
 }
 
+type hostConfigPath struct {
+	Path  string `json:"path"`
+	Label string `json:"label"`
+}
+
 func checkHostConflict(e *env) Check {
 	home := e.opts.HomeDir
 	work := e.opts.WorkDir
-	paths := []struct{ path, label string }{
-		{filepath.Join(work, ".mcp.json"), "当前目录 .mcp.json"},
-		{filepath.Join(home, ".cursor", "mcp.json"), "Cursor ~/.cursor/mcp.json"},
-		{filepath.Join(home, ".workbuddy", "mcp.json"), "WorkBuddy ~/.workbuddy/mcp.json"},
+	paths := []hostConfigPath{
+		{Path: filepath.Join(work, ".mcp.json"), Label: "当前目录 .mcp.json"},
+		{Path: filepath.Join(home, ".cursor", "mcp.json"), Label: "Cursor ~/.cursor/mcp.json"},
+		{Path: filepath.Join(home, ".workbuddy", "mcp.json"), Label: "WorkBuddy ~/.workbuddy/mcp.json"},
 	}
 	hosts := make([]hostConfig, 0, len(paths))
 	for _, p := range paths {
-		hosts = append(hosts, scanHostConfig(p.path, p.label, work))
+		hosts = append(hosts, scanHostConfig(p.Path, p.Label, work))
 	}
 	entries := 0
 	fatalIssues := []string{}

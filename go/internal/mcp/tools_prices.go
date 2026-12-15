@@ -14,6 +14,7 @@ func registerBestPricesTool(server *mcp.Server, d serverDeps) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "sc_best_prices",
 		Description: "Best buy/sell prices for a commodity across terminals (local UEX snapshot). Pass terminal (with or without commodity) to list that terminal's shelf prices or cross-check one commodity there. Optional cargo_scu/max_budget add meta.trade_profit.",
+		Annotations: readOnlyToolAnnotations(),
 	}, func(ctx context.Context, req *mcp.CallToolRequest, input BestPricesIn) (*mcp.CallToolResult, map[string]any, error) {
 		if d.db == nil {
 			return d.requireDB()
@@ -182,6 +183,7 @@ func registerTerminalPricesTool(server *mcp.Server, d serverDeps) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "sc_terminal_prices",
 		Description: "List commodity prices at a terminal from the local UEX snapshot (debug full mode; default surface uses sc_best_prices with terminal).",
+		Annotations: readOnlyToolAnnotations(),
 	}, func(ctx context.Context, req *mcp.CallToolRequest, input TerminalPricesIn) (*mcp.CallToolResult, map[string]any, error) {
 		if d.db == nil {
 			return d.requireDB()

@@ -13,6 +13,7 @@ func registerResolveNameTool(server *mcp.Server, d serverDeps) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "sc_resolve_name",
 		Description: "Resolve Star Citizen Chinese/English/slang names to entities in the local DB.",
+		Annotations: readOnlyToolAnnotations(),
 	}, func(ctx context.Context, req *mcp.CallToolRequest, input ResolveNameIn) (*mcp.CallToolResult, map[string]any, error) {
 		if d.db == nil {
 			return d.requireDB()
@@ -35,6 +36,7 @@ func registerEntityFactsTool(server *mcp.Server, d serverDeps) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "sc_entity_facts",
 		Description: "Facts and relations for a mission, blueprint, ship, item, or faction from local DB.",
+		Annotations: readOnlyToolAnnotations(),
 	}, func(ctx context.Context, req *mcp.CallToolRequest, input EntityFactsIn) (*mcp.CallToolResult, map[string]any, error) {
 		if d.db == nil {
 			return d.requireDB()
@@ -62,6 +64,7 @@ func registerSearchDocsTool(server *mcp.Server, d serverDeps) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "sc_search_docs",
 		Description: "Search local Wiki/doc snippets.",
+		Annotations: readOnlyToolAnnotations(),
 	}, func(ctx context.Context, req *mcp.CallToolRequest, input SearchDocsIn) (*mcp.CallToolResult, map[string]any, error) {
 		if d.db == nil {
 			return d.requireDB()

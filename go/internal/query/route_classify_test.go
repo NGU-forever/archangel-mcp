@@ -146,13 +146,8 @@ func TestRouteClassifyCompositePriceCrossQuery(t *testing.T) {
 	if got := d.Slots["terminal"]; got != "Area 18 TDD" {
 		t.Fatalf("slots.terminal=%v", got)
 	}
-	// Phase 2 snapshot compatibility: Ask still uses the legacy empty slots and
-	// bypass for this fixture question; the enriched values live in Slots.
-	if len(d.CompatSlots) != 0 || !d.CompatBypass {
-		t.Fatalf("compat slots/bypass changed: slots=%v bypass=%v", d.CompatSlots, d.CompatBypass)
-	}
 	if d.Bypass {
-		t.Fatal("ideal CompositeChain decision should not bypass")
+		t.Fatal("CompositeChain decision should not bypass")
 	}
 }
 
@@ -225,8 +220,8 @@ func TestRouteClassifyExplicitPrimaryPreservesMetaSlots(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if d.Primary != "ship_stats" || d.CompatPrimary != "ship_stats" {
-		t.Fatalf("primary=%s compat=%s", d.Primary, d.CompatPrimary)
+	if d.Primary != "ship_stats" {
+		t.Fatalf("primary=%s want ship_stats", d.Primary)
 	}
 	if got := d.Slots["query_shape"]; got != "EntityLookup" {
 		t.Fatalf("query_shape slot stripped: %v", got)

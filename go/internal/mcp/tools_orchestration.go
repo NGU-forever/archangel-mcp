@@ -16,7 +16,8 @@ import (
 func registerAskTool(server *mcp.Server, d serverDeps) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "sc_ask",
-		Description: "Default one-shot Star Citizen entry: classify, route, execute local evidence tools, retry once when safe, and return structured answer_blocks + slimmed evidence + audit + optional browser gate. Read audit before answering: bound_entities (ambiguities), filter_audit.relaxed_or_dropped, claim_gaps, next_calls, and verify_sources. When stale=true on prices but no claim_gaps exist, answer in 1 turn from the local snapshot (noting version) and only verify live externally if the user requests live data or gaps remain. Chitchat/greetings return status=not_fact with no audit: reply conversationally, do not cite the DB.",
+		Description: "Default one-shot Star Citizen entry. Prefer passing dual-track params (entities, intent, constraints) alongside question so the server skips regex guessing. Returns a compact Markdown Fact-Sheet by default (format=json for structured payload). When AUDIT_ALERTS appears, handle ambiguous_entity, filter_relaxed, claim_gap, and stale_price before answering; when verification_ok=true no alerts are emitted. Chitchat/greetings return [NOT_FACT] (status=not_fact): reply conversationally without citing the DB.",
+		Annotations: readOnlyToolAnnotations(),
 	}, func(ctx context.Context, req *mcp.CallToolRequest, input AskIn) (*mcp.CallToolResult, map[string]any, error) {
 		if d.db == nil {
 			return d.requireDB()
@@ -69,6 +70,7 @@ func registerRouteTool(server *mcp.Server, d serverDeps) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "sc_route",
 		Description: "Expand primary+slots into a parallel DAG plan (no DB fetch).",
+		Annotations: readOnlyToolAnnotations(),
 	}, func(ctx context.Context, req *mcp.CallToolRequest, input RouteIn) (*mcp.CallToolResult, map[string]any, error) {
 		slots := map[string]any{}
 		if input.Slots != nil {
@@ -112,6 +114,7 @@ func registerWorkerRunTool(server *mcp.Server, d serverDeps) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "sc_worker_run",
 		Description: "Execute a sc_route DAG in parallel waves; may augment; signals replan on evidence mismatch.",
+		Annotations: readOnlyToolAnnotations(),
 	}, func(ctx context.Context, req *mcp.CallToolRequest, input WorkerRunIn) (*mcp.CallToolResult, map[string]any, error) {
 		if d.db == nil {
 			return d.requireDB()
@@ -137,6 +140,7 @@ func registerAnswerTool(server *mcp.Server, d serverDeps) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "sc_answer",
 		Description: "One-shot: classify + local DB fetch + short Chinese draft (no Erkul scrape). Complex multi-slot questions set route_required. Prefer sc_ask for default Q&A.",
+		Annotations: readOnlyToolAnnotations(),
 	}, func(ctx context.Context, req *mcp.CallToolRequest, input AnswerIn) (*mcp.CallToolResult, map[string]any, error) {
 		if d.db == nil {
 			return d.requireDB()
@@ -157,6 +161,7 @@ func registerQueryPlanTool(server *mcp.Server, d serverDeps) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "sc_query_plan",
 		Description: "Plan MCP vs browser steps for a Star Citizen question (no Erkul scrape).",
+		Annotations: readOnlyToolAnnotations(),
 	}, func(ctx context.Context, req *mcp.CallToolRequest, input QueryPlanIn) (*mcp.CallToolResult, map[string]any, error) {
 		if d.db == nil {
 			return d.requireDB()

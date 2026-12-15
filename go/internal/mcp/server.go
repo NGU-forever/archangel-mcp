@@ -9,7 +9,36 @@ import (
 
 	"github.com/frankxiong/sc-search/internal/orchestrate"
 	"github.com/frankxiong/sc-search/internal/query"
+	scversion "github.com/frankxiong/sc-search/internal/version"
 )
+
+const serverInstructions = "Star Citizen local knowledge base MCP. " +
+	"Default to sc_ask(question=...) for factual queries and prefer passing host-extracted dual-track params " +
+	"(entities, intent=lookup|filter|compare|trade_plan|blueprint_chain|mission_lookup|guide, constraints). " +
+	"sc_ask returns a compact Markdown Fact-Sheet by default; only act on AUDIT_ALERTS when present " +
+	"(ambiguous_entity -> confirm candidates; filter_relaxed -> disclose relaxed constraints; claim_gap -> never invent numbers; " +
+	"stale_price -> note snapshot version and verify live only when needed). " +
+	"Do not call sc_ask for greetings/chitchat; if status=not_fact is returned, reply conversationally without citing the DB."
+
+func boolPtr(v bool) *bool { return &v }
+
+func readOnlyToolAnnotations() *mcp.ToolAnnotations {
+	return &mcp.ToolAnnotations{
+		ReadOnlyHint:    true,
+		DestructiveHint: boolPtr(false),
+		IdempotentHint:  true,
+		OpenWorldHint:   boolPtr(false),
+	}
+}
+
+func localWriteToolAnnotations() *mcp.ToolAnnotations {
+	return &mcp.ToolAnnotations{
+		ReadOnlyHint:    false,
+		DestructiveHint: boolPtr(false),
+		IdempotentHint:  false,
+		OpenWorldHint:   boolPtr(false),
+	}
+}
 
 // ToolMode selects which MCP tool surface the server exposes.
 type ToolMode string
@@ -38,8 +67,10 @@ func NewServerWithMode(db *sql.DB, mode ToolMode) *mcp.Server {
 	}
 	server := mcp.NewServer(&mcp.Implementation{
 		Name:    "sc-search",
-		Version: "1.1.0-go",
-	}, nil)
+		Version: scversion.Version,
+	}, &mcp.ServerOptions{
+		Instructions: serverInstructions,
+	})
 
 	d := serverDeps{db: db, focus: orchestrate.NewFocusStack(5, 15*time.Minute)}
 	registerCoreTools(server, d)

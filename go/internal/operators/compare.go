@@ -1,4 +1,4 @@
-package query
+package operators
 
 import (
 	"database/sql"
@@ -57,7 +57,7 @@ func CompareEntities(db *sql.DB, kind string, rawNames []string) (*CompareResult
 	}
 	ids := make([]int64, 0, len(resolved))
 	for _, row := range resolved {
-		ids = append(ids, asInt64(row["id"]))
+		ids = append(ids, anyx.Int64(row["id"]))
 	}
 	switch res.Kind {
 	case "ship":
@@ -108,9 +108,9 @@ func resolveCompareEntities(db *sql.DB, kind string, names []string, res *Compar
 		var matches []map[string]any
 		var err error
 		if kind != "" {
-			matches, err = ResolveNameByKinds(db, name, []string{kind})
+			matches, err = resolveNameByKinds(db, name, []string{kind})
 		} else {
-			matches, err = ResolveName(db, name)
+			matches, err = resolveName(db, name)
 		}
 		if err != nil {
 			return nil, err

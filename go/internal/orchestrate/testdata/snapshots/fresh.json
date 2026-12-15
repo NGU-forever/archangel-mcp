@@ -33890,7 +33890,6 @@
           "no_match"
         ],
         "sources": [
-          "sc_entity_facts",
           "sc_resolve_name"
         ],
         "warnings": [
@@ -33939,7 +33938,6 @@
       "meta": {
         "game_versions": [],
         "sources": [
-          "sc_entity_facts",
           "sc_resolve_name"
         ],
         "stale": false,

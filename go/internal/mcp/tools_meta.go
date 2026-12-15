@@ -12,6 +12,7 @@ func registerDataFreshnessTool(server *mcp.Server, d serverDeps) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "sc_data_freshness",
 		Description: "Show last ingest_runs freshness (game_version and sync time) per source.",
+		Annotations: readOnlyToolAnnotations(),
 	}, func(ctx context.Context, req *mcp.CallToolRequest, input DataFreshnessIn) (*mcp.CallToolResult, map[string]any, error) {
 		if d.db == nil {
 			return d.requireDB()
@@ -29,6 +30,7 @@ func registerIntentsTool(server *mcp.Server, d serverDeps) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "sc_intents",
 		Description: "List valid Router primaries, slots, tools, and paths (machine-readable playbook).",
+		Annotations: readOnlyToolAnnotations(),
 	}, func(ctx context.Context, req *mcp.CallToolRequest, input EmptyIn) (*mcp.CallToolResult, map[string]any, error) {
 		data, err := query.IntentsCatalog()
 		if err != nil {

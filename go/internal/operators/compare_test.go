@@ -1,4 +1,4 @@
-package query_test
+package operators_test
 
 import (
 	"database/sql"
@@ -6,7 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/frankxiong/sc-search/internal/query"
+	"github.com/frankxiong/sc-search/internal/operators"
+	// Blank import registers query's resolution/facts hooks into operators.
+	_ "github.com/frankxiong/sc-search/internal/query"
 	"github.com/frankxiong/sc-search/internal/testfixture"
 )
 
@@ -15,7 +17,7 @@ func TestCompareThreeShipsAlignsColumnsAndDiffs(t *testing.T) {
 	seedShipBuyPrice(t, db, "Anvil Carrack", 26657500)
 	seedShipBuyPrice(t, db, "Aegis Gladius", 1500000)
 
-	res, err := query.CompareEntities(db, "ship", []string{"卡拉克", "短剑", "流星"})
+	res, err := operators.CompareEntities(db, "ship", []string{"卡拉克", "短剑", "流星"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -66,7 +68,7 @@ func TestCompareThreeShipsAlignsColumnsAndDiffs(t *testing.T) {
 
 func TestCompareMissingPriceIsSafe(t *testing.T) {
 	db := testfixture.New(t)
-	res, err := query.CompareEntities(db, "ship", []string{"流星", "卡拉克"})
+	res, err := operators.CompareEntities(db, "ship", []string{"流星", "卡拉克"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -88,7 +90,7 @@ func TestCompareMissingPriceIsSafe(t *testing.T) {
 
 func TestCompareRequiresAtLeastTwoEntities(t *testing.T) {
 	db := testfixture.New(t)
-	res, err := query.CompareEntities(db, "ship", []string{"卡拉克"})
+	res, err := operators.CompareEntities(db, "ship", []string{"卡拉克"})
 	if err != nil {
 		t.Fatal(err)
 	}
