@@ -49,7 +49,7 @@ func seedLocation(t *testing.T, db *sql.DB, entityID int64, kind, name, path str
 	}
 }
 
-func TestExtractContextPhoneticTypo(t *testing.T) {
+func TestResolveNamePhoneticTypo(t *testing.T) {
 	db := testfixture.New(t)
 	carrack := entityID(t, db, "ship", "Anvil Carrack")
 	if _, err := db.Exec(
@@ -59,13 +59,12 @@ func TestExtractContextPhoneticTypo(t *testing.T) {
 		t.Fatal(err)
 	}
 	search.Invalidate(db)
-	ctx, err := query.ExtractContext(db, "卡拉客能装多少货", "")
+	ships, err := query.ResolveNameByKinds(db, "卡拉客能装多少货", []string{"ship"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	ships := ctx.EntitiesByKind["ship"]
 	if len(ships) == 0 {
-		t.Fatalf("no ship bound; entities=%v", ctx.Entities)
+		t.Fatal("no ship bound")
 	}
 	if ships[0]["canonical_name"] != "Anvil Carrack" {
 		t.Fatalf("wrong ship: %v", ships[0])
@@ -124,32 +123,6 @@ func TestFilterItemsByAttributes(t *testing.T) {
 	}
 }
 
-func TestItemConstraintsAndRouteKind(t *testing.T) {
-	db := testfixture.New(t)
-	ctx, err := query.ExtractContext(db, "S2 军用 A 级护盾有哪些", "")
-	if err != nil {
-		t.Fatal(err)
-	}
-	checks := map[string]any{
-		"item_type": "Shield",
-		"size":      2,
-		"grade":     "A",
-		"class":     "Military",
-	}
-	for key, want := range checks {
-		if got := ctx.Constraints[key]; got != want {
-			t.Errorf("constraint %s=%v want %v", key, got, want)
-		}
-	}
-	decision, err := query.RouteClassify(db, "S2 军用 A 级护盾有哪些", "", nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if decision.Slots["kind"] != "item" {
-		t.Fatalf("route kind=%v want item (slots=%v)", decision.Slots["kind"], decision.Slots)
-	}
-}
-
 func TestAncestrySubtreeLocationRollup(t *testing.T) {
 	db := testfixture.New(t)
 	crusader := seedEntity(t, db, "location", "Crusader", "十字军")
@@ -169,7 +142,8 @@ func TestAncestrySubtreeLocationRollup(t *testing.T) {
 	}
 	names := map[string]bool{}
 	for _, row := range rows {
-		names[asTestString(row["canonical_name"])] = true
+		name, _ := row["canonical_name"].(string)
+		names[name] = true
 	}
 	if !names["Grim HEX Terminal"] {
 		t.Fatalf("subtree missing Grim HEX terminal: %v", names)

@@ -44,13 +44,7 @@ func AncestryPaths(db *sql.DB, text string) []string {
 		collect(rows)
 	}
 	// Alias embedded in a longer question ("十字军星底下…").
-	if embedded, err := entitiesEmbeddedInQuestion(db, q); err == nil {
-		ids := make([]any, 0, len(embedded))
-		for _, item := range embedded {
-			if id := asInt64(item["id"]); id != 0 {
-				ids = append(ids, id)
-			}
-		}
+	if ids := embeddedLocationIDs(db, q); len(ids) > 0 {
 		collect(ancestryRowsForIDs(db, ids))
 	}
 	// Fuzzy resolution catches typos and Chinese colloquial names.
@@ -71,6 +65,29 @@ func AncestryPaths(db *sql.DB, text string) []string {
 		out = append(out, path)
 	}
 	return out
+}
+
+func embeddedLocationIDs(db *sql.DB, q string) []any {
+	rows, err := db.Query(`
+		SELECT DISTINCT e.id
+		FROM aliases a JOIN entities e ON e.id = a.entity_id
+		WHERE e.kind IN ('location', 'terminal')
+		  AND length(a.alias) >= 2
+		  AND ? LIKE '%' || a.alias || '%' COLLATE NOCASE
+		LIMIT 25
+	`, q)
+	if err != nil {
+		return nil
+	}
+	defer rows.Close()
+	var ids []any
+	for rows.Next() {
+		var id int64
+		if rows.Scan(&id) == nil && id != 0 {
+			ids = append(ids, id)
+		}
+	}
+	return ids
 }
 
 func ancestryRowsForIDs(db *sql.DB, ids []any) *sql.Rows {

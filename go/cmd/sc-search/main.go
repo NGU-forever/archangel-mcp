@@ -48,11 +48,6 @@ func main() {
 			fmt.Fprintf(os.Stderr, "sc-search remember: %v\n", err)
 			os.Exit(1)
 		}
-	case "ask":
-		if err := runAsk(os.Args[2:]); err != nil {
-			fmt.Fprintf(os.Stderr, "sc-search ask: %v\n", err)
-			os.Exit(1)
-		}
 	case "mcp-config":
 		// Hidden helper for setup_mcp: renders MCP configs with absolute paths.
 		// No Python/Go toolchain needed on the user's machine.
@@ -74,11 +69,6 @@ func main() {
 			fmt.Fprintf(os.Stderr, "sc-search doctor: %v\n", err)
 			os.Exit(1)
 		}
-	case "serve":
-		if err := runServe(os.Args[2:]); err != nil {
-			fmt.Fprintf(os.Stderr, "sc-search serve: %v\n", err)
-			os.Exit(1)
-		}
 	case "version", "--version", "-v":
 		printVersion()
 	case "help", "-h", "--help":
@@ -91,12 +81,10 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintf(os.Stderr, "usage: sc-search <mcp|ask|install|doctor|serve|ingest|update|remember|mcp-config|version|help>\n")
-	fmt.Fprintf(os.Stderr, "  mcp [--tools=orthogonal|memory|full]  start stdio MCP server (default orthogonal: 5 tools)\n")
-	fmt.Fprintf(os.Stderr, "  ask [--question Q] [--json|--jsonl]  run single-shot or batch sc_ask evaluation\n")
+	fmt.Fprintf(os.Stderr, "usage: sc-search <mcp|install|doctor|ingest|update|remember|mcp-config|version|help>\n")
+	fmt.Fprintf(os.Stderr, "  mcp [--tools=orthogonal|memory]       start stdio MCP server (default: 6 orthogonal tools)\n")
 	fmt.Fprintf(os.Stderr, "  install [--json] [--db PATH]   write ~/.config/sc-search/config.json + user entry\n")
 	fmt.Fprintf(os.Stderr, "  doctor [--json]                five local environment checks\n")
-	fmt.Fprintf(os.Stderr, "  serve [--addr 127.0.0.1:8787]  read-only HTTP gateway (POST /v1/ask)\n")
 	fmt.Fprintf(os.Stderr, "  ingest init            create/apply schema\n")
 	fmt.Fprintf(os.Stderr, "  ingest status          show recent ingest_runs\n")
 	fmt.Fprintf(os.Stderr, "  ingest sync aliases|wiki|localization|uex|scmdb|scw|scw-blueprints|sources\n")
@@ -106,6 +94,7 @@ func usage() {
 	fmt.Fprintf(os.Stderr, "  update [--db|--all] [--db-url URL] [--overlay-url URL] [--data-dir DIR]  atomically update overlay and/or full DB\n")
 	fmt.Fprintf(os.Stderr, "  remember alias <alias> <target> [--kind ship] [--lang zh]\n")
 	fmt.Fprintf(os.Stderr, "  remember tip <title> <content>  append a private TIPS.md section\n")
+	fmt.Fprintf(os.Stderr, "  remember source <site> <url> [--domain loadout] [--note ...]  add a private trusted site\n")
 }
 
 // mcpToolMode resolves the MCP surface: CLI --tools wins over SC_MCP_TOOLS,

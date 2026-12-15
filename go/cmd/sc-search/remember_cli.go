@@ -14,15 +14,17 @@ import (
 
 func runRemember(args []string) error {
 	if len(args) == 0 {
-		return fmt.Errorf("usage: sc-search remember <alias|tip> ...")
+		return fmt.Errorf("usage: sc-search remember <alias|tip|source> ...")
 	}
 	switch strings.ToLower(strings.TrimSpace(args[0])) {
 	case "alias":
 		return runRememberAlias(args[1:])
 	case "tip":
 		return runRememberTip(args[1:])
+	case "source":
+		return runRememberSource(args[1:])
 	default:
-		return fmt.Errorf("unknown remember mode %q (want alias|tip)", args[0])
+		return fmt.Errorf("unknown remember mode %q (want alias|tip|source)", args[0])
 	}
 }
 
@@ -103,6 +105,47 @@ func runRememberTip(args []string) error {
 		return err
 	}
 	payload, _ := json.Marshal(map[string]any{"ok": true, "mode": "tip", "title": title, "path": path})
+	fmt.Println(string(payload))
+	return nil
+}
+
+func runRememberSource(args []string) error {
+	positional := []string{}
+	domain, note := "general", ""
+	for i := 0; i < len(args); i++ {
+		switch {
+		case args[i] == "--domain":
+			if i+1 >= len(args) {
+				return fmt.Errorf("--domain needs a value")
+			}
+			domain = args[i+1]
+			i++
+		case strings.HasPrefix(args[i], "--domain="):
+			domain = strings.TrimPrefix(args[i], "--domain=")
+		case args[i] == "--note":
+			if i+1 >= len(args) {
+				return fmt.Errorf("--note needs a value")
+			}
+			note = args[i+1]
+			i++
+		case strings.HasPrefix(args[i], "--note="):
+			note = strings.TrimPrefix(args[i], "--note=")
+		case strings.HasPrefix(args[i], "-"):
+			return fmt.Errorf("unknown remember source flag %q", args[i])
+		default:
+			positional = append(positional, args[i])
+		}
+	}
+	if len(positional) < 2 {
+		return fmt.Errorf("usage: sc-search remember source <site_name> <url> [--domain loadout] [--note ...]")
+	}
+	entry, err := memory.AppendSource(positional[0], positional[1], domain, note)
+	if err != nil {
+		return err
+	}
+	payload, _ := json.Marshal(map[string]any{
+		"ok": true, "mode": "source", "source": entry, "path": memory.ResolveUserSourcesPath(),
+	})
 	fmt.Println(string(payload))
 	return nil
 }

@@ -39,6 +39,18 @@ func ResolveTipsPath() string {
 	return resolvePrivate("SC_SEARCH_TIPS", "TIPS.md")
 }
 
+// ResolveUserSourcesPath locates the user's private SOURCES.md without falling
+// back to the repository's public SOURCES.md.
+func ResolveUserSourcesPath() string {
+	if p := strings.TrimSpace(os.Getenv("SC_SEARCH_USER_SOURCES")); p != "" {
+		return p
+	}
+	if dir := ConfigDir(); dir != "" {
+		return filepath.Join(dir, "SOURCES.md")
+	}
+	return ""
+}
+
 func resolvePrivate(envVar, name string) string {
 	if p := strings.TrimSpace(os.Getenv(envVar)); p != "" {
 		return p

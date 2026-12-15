@@ -2,46 +2,33 @@
 
 本工作区默认在 **《星际公民》（Star Citizen / SC）** 语境下工作。
 
-## 事实问答（MCP 已可用时）
+## 事实问答（MCP v2 六工具正交面）
 
-事实题默认先调 `sc_ask(question=用户原话)`。**优先用双轨参数把宿主已理解的结构直接传给服务端**，避免服务端二次猜意图：
+默认 MCP 暴露 **6 个高内聚正交只读工具**（加开 `SC_MCP_TOOLS=memory` 或 `SC_MCP_ENABLE_REMEMBER=1` 可启用 `sc_remember`）：
 
-| 参数 | 用法 |
-| :--- | :--- |
-| `entities` | 已识别实体/俗称 1~4 个；2~4 个同类型实体自动进入横向对比算子 |
-| `intent` | `lookup` / `filter` / `compare` / `trade_plan` / `blueprint_chain` / `mission_lookup` / `guide` |
-| `constraints` | `min_cargo_scu`、`max_budget`、`system`、`manufacturer`、`exclude_manufacturer`、`career`、`buyable_only`、`exclude_illegal`、`round_trip` |
-| `format` | 默认 `markdown`（紧凑 Fact-Sheet）；需要完整 JSON 时传 `json` |
+| 工具 | 定位 | 节奏 |
+| :--- | :--- | :--- |
+| `sc_mechanics` | 检索 `data/mechanics/*.md` 游戏机制因果图卡片 + 命中 `TIPS.md` + 外部专站导航 | **深档按需**（复杂长链规划先调，简单题不调） |
+| `sc_entity_facts` | 单实体高内聚点查（参数 + 游戏内购价/店铺 + 命中 `TIPS.md` + 英文标准名） | **快档 1 轮** |
+| `sc_filter_entities` | 按属性筛船 / 组件 / 任务 / 蓝图 / 地点 | **快档 1 轮** |
+| `sc_best_prices` | 按商品或终端查价（自动叠加热补丁 + 可选利润估算） | **快档 1 轮** |
+| `sc_query_relations` | 关系图谱正反查（蓝图材料 / 掉落任务 / 地点层级树） | **中/深档** |
+| `sc_operator` | 确定性重计算（`compare` 多实体对比 / `trade_plan` 跑商 / `blueprint_chain` 蓝图全链） | **快档 1 轮** |
 
-`question` 仍必填；不传结构化参数时服务端回退本地分类器。非事实题（问候、感谢、闲聊、主观感受）不调用 `sc_ask`，直接自然对话；误调返回 `status=not_fact` 同样直接对话，不引用本地库、不提 sync。
+### 关键约定
 
-### 返回后必做（4 步）
+1. **三档节奏**：简单单点题 1 轮直接作答；多实体可同轮并行调 2~3 个原子工具；复杂长链（如挖矿+品质+蓝图制造）先调 `sc_mechanics` 取因果骨架，缺条件先澄清 1~2 项，再组合原子工具与外站作答。非事实闲聊不调工具。
+2. **尊重 `meta.coverage`**：
+   - `complete`：本地数据完整，直接展开作答，不开浏览器。
+   - `snapshot_stale`：按本地快照作答并注明 `as_of` 版本；用户要求实时数据时按 `external_hints` 核对。
+   - `partial` / `missing`：禁止编造缺失数字；用本地返回的英文 `canonical_name` + `external_hints` 去外站核对。
+   - `ambiguous_candidates`：先向用户确认候选，别硬猜。
+3. **三层资产与私人宝藏网站**：
+   - **Layer 1 公共库**（`data/sc_knowledge.sqlite`）：硬事实与英文标准名锚点；`sc-search update --db` / `--all` 可直接从 GitHub Releases 拉取更新。
+   - **Layer 2 私有记忆**（`~/.config/sc-search/`，`mtime` 热加载、整库更新不覆盖）：`user_aliases.json`（个人黑话）、`TIPS.md`（个人笔记）、**私有 `SOURCES.md`（个人信任网站，优先级高于公共 `SOURCES.md`）**；可通过 `sc_remember(kind="alias|tip|source")` 或 `sc-search remember` 写入。
+   - **Layer 3 外部实时源**：按 `external_hints` 定向核对（外搜 query 须含 `星际公民` / `Star Citizen` / `SC`），打开交互站前先征得用户确认。
 
-1. **取证**：`sc_ask` 的 Markdown Fact-Sheet 是主视图；`format="json"` 时 `answer_draft` 只是草稿，不是事实源。
-2. **看告警**：服务端已内吞词典补查、过滤放宽与地点上下级扩展，`next_calls` 只保留真实实体歧义。**仅在出现 `⚠️ AUDIT_ALERTS` 时**按告警处理；`verification_ok=true` 时整块告警不输出，零审计开销。
-   - `ambiguous_entity`：先向用户确认候选，别硬答。
-   - `filter_relaxed`：回答必须明说被放宽/丢弃的条件，不能把放宽结果说成原条件命中。
-   - `claim_gap`：缺字段/未收录项，禁止补数字。
-   - `stale_price` / `verify_source`：需要外校时按 URL + 英文 `search_term` 定向核对。
-3. **按需补查 / 外校**：仅 `stale=true` 且本地证据完整时，先 1 轮按快照作答并标注版本；有 `claim_gap`、`loadout`/`mining` 或用户要「最新/实时」时再外校（BrowserGate：`wait_confirm=true` 先征得确认）。
-4. **分层标注**：`已核实` / `快照滞后`（注明版本）/ `待 Live 确认` 可并存；硬事实（数值、价格、店名、材料、版本）只能来自本地证据，未收录就直说，绝不编造。
-
-### 三源仲裁与工具面
-
-- **Layer 1 本地结构化库**：`data/sc_knowledge.sqlite`，硬事实与英文标准名锚点；`stale` 时降级为「快照」。
-- **Layer 2 导航 + 私有经验**：`SOURCES.md` / `community_guides.json` 只决定去哪核对；本机 `TIPS.md` 只补打法/避坑，不覆盖库内数值。
-- **Layer 3 外部实时源**：Erkul / UEX / RSI 等，仅补缺/校验，须标来源与时间。
-
-默认 MCP 只暴露 **5 个正交工具**：`sc_ask`（端到端）、`sc_entity_facts`（点查）、`sc_filter_entities`（按货舱/厂家/预算筛船，或按 query/location_type 查地点、按 faction/rank_keyword 查任务）、`sc_best_prices`（按货物或 terminal 查价）、`sc_query_relations`（关系边/反查）。旧细粒度工具仅在 `SC_MCP_TOOLS=full` 调试模式可用，不要建议用户手拼 DAG。
-
-- 跨领域问题可补调关联工具（如 `sc_best_prices`）并查阅 [TIPS.md](TIPS.md)，拼齐证据再成文。
-- 以本地证据为事实锚点，结合 SC 机制与用户上下文展开成可执行方案（勿机械复读草稿）；7 类场景模板见 [`docs/answer_templates.md`](docs/answer_templates.md)。
-- 实体名一律用 Layer 1 的 `canonical_name`；外校搜索词优先取告警里的英文 `search_term`，外搜 query 必须含 `星际公民` / `Star Citizen` / `SC`。
-- 用户分享的站点立即追加到 [SOURCES.md](SOURCES.md)；`leave_open` 交互站摘要后把页面留给用户。
-- **改装**：社区优先 [Erkul Browse](https://erkul.games/browse)，Reddit 只采最新帖；先基于本地船参 + 通用配装思路成文，再问是否打开。
-- 公共资产（`SOURCES.md`、`community_guides.json`、`data/sc_knowledge.sqlite`）可随 Release 分发；`TIPS.md` 与 `user_aliases.json`（个人俗称）仅本机（`.gitignore`），不写入公共库，运行时按 `mtime` 热加载。有终端能力时用 `sc-search remember alias|tip` 写入，纯对话宿主可开 `SC_MCP_ENABLE_REMEMBER=1` 或 `SC_MCP_TOOLS=memory` 启用 `sc_remember`。
-- `SC_MCP_TOOLS=full`（或 `--tools=full`）启动调试 17 工具；默认保持 5 工具正交面，不要建议用户手拼 DAG。
-- 开发说明（非运行时真相源）：[ORCHESTRATION.md](ORCHESTRATION.md)、[`docs/state_machine_orchestration_design.md`](docs/state_machine_orchestration_design.md)。机器可读剧本：[`go/internal/router/intent_tools.json`](go/internal/router/intent_tools.json)。
+v2 架构与契约见 [`docs/v2/00_overview_and_cleanup.md`](docs/v2/00_overview_and_cleanup.md)。
 
 ## 用户说「初始化」时（Agent 必跑）
 

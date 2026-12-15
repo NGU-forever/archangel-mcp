@@ -10,7 +10,19 @@ import (
 )
 
 func memoryToolNames() []string {
-	return append(append([]string{}, orthogonalToolNames...), "sc_remember")
+	return append(append([]string{}, v2ToolNames...), "sc_remember")
+}
+
+func assertToolNames(t *testing.T, got map[string]bool, want []string) {
+	t.Helper()
+	if len(got) != len(want) {
+		t.Fatalf("listed %d tools, want %d: %v", len(got), len(want), got)
+	}
+	for _, name := range want {
+		if !got[name] {
+			t.Errorf("missing tool %q", name)
+		}
+	}
 }
 
 func TestServerMemoryModeAddsRemember(t *testing.T) {

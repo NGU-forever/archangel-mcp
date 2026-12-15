@@ -136,6 +136,10 @@ fi
 [[ -f "$ROOT/data/seed_aliases.json" ]] && cp "$ROOT/data/seed_aliases.json" "$STAGE/data/"
 [[ -f "$ROOT/data/entity_merge_overrides.json" ]] && cp "$ROOT/data/entity_merge_overrides.json" "$STAGE/data/"
 [[ -f "$ROOT/data/.gitkeep" ]] && cp "$ROOT/data/.gitkeep" "$STAGE/data/"
+if [[ -d "$ROOT/data/mechanics" ]]; then
+  mkdir -p "$STAGE/data/mechanics"
+  cp "$ROOT/data/mechanics/"*.md "$STAGE/data/mechanics/" 2>/dev/null || true
+fi
 
 cp "$ROOT/config/mcp_config.example.json" "$STAGE/config/"
 cp "$ROOT/config/mcp.cursor.example.json" "$STAGE/config/"
@@ -150,7 +154,7 @@ cp "$ROOT/scripts/sync_all.sh" "$STAGE/scripts/"
 cp "$ROOT/scripts/sync_all.ps1" "$STAGE/scripts/"
 chmod +x "$STAGE/scripts/"*.sh
 
-for f in README.md AGENTS.md ORCHESTRATION.md SOURCES.md LICENSE; do
+for f in README.md AGENTS.md SOURCES.md LICENSE; do
   [[ -f "$ROOT/$f" ]] && cp "$ROOT/$f" "$STAGE/"
 done
 

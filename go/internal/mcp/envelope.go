@@ -24,11 +24,19 @@ func errEnv(message string) map[string]any {
 }
 
 func noMatchEnv(message string, data any) map[string]any {
+	return noMatchWithMeta(message, data, nil)
+}
+
+func noMatchWithMeta(message string, data any, meta map[string]any) map[string]any {
 	if data == nil {
 		data = []any{}
 	}
-	return okEnv(data, map[string]any{
+	outMeta := map[string]any{
 		"why":     "no_match",
 		"message": message,
-	})
+	}
+	for k, v := range meta {
+		outMeta[k] = v
+	}
+	return okEnv(data, outMeta)
 }
