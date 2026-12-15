@@ -248,7 +248,7 @@ func inferSourceDomain(name, rawURL, note string) string {
 	switch {
 	case strings.Contains(hay, "erkul") || strings.Contains(hay, "spviewer") || strings.Contains(hay, "改装") || strings.Contains(hay, "配装"):
 		return "loadout"
-	case strings.Contains(hay, "regolith") || strings.Contains(hay, "scminer") || strings.Contains(hay, "采矿") || strings.Contains(hay, "矿"):
+	case strings.Contains(hay, "cryon") || strings.Contains(hay, "scminer") || strings.Contains(hay, "采矿") || strings.Contains(hay, "矿"):
 		return "mining"
 	case strings.Contains(hay, "uex") || strings.Contains(hay, "trade") || strings.Contains(hay, "跑商") || strings.Contains(hay, "贸易"):
 		return "trade"
