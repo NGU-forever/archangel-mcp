@@ -152,10 +152,35 @@ if [[ $PUSH -eq 1 ]]; then
   # GitHub intermittently resets HTTP/2 here; HTTP/1.1 is reliable.
   run git -c http.version=HTTP/1.1 push origin HEAD:refs/heads/main
 
-  say "publishing dsh-bundle/ to gh-pages"
-  split="$(git subtree split --prefix=dsh-bundle HEAD 2>/dev/null | tail -1)"
-  [[ -n "$split" ]] || die "git subtree split produced no commit"
-  run git -c http.version=HTTP/1.1 push origin "$split:refs/heads/gh-pages"
+  say "publishing dsh-bundle/ to gh-pages (preserving /overlay)"
+  if git -c http.version=HTTP/1.1 fetch origin gh-pages --quiet 2>/dev/null; then
+    wt="$(mktemp -d "${TMPDIR:-/tmp}/sc-gh-pages.XXXXXX")"
+    cleanup_wt() {
+      git worktree remove --force "$wt" 2>/dev/null || rm -rf "$wt"
+    }
+    trap cleanup_wt EXIT
+    git worktree add --detach "$wt" origin/gh-pages >/dev/null
+    rsync -a --delete \
+      --exclude='.git' \
+      --exclude='.nojekyll' \
+      --exclude='overlay' \
+      --exclude='.DS_Store' \
+      dsh-bundle/ "$wt/"
+    rm -f "$wt/.DS_Store"
+    git -C "$wt" add -A
+    if git -C "$wt" diff --cached --quiet; then
+      say "gh-pages already up to date"
+    else
+      git -C "$wt" commit -q -m "chore(dsh): publish $VERSION index and workbuddy plugin"
+      run git -c http.version=HTTP/1.1 -C "$wt" push origin HEAD:refs/heads/gh-pages
+    fi
+    cleanup_wt
+    trap - EXIT
+  else
+    split="$(git subtree split --prefix=dsh-bundle HEAD 2>/dev/null | tail -1)"
+    [[ -n "$split" ]] || die "git subtree split produced no commit"
+    run git -c http.version=HTTP/1.1 push origin "$split:refs/heads/gh-pages"
+  fi
 else
   say "skipping push (--no-push)"
 fi
