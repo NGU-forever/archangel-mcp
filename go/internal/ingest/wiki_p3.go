@@ -63,9 +63,9 @@ func discoverRecentPatchTitles(client *http.Client) ([]string, error) {
 	q := url.Values{}
 	q.Set("action", "query")
 	q.Set("list", "search")
-	q.Set("srsearch", `intitle:"Star Citizen Alpha 4."`)
+	q.Set("srsearch", `intitle:"Star Citizen Alpha"`)
 	q.Set("srnamespace", "*")
-	q.Set("srlimit", "30")
+	q.Set("srlimit", "50")
 	q.Set("format", "json")
 	req, err := http.NewRequest(http.MethodGet, wikiAPI+"?"+q.Encode(), nil)
 	if err != nil {
@@ -97,10 +97,10 @@ func discoverRecentPatchTitles(client *http.Client) ([]string, error) {
 	}
 	var cands []patchCandidate
 	for _, s := range payload.Query.Search {
-		if !strings.HasPrefix(s.Title, "Update:Star Citizen Alpha 4.") {
+		if !strings.HasPrefix(s.Title, "Update:Star Citizen Alpha ") {
 			continue
 		}
-		if pc, ok := parsePatchVersion(s.Title); ok {
+		if pc, ok := parsePatchVersion(s.Title); ok && pc.major >= 4 {
 			cands = append(cands, pc)
 		}
 	}

@@ -9,8 +9,9 @@ import (
 func TestParsePatchVersionAndSyncPatchNotesConsolidate(t *testing.T) {
 	v1, ok1 := parsePatchVersion("Update:Star Citizen Alpha 4.10.3")
 	v2, ok2 := parsePatchVersion("Update:Star Citizen Alpha 4.9.0")
-	if !ok1 || !ok2 || v1.minor <= v2.minor || v1.patch != 3 {
-		t.Fatalf("unexpected patch parse: %+v vs %+v", v1, v2)
+	v3, ok3 := parsePatchVersion("Update:Star Citizen Alpha 5.0.0")
+	if !ok1 || !ok2 || !ok3 || v1.minor <= v2.minor || v1.patch != 3 || v3.major != 5 {
+		t.Fatalf("unexpected patch parse: %+v vs %+v vs %+v", v1, v2, v3)
 	}
 
 	dir := t.TempDir()

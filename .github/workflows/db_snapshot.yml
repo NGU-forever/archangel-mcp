@@ -31,6 +31,7 @@ jobs:
       - name: Sync and consolidate knowledge DB
         env:
           UEX_API_TOKEN: ${{ secrets.UEX_API_TOKEN }}
+          SC_SEARCH_UEX_PRUNE_OTHER_VERSIONS: "1"
         run: |
           set -euo pipefail
           mkdir -p config data dist/db

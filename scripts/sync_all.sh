@@ -39,7 +39,7 @@ run ingest sync scw-items
 run ingest sync scw-blueprints
 
 set +e
-run ingest sync uex
+SC_SEARCH_UEX_PRUNE_OTHER_VERSIONS=1 run ingest sync uex
 UEX_EC=$?
 set -e
 if [[ "$UEX_EC" -ne 0 ]]; then
