@@ -1,46 +1,43 @@
-# SC Search 离线增强工厂（v0.2 Module 2）
+# SC Search 离线索引增强工厂
 
-仅在**构建期 / CI**运行，玩家机器不需要 Python。产物幂等写入 `data/sc_knowledge.sqlite`：
+仅在**构建期 / CI**运行，普通玩家机器不需要 Python。产物幂等写入 `data/sc_knowledge.sqlite`：
 
-| 表 | 内容 | Go 运行时用途 |
+| 表 / 字段 | 内容 | Go 运行时用途 |
 | :--- | :--- | :--- |
-| `item_profiles` | 舰载组件 / FPS 武器护甲宽表 | `sc_filter_entities(kind="item")` |
-| `location_directory.ancestry_path/depth` | 四级空间树 | 行星子树卷取 |
-| `alias_phonetics` | 全拼 + 首字母（多音字展开） | 拼音/错字召回 |
+| `location_directory.ancestry_path/depth` | 四级空间拓扑树 | 行星子树卷取与地点层级检索 |
+| `alias_phonetics` | 全拼 + 首字母（多音字展开） | 中文拼音 / 错字模糊召回 |
 | `vocab_embeddings` | 128d int8 子词向量词表 | 纯 Go 查询编码 |
-| `entity_embeddings` | 128d int8 实体向量 | 余弦 Top-K |
+| `entity_embeddings` | 128d int8 实体向量 | 余弦 Top-K 混合召回 |
+| `item_profiles`（补齐/归类） | 辅助归类遗留装备条目（主数据已由 Go `ingest sync scw-items` + `consolidate` 原生物化） | `sc_filter_entities(kind="item")` |
 
-## 安装与运行
+## 运行方式
+
+```bash
+# 在仓库根目录直接运行（零第三方依赖即可回退运行；装 pypinyin 效果更佳）
+PYTHONPATH=tools/offline python3 -m sc_offline.cli enhance-all --db data/sc_knowledge.sqlite
+```
+
+或使用 `uv`：
 
 ```bash
 cd tools/offline
 uv sync                 # 或：uv sync --extra models
-uv run sc-offline enhance-all --db ../../data/sc_knowledge.sqlite \
-  --items items.jsonl --terminals uex_terminals.jsonl
+uv run sc-offline enhance-all --db ../../data/sc_knowledge.sqlite
 ```
 
-没有 `pypinyin` / `numpy` / `onnxruntime` 时会自动使用**确定性纯 Python 回退**（哈希子词向量 + 内置多音字表），
-仍然可以完整跑通并写库；生产环境建议安装 `pypinyin` 与 `--extra models` 以使用真实蒸馏模型。
+没有 `pypinyin` / `numpy` / `onnxruntime` 时会自动使用**确定性纯 Python 回退**（哈希子词向量 + 内置多音字表），仍可完整跑通并写库；CI（[`.github/workflows/db_snapshot.yml`](../../.github/workflows/db_snapshot.yml)）会在 `consolidate` 后自动执行 `enhance-all`。
 
 ## 子命令
 
 ```bash
-uv run sc-offline items     --db DB --input items.jsonl
-uv run sc-offline topology  --db DB --input uex_terminals.jsonl
-uv run sc-offline phonetics --db DB
-uv run sc-offline vectors   --db DB --dim 128 [--model model.onnx]
-uv run sc-offline enhance-all --db DB --items items.jsonl --terminals terminals.jsonl
-uv run sc-offline eval      --bin ../../go/sc-search --db DB \
-  --benchmark ../../eval/v02_benchmark.jsonl --out report.md
-uv run sc-offline eval      --benchmark ../../eval/v02_benchmark.jsonl --dry-run
-uv run sc-offline status    --db DB
+uv run sc-offline topology     --db DB
+uv run sc-offline phonetics    --db DB
+uv run sc-offline vectors      --db DB --dim 128 [--model model.onnx]
+uv run sc-offline enhance-all  --db DB
+uv run sc-offline status       --db DB
 ```
 
-`eval` 通过 `sc-search ask --jsonl` 批量执行 120+ 题，输出各分桶准确率、单轮收敛率、载荷字节/Token、P50/P95/P99 延迟 Markdown 报告。
-
-## 数据契约
-
-严格遵循总纲 **契约 B**：
+## 向量存储契约
 
 ```sql
 alias_phonetics(entity_id, kind, alias_text, pinyin_full, pinyin_abbr)
@@ -53,8 +50,7 @@ entity_embeddings(entity_id, kind, model_id, dim, scale, vec_int8)
 ## 测试
 
 ```bash
-cd tools/offline
-python3 -m unittest discover -s tests -v
+PYTHONPATH=tools/offline python3 -m unittest discover -s tools/offline/tests -v
 ```
 
-测试不依赖任何第三方包，覆盖：SQLite 写入、脏名过滤、拼音多音字、量化向量格式、拓扑树、评测报告。
+测试不依赖任何第三方包，覆盖：SQLite 写入、脏名过滤、拼音多音字、量化向量格式、拓扑树与离线评测工具。

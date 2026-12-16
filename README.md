@@ -1,141 +1,49 @@
-# SC Search — 星际公民本地问答助手
+# SC Search v1.0 — 《星际公民》本地知识库 MCP
 
-在 [豆包](https://www.doubao.com/)（豆包工作）/[WorkBuddy](https://www.workbuddy.cn/)或 Cursor 等支持 MCP 的 AI 客户端里，用**本地数据库**查《星际公民》物价、任务/蓝图、飞船参数和中英俗称。
+在 **Cursor / Claude / Antigravity / WorkBuddy / DeepSeek Harness / 豆包 / Codex** 等支持本地 STDIO MCP 的 AI 客户端中，用**纯本机 SQLite 知识库**查询《星际公民》（Star Citizen）全量数据，并与外部专站协同完成复杂规划。
 
-普通用户：**下载 Release zip 即可，不必安装 Go。** 包内已含可执行文件和知识库。
-若本机已有 Node.js ≥ 18，也可以完全跳过下载与解压，直接用 `npx -y sc-search-mcp`。
+- **零依赖开箱即用**：普通用户直接下载 [Releases (`v1.0.0`)](https://github.com/NGU-forever/archangel-mcp/releases/latest) 解压即用（内置 Go 单二进制与知识库，**无需安装 Go / Python**）；有 Node.js ≥ 18 时亦可直接 `npx -y sc-search-mcp`。
+- **数据不出本机，云端一键更新**：查询全程纯本地只读；后续版本（含 **Alpha 5.0**）只需一条 `sc-search update --all` 即可原子拉取最新知识库与每日物价热补丁，绝不覆盖你的个人黑话、笔记与私有网站列表。
 
 ---
 
-## 使用教程（推荐）
+## v1.0 核心能力一览
 
-### 1. 下载对应系统的包
+### 1. 完整 MCP 三能力（Tools + Resources + Prompts）
 
-打开 [Releases](https://github.com/NGU-forever/archangel-mcp/releases)，按电脑选择 zip：
+| 能力面 | 名称 | 作用 |
+| :--- | :--- | :--- |
+| **Tools（6 个默认正交只读）** | `sc_mechanics` | 检索 8 张游戏机制因果图卡片（含问题扩写指引、挖矿 RS 信号表）+ 命中私有 `TIPS.md` + 外部专站导航 |
+| | `sc_entity_facts` | 单实体高内聚点查（基础参数、舰船挂载点 `hardpoints_json`、买价/日租价、精炼站加成、英文标准名、覆盖度回执） |
+| | `sc_filter_entities` | 多条件筛选舰船 / 3,600+ 舰船组件与单兵装备 / 任务 / 蓝图 / 地点 |
+| | `sc_best_prices` | 大宗商品最高卖价 / 最低买价 / 终端货架 / 利润测算（自动叠加热补丁） |
+| | `sc_query_relations` | 关系图谱正反查（蓝图原料 / 任务掉落 / 精炼站产率加成 / 地点四级层级树） |
+| | `sc_operator` | 确定性重计算（`compare` 多实体对比 / `trade_plan` 跑商路线 / `blueprint_chain` 蓝图全链） |
+| **Resources（只读挂载）** | `sc://meta/status`、`sc://mechanics/index`、`sc://mechanics/{topic}`、`sc://patch-notes/latest`、`sc://patch-notes/{version}`、`sc://memory/tips`、`sc://memory/sources` | 在支持 `@` 资源挂载的客户端中零轮次挂入库状态、机制卡片、最新 Patch Notes 与私有笔记 |
+| **Prompts（快捷工作流）** | `ship_loadout`、`mining_plan`、`ship_buy_advisor`、`trade_route`、`patch_brief` | 客户端原生斜杠入口，内嵌因果卡一步触发配装、挖矿、买船、跑商与版本速览 |
 
-| 你的系统 | 下载文件名大致为 |
-| :--- | :--- |
-| Windows 64 位（主流） | `sc-search-*-win64.zip` |
-| Apple Silicon Mac（M 系列） | `sc-search-*-mac64.zip` |
-| Intel Mac | `sc-search-*-mac-intel.zip` |
-| Windows ARM64 | `sc-search-*-win-arm64.zip` |
-| Linux x86_64 | `sc-search-*-linux-x64.zip` |
-| Linux ARM64 | `sc-search-*-linux-arm64.zip` |
+> 如需让 AI 对话直接写入个人黑话、笔记或私有网站，可用 `--tools=memory` 或环境变量 `SC_MCP_TOOLS=memory`（或 `SC_MCP_ENABLE_REMEMBER=1`）开启第 7 个可选工具 `sc_remember(kind="alias|tip|source")`。
 
-不确定 Mac 芯片：左上角苹果菜单 →「关于本机」；芯片含 “Apple” 选 `mac64`，否则选 `mac-intel`。
+### 2. 本地知识库覆盖范围（`data/sc_knowledge.sqlite`）
 
-### 2. 解压
+| 领域 | 收录规模 | 典型可问问题 |
+| :--- | :--- | :--- |
+| **舰船与挂载点** | 366 艘舰船（285 艘含结构化 `hardpoints_json`）+ 买船价 + 339 条日租价 | 「弯刀黑挂点规格是什么？」「300 万预算买什么船或先租什么？」 |
+| **舰船组件与 FPS 装备** | **3,609 项**（护盾/量子引擎/发电/冷却/舰炮/导弹/采矿头/模组/枪械/护甲），其中 **1,348 项**含游戏内店铺买价 | 「S2 A 级军用护盾有哪些、FR-76 在哪买？」「Prospector 配什么采矿头和模组？」 |
+| **跑商与精炼经济** | **13,003 条** UEX 报价 + 215 条精炼站产率加成 + 9 种精炼方式对比 | 「黄金现在在哪卖最贵？」「Quantanium 去哪家精炼站加成最高？」 |
+| **任务、蓝图与地点** | SCMDB 全量任务/声望/蓝图掉落池 + 四级地点拓扑树 | 「红风 Junior 能接什么任务？」「某蓝图需要什么材料、哪个任务掉？」 |
+| **版本更新与 4.x 玩法** | 最新 8 篇 Alpha Patch Notes + 25 篇 4.x 核心词条（Pyro / 争夺区 / 行政机库 / 制造 / 工程等） | 「最新这版本改了什么？」「Pyro 争夺区怎么进？」 |
+| **中英俗称与混合检索** | 汉化组 `global.ini` + 民间黑话 + 100% 拼音索引 + 128d 语义向量 | 「大白鲨是哪艘船？」「卡拉克和毛虫对比」 |
 
-解压到任意目录，例如 `~/Apps/sc-search-0.1.7-mac64/`。
-解压后应能看到：
+> **诚实边界（`meta.coverage`）**：本地查不到的实时 DPS 模拟、实时矿脉热图或最新官方动态，工具会显式返回 `partial` / `snapshot_stale` / `missing` 与英文标准名，并结合你的私有 `SOURCES.md` 与公共导航引导去对应外站核对，绝不编造数值。
 
-```text
-go/sc-search          # Windows 为 go/sc-search.exe
-data/sc_knowledge.sqlite
-scripts/setup_mcp.sh  # Windows 为 setup_mcp.ps1
-AGENTS.md
-README.md
-```
+---
 
-**不要删 `data/sc_knowledge.sqlite`**——问答数据都在这里。
+## 快速安装与接入
 
-### 3. 接到 AI 客户端
+### 方式 1：npx 零配置（推荐，需 Node.js ≥ 18）
 
-#### 方式 A：有 Cursor / Claude Code 等 Agent（最省事）
-
-1. 用客户端 **打开解压后的整个文件夹**（不要只开某个子文件）。例如：在客户端中的项目/分组/工作空间等，新建项目/分组/工作空间，并选择 `~/Apps/sc-search-0.1.7-mac64/`。
-2. 对新对话发送：
-
-```text
-初始化
-```
-
-3. Agent 运行 `setup_mcp`，生成 [`config/mcp_config.json`](config/mcp_config.example.json)（本机绝对路径 + 各客户端 hints），并按**当前** AI 客户端自行写入/展示 MCP；**不会编译、不会重写数据库**。
-4. 按提示 **重载 MCP** 或新开对话，即可提问。
-
-#### 方式 B：手动脚本（无 Agent 时）
-
-macOS / Linux：
-
-```bash
-cd /解压后的目录
-chmod +x scripts/*.sh
-./scripts/setup_mcp.sh
-```
-
-Windows PowerShell：
-
-```powershell
-cd X:\解压后的目录
-.\scripts\setup_mcp.ps1
-```
-
-然后在客户端重载 MCP。
-
-#### 方式 C：豆包工作（自定义连接器）
-
-1. 先完成上面的脚本，或自己记下两个绝对路径：
-   - 命令：`…/go/sc-search`（Windows：`…\go\sc-search.exe`）
-   - 数据库：`…/data/sc_knowledge.sqlite`
-2. 豆包 → **技能 · 连接器 · 伙伴** → **新建自定义连接器**（选**本地电脑**，不要选云电脑）：
-
-| 字段 | 填写 |
-| :--- | :--- |
-| 服务器名称 | `sc-search` |
-| 传输类型 | **STDIO** |
-| 命令 | `go/sc-search` 的**绝对路径** |
-| 参数 | `mcp` |
-| 环境变量 | `SC_SEARCH_DB` = `data/sc_knowledge.sqlite` 的**绝对路径** |
-
-3. 检查并启用 `sc-search` 连接器
-4. 在分组中新开对话，开始提问。
-
-#### 方式 D：WorkBuddy（插件市场，推荐）
-
-WorkBuddy 不用手填 MCP 配置，装插件即可。但插件只负责「接线」，**二进制和数据库仍用上面解压出来的那套**，不随插件分发。
-
-1. **备好运行时**：把 `go/sc-search` 放进 `PATH`（Windows 为 `go\sc-search.exe`）；`data/sc_knowledge.sqlite` 留在解压目录里。插件的启动命令固定为 `sc-search`，不支持用环境变量指定二进制路径，所以必须能通过 `PATH` 找到。
-2. WorkBuddy → 左侧 **插件** → 点 **+** → 填市场地址：
-
-   ```
-   https://ngu-forever.github.io/archangel-mcp/workbuddy/
-   ```
-
-3. 在列表里找到 **星际公民资料检索**，点击安装。
-4. 首次连接会弹出表单，`知识库快照路径` 填：
-
-   ```
-   …/data/sc_knowledge.sqlite 的绝对路径
-   ```
-
-   留空则由 `sc-search` 按自身目录自动探测——Release 布局（`go/sc-search` + `data/sc_knowledge.sqlite`）可直接识别。
-5. **重载 MCP / 新开对话**，即可提问。
-
-> **注意**：本机若已用 `.mcp.json` 或 `~/.workbuddy/mcp.json` 手动配过 `sc-search`，先移除那些条目；同名服务会让插件加载失败。
-
-#### 方式 E：DeepSeek Harness（插件市场，推荐）
-
-DeepSeek Harness（DSH）也只装插件即可。插件同样只负责「接线」，**二进制和数据库仍用上面解压出来的那套**。
-
-1. **备好运行时**：把 `go/sc-search` 放进 `PATH`（例如在 `~/.local/bin` 放一个软链或包装脚本），`data/sc_knowledge.sqlite` 留在解压目录——二进制会按自身目录自动探测，Release 布局可直接识别。也支持用环境变量覆盖：`SC_SEARCH_BIN`（二进制绝对路径）、`SC_SEARCH_DB`（快照绝对路径）。
-2. **打开插件市场**：DSH → 左侧 **Plugins（插件）** → 在实验插件里启用 **Custom plugin indexes（自定义插件索引）**，Plugins 页会出现 **Discover（发现）** 标签。
-3. **添加插件源**：**Discover（发现）** → **Add index source（添加插件源）**，粘贴：
-
-   ```
-   https://ngu-forever.github.io/archangel-mcp/index.json
-   ```
-
-4. **安装**：在列表里找到 **星际公民资料检索** → **Install（安装）**。确认框里的来源应为 Git 仓库 `NGU-forever/archangel-mcp`、目录 `dsh-bundle/sc-search-mcp`。
-5. **重载 / 新开对话**，工具以 `mcp__sc-search__<tool>` 出现。
-
-> 从源码使用的可以直接装本地目录，不必经市场：**Plugins → Add plugin（添加插件）** 选仓库里的 `dsh-bundle/sc-search-mcp`。
-
-> **注意**：同上，本机若已用 `.mcp.json` 手动配过 `sc-search`，先移除那条——同名服务会让插件加载失败。
-
-#### 方式 F：npx 零配置（Node.js ≥ 18）
-
-不用下载 zip、不用配 `PATH`、不用填 SQLite 路径。首次启动会自动拉取当前平台运行时并校验 SHA256，
-之后直接复用缓存：
+无需下载 zip、无需配 `PATH`、无需手填路径。首次启动自动拉取当前平台运行时并校验 SHA256：
 
 ```json
 {
@@ -148,146 +56,97 @@ DeepSeek Harness（DSH）也只装插件即可。插件同样只负责「接线�
 }
 ```
 
-- 国内镜像：设 `SC_SEARCH_RELEASE_BASE=https://你的镜像/releases/v{version}`（目录需含 `SHA256SUMS.txt` 与平台 zip）。
-- 已解压过 Release：在其目录执行一次 `./go/sc-search install`，写好的全局配置会被 npx 直接复用。
-- 细节与排错：[`packages/sc-search-mcp/README.md`](packages/sc-search-mcp/README.md)。
+- 国内镜像：设置 `SC_SEARCH_RELEASE_BASE=https://你的镜像/releases/v{version}`。
+- 细节与排错见 [`packages/sc-search-mcp/README.md`](packages/sc-search-mcp/README.md)。
 
-### 4. 本机自检（可选）
+### 方式 2：下载 Release 压缩包（免 Go / 免 Node）
 
-拿到可执行文件后（Release 解压或源码构建均可）：
+1. 打开 [Releases](https://github.com/NGU-forever/archangel-mcp/releases/latest)，按系统下载对应包：
+   - Windows 64 位：`sc-search-*-win64.zip`（ARM64 选 `win-arm64.zip`）
+   - Apple Silicon Mac（M 系列）：`sc-search-*-mac64.zip`（Intel Mac 选 `mac-intel.zip`）
+   - Linux：`sc-search-*-linux-x64.zip` / `sc-search-*-linux-arm64.zip`
+2. 解压到任意目录（例如 `~/Apps/sc-search-1.0.0-mac64/`），确认包含 `go/sc-search`（Windows 为 `go/sc-search.exe`）与 `data/sc_knowledge.sqlite`。
+3. 接入 AI 客户端（任选一种）：
+   - **Cursor / Claude Code / Antigravity 等 Agent**：打开解压目录，直接发送 **`初始化`**，Agent 会自动运行 `setup_mcp` 并按当前宿主写入绝对路径配置。
+   - **手动脚本**：macOS / Linux 运行 `./scripts/setup_mcp.sh`；Windows 运行 `.\scripts\setup_mcp.ps1`，随后在客户端重载 MCP。
+   - **豆包工作（本地自定义连接器）**：传输类型选 **STDIO**，命令填 `go/sc-search` 绝对路径，参数填 `mcp`，环境变量填 `SC_SEARCH_DB` = `data/sc_knowledge.sqlite` 绝对路径。
 
-```bash
-# 写全局配置 ~/.config/sc-search/config.json（Windows 为 %APPDATA%\sc-search\config.json）
-./go/sc-search install
+### 方式 3：插件市场一键接入（WorkBuddy / DeepSeek Harness）
 
-# 五项体检：二进制/配置、知识库、数据新鲜度与 overlay、私有记忆、宿主同名冲突
-./go/sc-search doctor
-./go/sc-search doctor --json
-```
+插件只负责「接线」，请先按方式 2 解压 Release 包并把 `go/sc-search` 加入 `PATH`（或运行一次 `./go/sc-search install` 注册 `~/.local/bin/sc-search`）：
 
-### 5. 可以怎么问（MCP 三能力：Tools + Resources + Prompts）
+- **WorkBuddy**：左侧 **插件 → +**，添加市场地址 `https://ngu-forever.github.io/archangel-mcp/workbuddy/`，安装 **星际公民资料检索**。
+- **DeepSeek Harness（DSH）**：启用自定义插件索引后，在 **Discover → Add index source** 填入 `https://ngu-forever.github.io/archangel-mcp/index.json`，安装 **星际公民资料检索**（详见 [`dsh-bundle/sc-search-mcp/README.md`](dsh-bundle/sc-search-mcp/README.md)）。
 
-直接用自然语言即可，例如：
+> **注意**：若本机已通过 `.mcp.json` 手动配置过同名 `sc-search`，装插件前请先移除手动条目，避免重名冲突。
 
-- 「黄金在哪卖贵？」
-- 「弯刀黑配一套 PvE 护盾和武器，在哪买、大概花多少钱？」
-- 「我现在想挖高质量的矿，在哪挖、去哪精炼加成高？」
-- 「300 万预算买什么船合适，或者先租什么过渡？」
-- 「最新这版本改了什么？」
+---
 
-MCP 默认暴露 **6 个正交只读工具**（详见 [AGENTS.md](AGENTS.md)）+ **MCP 原生 Resources 与 Prompts**：
+## 日常维护：云端更新、自检与私有记忆
 
-| 能力 | 名称 | 用途 |
-| :--- | :--- | :--- |
-| **Tools（6 个默认只读）** | `sc_mechanics` | 检索 8 张游戏机制因果图卡片（含问题扩写与 RS 信号速查）+ 命中私有 `TIPS.md` + 外站导航 |
-| | `sc_entity_facts` | 单实体点查（参数 / 舰船挂载点 `hardpoints_json` / 买卖与日租价 / 精炼站加成 / 英文标准名） |
-| | `sc_filter_entities` | 多条件筛船 / 组件与装备（3,600+）/ 任务 / 蓝图 / 地点 |
-| | `sc_best_prices` | 最高卖价 / 最低买价 / 终端货架 / 利润测算（自动叠加热补丁） |
-| | `sc_query_relations` | 关系图谱正反查（蓝图原料 / 任务掉落 / 精炼站加成 / 地点层级树） |
-| | `sc_operator` | 确定性重计算（`compare` 多实体对比 / `trade_plan` 跑商 / `blueprint_chain` 蓝图全链） |
-| **Resources（只读挂载）** | `sc://meta/status`、`sc://mechanics/{topic}`、`sc://patch-notes/latest`、`sc://memory/tips`、`sc://memory/sources` | 在支持 `@` 资源挂载的客户端中零轮次挂入机制卡片、最新 Patch Notes、库状态与私有笔记 |
-| **Prompts（快捷工作流）** | `ship_loadout`、`mining_plan`、`ship_buy_advisor`、`trade_route`、`patch_brief` | 客户端原生斜杠入口，内嵌因果卡一步触发完整配装/挖矿/买船/跑商/版本速览 |
-
-> 需要让对话宿主直接写回个人黑话/笔记/宝藏网站时，可用 `--tools=memory` 或 `SC_MCP_TOOLS=memory`（或 `SC_MCP_ENABLE_REMEMBER=1`）额外开启 `sc_remember(kind="alias|tip|source")`。
-
-### 6. 云端一键更新与大版本同步（含 5.0 自动适配）
-
-**推荐（免 Token、免重跑同步）**：直接从 GitHub Releases 拉取预打包的全量数据库快照与每日物价热补丁：
+### 1. 云端一键更新（免 Token，适配 5.0 大版本）
 
 ```bash
-./go/sc-search update            # 拉取 24 小时 UEX 物价热补丁（overlay）
+./go/sc-search update            # 拉取每日 UEX 物价热补丁（overlay）
 ./go/sc-search update --db       # 从 GitHub Releases (data-latest) 原子更新全量知识库
 ./go/sc-search update --all      # 同时更新全量知识库与物价热补丁
 ```
 
-- `update` 会校验 `SHA256` 与 Gzip 完整性后原子替换，**绝不覆盖**本机私有记忆（`~/.config/sc-search/`）。
-- **手动全量同步（开发者/自建库）**：如需自行拉取全部上游源（`scmdb` / `scw` 含舰船挂载点 / `scw-items` 全量组件 / `scw-blueprints` / `uex` 含租船、组件店铺价与精炼加成 / `wiki` 含 4.x 玩法词条 / `patch-notes` 近期更新摘要 / `localization` / `aliases`），运行：
+### 2. 本机安装与五项体检
 
 ```bash
-cp config/.env.example config/.env   # 可选：填入 UEX_API_TOKEN 以同步实时物价
-./scripts/sync_all.sh                # Windows: .\scripts\sync_all.ps1
+./go/sc-search install           # 写全局配置 ~/.config/sc-search/config.json 与用户级入口
+./go/sc-search doctor            # 检查二进制、知识库、数据新鲜度、私有记忆、宿主重名冲突
+./go/sc-search version           # 查看当前版本
 ```
 
-### 7. 私有记忆（黑话 / 笔记 / 宝藏网站）
+### 3. 私有记忆（热加载，升级不覆盖）
 
 ```bash
 ./go/sc-search remember alias 大北极星 "Anvil Carrack" --kind ship
-./go/sc-search remember tip "18 区卖黄金" "TDD 比 Checkmate 收购价高"
+./go/sc-search remember tip "18 区卖黄金" "TDD 收购价通常高于 Checkmate"
 ./go/sc-search remember source "Erkul" "https://www.erkul.games" --domain loadout --note "配装与 DPS 模拟"
 ```
 
-- 所有私有记忆存于本机 `~/.config/sc-search/`（`user_aliases.json` / `TIPS.md` / `SOURCES.md`），`mtime` 热加载、优先级高于公共库，**不会**进入 Release zip，也**不会被** `update --db` 覆盖。
+私有记忆保存在本机 `~/.config/sc-search/`（`user_aliases.json`、`TIPS.md`、`SOURCES.md`），修改即时生效，优先级高于公共库，**不会被 `update --db` 覆盖，也不会打入 Release 包**。
 
 ---
 
-## 你需要准备什么
+## 开发者：源码构建与自建库
 
-| 项目 | 说明 |
-| :--- | :--- |
-| 电脑 | macOS / Windows / Linux |
-| Go | **普通用户不需要**；仅从源码开发时要 1.22+ |
-| AI 客户端 | WorkBuddy（**装插件**，见方式 D）/ DeepSeek Harness（**装插件**，见方式 E）/ 豆包 / Cursor / Claude / ChatGPT·Codex / Kimi / ZCode / Antigravity 等支持本地 STDIO MCP 的客户端（见 `config/mcp_config.example.json` 的 `client_hints`） |
-| UEX（可选） | 包内已有物价快照；要自己刷实时价再配 Token |
-
----
-
-## 开发者：从源码构建
-
-克隆本仓库后，在项目根目录：
+需要 Go 1.22+（纯 Go，免 CGO）：
 
 ```bash
 cd go && go build -o sc-search ./cmd/sc-search && cd ..
-cp config/.env.example config/.env   # 可选：填 UEX_API_TOKEN
+cp config/.env.example config/.env   # 可选：填入 UEX_API_TOKEN 以同步实时物价
 chmod +x scripts/*.sh
-./scripts/sync_all.sh
+./scripts/sync_all.sh                # Windows: .\scripts\sync_all.ps1
 ./scripts/setup_mcp.sh
 ```
 
-对 Agent 说「初始化」亦可（开发树会走构建 + 同步）。
+`sync_all` 会依次拉取 `scmdb`、`scw`（含挂载点）、`scw-items`（21 类全量组件）、`scw-blueprints`、`uex`（商品/买船/租船/组件商店价/精炼加成）、`wiki`（舰船与 4.x 词条）、`patch-notes`、`localization`、`aliases`，并执行 `ingest consolidate --report` 物化所有宽表。
 
----
+### 关键文档与测试
 
-## 现在能查什么 / 还不能指望什么
-
-**本地库比较擅长：** 跑商价、飞船 aUEC 购点（UEX）、任务/蓝图（SCMDB）、飞船参数（SCW）、Wiki 摘要、汉化组译名、民间俗称。
-
-**仍建议开网页确认：** Erkul 配装/DPS、采矿计算、Spectrum、需登录官方内容。
+- Agent 入口与工具契约：[`AGENTS.md`](AGENTS.md)
+- v1.0 架构与设计文档索引：[`docs/README.md`](docs/README.md)
+- Go 运行时与命令参考：[`go/README.md`](go/README.md)
+- 公共外部站点清单：[`SOURCES.md`](SOURCES.md)
+- 离线向量/拼音增强工厂：[`tools/offline/README.md`](tools/offline/README.md)
+- 跑全量测试：
+  ```bash
+  cd go && gofmt -l . && go vet ./... && go test -race -count=1 ./...
+  SIZE_RATCHET=1 ./scripts/size_report.sh
+  PYTHONPATH=tools/offline python3 -m unittest discover -s tools/offline/tests
+  ```
 
 ---
 
 ## 常见问题
 
-**Q：一定要装 Go 吗？**  
-不要。下 Release → 解压 → `setup_mcp` / 「初始化」即可。
-
-**Q：zip 里有数据库吗？**  
-有。`data/sc_knowledge.sqlite` 已打进包，解压就能查。
-
-**Q：MCP 里看不到 sc-search？**
-
-- **WorkBuddy 插件用户**：确认 `go/sc-search` 在 `PATH`（插件启动命令固定为 `sc-search`，不能用 `SC_SEARCH_BIN` 改）、连接表单里填了 `SC_SEARCH_DB`，并且本机没有残留的手动 `sc-search` 配置；然后重载 MCP / 新开对话。
-- **DSH 插件用户**：确认 `sc-search` 在 `PATH`（或设了 `SC_SEARCH_BIN`）、`data/sc_knowledge.sqlite` 存在；插件行显示已启用但工具没出现，一般是二进制没找到——补齐后新开对话即可。
-- **其他客户端**：确认命令是 `go/sc-search` 的绝对路径、参数为 `mcp`，并重载连接器。自检：`./scripts/run_mcp.sh`。
-
-**Q：没有 UEX Token 能用吗？**  
-能。Release 快照已可用；刷新实时价时再配 Token。
-
-**Q：查询结果是空的？**  
-`./go/sc-search ingest status` 看库是否正常。开发树空库需先 `sync_all`。
-
-**Q：我想加俗称？**  
-编辑 `data/seed_aliases.json`，再 `./go/sc-search ingest sync aliases`。或直接告诉 Agent「添加俗称」。
-
----
-
-## 给开发者 / Agent
-
-- Agent 入口：[`AGENTS.md`](AGENTS.md)
-- 问答编排：[`ORCHESTRATION.md`](ORCHESTRATION.md)
-- Go 状态机编排设计：[`docs/state_machine_orchestration_design.md`](docs/state_machine_orchestration_design.md)
-- Go 说明：[`go/README.md`](go/README.md)
-- 站点清单：[`SOURCES.md`](SOURCES.md)
-- 测试：`cd go && go test -race -count=1 ./...` / `cd packages/sc-search-mcp && npm test`
+- **一定要装 Go 吗？** 不需要，下载 Release zip 或使用 `npx -y sc-search-mcp` 即可。
+- **没有 UEX Token 能用吗？** 能。Release 包与 `sc-search update --all` 均内置完整快照与每日物价热补丁，只有自己跑 `sync uex` 时才需要 Token。
+- **客户端里看不到工具？** 运行 `./go/sc-search doctor` 检查二进制路径、数据库路径与重名配置，修复后**重载 MCP 或重启客户端**。
 
 ---
 
@@ -295,9 +154,9 @@ chmod +x scripts/*.sh
 
 本仓库**代码与自有文档**以 [MIT License](LICENSE) 发布。
 
-| 来源 | 用途 | 许可要点 |
+| 数据来源 | 用途 | 许可要点 |
 | :--- | :--- | :--- |
 | [汉化组 global.ini](https://citizenwiki.cn/Localization) | `sync localization` 标准中文译名 | **CC BY-NC-SA 4.0**，仅个人非商用 |
-| UEX / SCMDB / Star Citizen Wiki 等 | 物价、任务、飞船参数、摘要 | 以各站点条款为准 |
+| UEX / SCMDB / Star Citizen Wiki 等 | 物价、任务、舰船/组件参数、Patch Notes | 以各站点条款为准 |
 
 本项目与 Cloud Imperium Games / RSI 无官方关联；数据来自社区站点，仅供个人学习与游戏辅助。
