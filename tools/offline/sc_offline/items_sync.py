@@ -259,9 +259,15 @@ def reclassify_equipment_commodities(conn: sqlite3.Connection) -> dict[str, int]
         if not item_type:
             continue
         entity_id = int(row["id"])
+        key = db.normalize_key(name)
+        if conn.execute(
+            "SELECT 1 FROM entities WHERE kind = 'item' AND canonical_key = ? LIMIT 1",
+            (key,),
+        ).fetchone():
+            continue
         conn.execute(
             "UPDATE entities SET kind = 'item', canonical_key = ? WHERE id = ?",
-            (db.normalize_key(name), entity_id),
+            (key, entity_id),
         )
         upsert_item_profile(
             conn,

@@ -141,6 +141,15 @@ func SyncWikiLive(conn *sql.DB, shipNames []string, client *http.Client, delay t
 			nameToEntity[cand] = r.id
 		}
 	}
+	if shipNames == nil {
+		for _, t := range wikiGameplay4xTitles {
+			if _, ok := seen[t]; ok {
+				continue
+			}
+			seen[t] = struct{}{}
+			titles = append(titles, t)
+		}
+	}
 
 	if client == nil {
 		client = &http.Client{Timeout: 60 * time.Second}

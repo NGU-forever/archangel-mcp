@@ -149,6 +149,9 @@ func ApplyScwVehicles(conn DBTX, vehicles []map[string]any, runID int64, gameVer
 				_ = UpsertFact(conn, entityID, massKey, scwAPISource, gameVersion, &run, "", n, "kg")
 			}
 		}
+		if hp := summarizeVehiclePorts(v["ports"]); hp != "" {
+			_ = UpsertFact(conn, entityID, "hardpoints_json", scwAPISource, gameVersion, &run, hp, nil, "")
+		}
 		count++
 	}
 	return count, nil
@@ -255,7 +258,11 @@ func scwPaginate(client *http.Client, path string, pageSize int, delay time.Dura
 		q := url.Values{}
 		q.Set("page[size]", strconv.Itoa(pageSize))
 		q.Set("page[number]", strconv.Itoa(page))
-		req, err := http.NewRequest(http.MethodGet, scwBase+path+"?"+q.Encode(), nil)
+		sep := "?"
+		if strings.Contains(path, "?") {
+			sep = "&"
+		}
+		req, err := http.NewRequest(http.MethodGet, scwBase+path+sep+q.Encode(), nil)
 		if err != nil {
 			return nil, err
 		}
@@ -313,7 +320,7 @@ func SyncScwVehicles(conn *sql.DB, vehicles []map[string]any) (int, error) {
 	}
 	var fetchErr error
 	if vehicles == nil {
-		vehicles, fetchErr = scwPaginate(nil, "/api/vehicles", 50, 50*time.Millisecond)
+		vehicles, fetchErr = scwPaginate(nil, "/api/vehicles?include=ports", 50, 50*time.Millisecond)
 		if fetchErr != nil {
 			_ = FinishRun(conn, runID, "failed", nil, fetchErr.Error(), "")
 			return 0, fetchErr

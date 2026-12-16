@@ -26,10 +26,22 @@ func ApplyUex(conn DBTX, runID int64, p UexPayload) (int, error) {
 	if err != nil {
 		return n + n2, err
 	}
-	if err := pruneUexPrices(conn, runID, gv); err != nil {
-		return n + n2, err
+	n3, err := applyUexVehicleRentals(conn, runID, gv, p.Terminals, p.Vehicles, p.VehicleRentals)
+	if err != nil {
+		return n + n2 + n3, err
 	}
-	return n + n2, nil
+	n4, err := applyUexItemPrices(conn, runID, gv, p.Terminals, p.ItemPrices)
+	if err != nil {
+		return n + n2 + n3 + n4, err
+	}
+	n5, err := applyUexRefineries(conn, runID, gv, p.Terminals, p.RefineryYields, p.RefineryMethods)
+	if err != nil {
+		return n + n2 + n3 + n4 + n5, err
+	}
+	if err := pruneUexPrices(conn, runID, gv); err != nil {
+		return n + n2 + n3 + n4 + n5, err
+	}
+	return n + n2 + n3 + n4 + n5, nil
 }
 
 // pruneUexPrices makes the successful UEX run the authoritative price snapshot:

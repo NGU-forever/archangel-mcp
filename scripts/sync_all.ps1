@@ -1,4 +1,4 @@
-# 一键初始化并同步 SC Search 本地知识库（Go / Windows）
+﻿# 一键初始化并同步 SC Search 本地知识库（Go / Windows）
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 Set-Location $Root
@@ -42,15 +42,18 @@ Invoke-Ingest ingest init
 # blueprint anchors before uex prices attach to them.
 Invoke-Ingest ingest sync scmdb live
 Invoke-Ingest ingest sync scw
+Invoke-Ingest ingest sync scw-items
 Invoke-Ingest ingest sync scw-blueprints
 
 try {
+  $env:SC_SEARCH_UEX_PRUNE_OTHER_VERSIONS = "1"
   Invoke-Ingest ingest sync uex
 } catch {
   Write-Host "（跳过）uex 同步失败——若只需任务/飞船/中文，可忽略；查物价请配置 UEX_API_TOKEN"
 }
 
 Invoke-Ingest ingest sync wiki
+Invoke-Ingest ingest sync patch-notes
 
 try {
   Invoke-Ingest ingest sync localization

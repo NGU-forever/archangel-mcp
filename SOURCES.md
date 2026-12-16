@@ -12,9 +12,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | **Erkul Browse（社区改装）** | `https://erkul.games/browse` | 玩家发布的飞船改装方案列表；**loadout 社区主源**，Calculator 交互页另开 | 2026-11-26 | 用户指定：改装优先 Browse；Reddit 可作补充但须最新贴 |
 | **Reddit r/starcitizen（改装补充）** | `https://www.reddit.com/r/starcitizen` | 船/组件改装讨论补充源 | 2026-11-26 | 用户指定：可用，但必须用**最新**帖/评论，过期版本方案勿当现行 |
-| **豆包 / 豆包工作** | `https://www.doubao.com/` · [自定义连接器文档](https://www.doubao.com/work/docs/zh-cn/articles/705018132598-plugins) | 推荐 MCP 宿主：桌面端 STDIO 自定义连接器接入本仓库 `sc-search` | 2026-11-23 | 用户指定：开源 README 以豆包为默认 AI 客户端 |
 | **SCMDB** | `https://scmdb.net` | 制造/蓝图（Blueprint）数据库、配方材料明细、目标原料刷取指南（Target Farming） | 2026-11-17 | 用户分享：工业制造与蓝图核心工具站 |
-| **Regolith** | `https://regolith.rocks` | 采矿综合数据平台、激光头与模块破矿阻力/不稳定度计算、精炼方案产出模拟 | 2026-11-17 | 用户分享：采矿配装与破矿核心计算站 |
 | **RedMonster Gaming** | `https://redmonstergaming.com` | 权威采矿速查表（Mining Cheat Sheets）、矿物折射率图谱、精炼批次记账模板 | 2026-11-17 | 用户分享：矿工速查图谱与参考手册 |
 | **SCMINER** | `https://scminer.rocks` | 勘探者与鼹鼠采矿助手、精炼订单到期追踪器、雷达 RS 扫描信号反查矿种 | 2026-11-17 | 用户分享：精炼批次管理与扫描反查 |
 | **Cryon Rocks (Motherlode)** | `https://cryon.rocks` | 矿脉雷达信号（RS Signature）解密、深空小行星与地表矿床分布算法分析 | 2026-11-17 | 用户分享：矿床特征与信号破译工具 |

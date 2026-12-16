@@ -3,7 +3,6 @@ package query_test
 import (
 	"database/sql"
 	"path/filepath"
-	"strings"
 	"testing"
 
 	"github.com/frankxiong/sc-search/internal/ingest"
@@ -39,7 +38,6 @@ func staleTestDB(t *testing.T, uexVersion string) *sql.DB {
 	if err := ingest.InitDB(conn); err != nil {
 		t.Fatal(err)
 	}
-	// Live reference comes from the latest ok scmdb run.
 	if _, err := conn.Exec(`
 		INSERT INTO ingest_runs (source, game_version, started_at, finished_at, status, row_count)
 		VALUES ('scmdb', '4.10.3-live.1', '2026-01-01T00:00:00Z', '2026-01-01T00:01:00Z', 'ok', 1)
@@ -58,44 +56,26 @@ func staleTestDB(t *testing.T, uexVersion string) *sql.DB {
 	return conn
 }
 
-func TestPriceAnswerStaleSnapshotNeverCurrentBest(t *testing.T) {
+func TestPriceStaleSnapshotFlagged(t *testing.T) {
 	conn := staleTestDB(t, "3.24.2")
-	ans, err := query.AnswerQuestion(conn, "Quantanium 在哪卖", "brief", "")
+	rows, err := query.BestPrices(conn, "Quantanium", "sell", "", 10)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if ans["intent"] != "prices" {
-		t.Fatalf("intent=%v", ans["intent"])
-	}
-	draft, _ := ans["answer_draft"].(string)
-	if !strings.Contains(draft, "落后 Live") || !strings.Contains(draft, "非当前 Live 报价") {
-		t.Fatalf("stale draft must warn about lagging snapshot: %s", draft)
-	}
-	if strings.Contains(draft, "当前最佳") || strings.Contains(draft, "现行") {
-		t.Fatalf("stale draft must not claim current best: %s", draft)
-	}
-	if !strings.Contains(draft, "快照中较优") {
-		t.Fatalf("stale draft should say snapshot-best: %s", draft)
-	}
-	ev, _ := ans["evidence"].(map[string]any)
-	meta, _ := ev["meta"].(map[string]any)
+	meta := query.AttachFreshness(conn, query.MetaFromRows(rows))
 	if meta["stale"] != true {
-		t.Fatalf("evidence.meta.stale must be true: %#v", meta)
+		t.Fatalf("meta.stale must be true: %#v", meta)
 	}
 }
 
-func TestPriceAnswerFreshSnapshotNotMarkedStale(t *testing.T) {
+func TestPriceFreshSnapshotNotMarkedStale(t *testing.T) {
 	conn := staleTestDB(t, "4.10.3")
-	ans, err := query.AnswerQuestion(conn, "Quantanium 在哪卖", "brief", "")
+	rows, err := query.BestPrices(conn, "Quantanium", "sell", "", 10)
 	if err != nil {
 		t.Fatal(err)
 	}
-	draft, _ := ans["answer_draft"].(string)
-	if strings.Contains(draft, "落后 Live") {
-		t.Fatalf("fresh snapshot must not be flagged: %s", draft)
-	}
-	ev, _ := ans["evidence"].(map[string]any)
-	if meta, ok := ev["meta"].(map[string]any); ok && meta["stale"] == true {
+	meta := query.AttachFreshness(conn, query.MetaFromRows(rows))
+	if meta["stale"] == true {
 		t.Fatalf("fresh snapshot marked stale: %#v", meta)
 	}
 }

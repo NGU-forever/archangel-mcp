@@ -3,9 +3,40 @@ package query
 import (
 	"database/sql"
 	"strings"
+	"unicode"
 
 	"github.com/frankxiong/sc-search/internal/search"
 )
+
+var cjkSingleAllow = map[rune]struct{}{
+	'铝': {}, '铁': {}, '钨': {}, '金': {}, '铜': {}, '钛': {}, '钢': {}, '锡': {},
+	'铅': {}, '锌': {}, '钴': {}, '镍': {}, '镁': {}, '锂': {}, '铍': {}, '银': {},
+}
+
+func aliasLenOK(alias string) bool {
+	a := strings.TrimSpace(alias)
+	if a == "" {
+		return false
+	}
+	if isASCII(a) {
+		return len(a) >= 3
+	}
+	runes := []rune(a)
+	if len(runes) == 1 {
+		_, ok := cjkSingleAllow[runes[0]]
+		return ok
+	}
+	return true
+}
+
+func isASCII(s string) bool {
+	for i := 0; i < len(s); i++ {
+		if s[i] > unicode.MaxASCII {
+			return false
+		}
+	}
+	return true
+}
 
 // resolveViaSearchIndex is the Tier 2/3/4 fallback inserted after the legacy
 // exact + LIKE SQL paths. It only runs for *sql.DB (not *sql.Tx), and an empty
@@ -87,70 +118,4 @@ func fetchSearchHits(db Queryer, hits []search.Hit) ([]map[string]any, error) {
 		out = append(out, item)
 	}
 	return rankResolveRows(out, 50), nil
-}
-
-// enrichConstraintsFromSearch uses the in-memory dimension automaton to replace
-// the hard-coded manufacturer/faction/system regexes and to add item filters.
-func enrichConstraintsFromSearch(db *sql.DB, q string, out map[string]any) {
-	if db == nil || out == nil || strings.TrimSpace(q) == "" {
-		return
-	}
-	idx := search.ForDB(db)
-	matches := idx.Dict().MatchUnique(q)
-	if len(matches) == 0 {
-		return
-	}
-	locationSpans := make([][2]int, 0, 4)
-	for _, match := range matches {
-		if match.Kind == "location" {
-			locationSpans = append(locationSpans, [2]int{match.Start, match.End})
-		}
-	}
-	for _, match := range matches {
-		switch match.Kind {
-		case "system":
-			if _, exists := out["system"]; !exists {
-				if sys := NormalizeSystem(match.Value); sys != "" {
-					out["system"] = sys
-				}
-			}
-		case "manufacturer":
-			if overlapAny(match.Start, match.End, locationSpans) || suffixLocationCue(q, match.End) {
-				continue
-			}
-			if _, exists := out["manufacturer"]; !exists {
-				out["manufacturer"] = match.Value
-			}
-		case "career":
-			if _, exists := out["career"]; !exists {
-				out["career"] = match.Value
-			}
-		case "item_type":
-			if _, exists := out["item_type"]; !exists && itemFilterSignal(q) {
-				out["item_type"] = match.Value
-			}
-		}
-	}
-	extractItemFilterConstraints(q, out)
-}
-
-func overlapAny(start, end int, spans [][2]int) bool {
-	for _, span := range spans {
-		if start < span[1] && end > span[0] {
-			return true
-		}
-	}
-	return false
-}
-
-func suffixLocationCue(q string, end int) bool {
-	runes := []rune(q)
-	if end < 0 || end >= len(runes) {
-		return false
-	}
-	switch runes[end] {
-	case '星', '系', '球', '区', '站':
-		return true
-	}
-	return false
 }

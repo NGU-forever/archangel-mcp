@@ -31,6 +31,7 @@ jobs:
       - name: Sync and consolidate knowledge DB
         env:
           UEX_API_TOKEN: ${{ secrets.UEX_API_TOKEN }}
+          SC_SEARCH_UEX_PRUNE_OTHER_VERSIONS: "1"
         run: |
           set -euo pipefail
           mkdir -p config data dist/db
@@ -42,8 +43,10 @@ jobs:
           ./go/sc-search ingest sync localization || echo "warning: localization sync failed"
           ./go/sc-search ingest sync scmdb || echo "warning: scmdb sync failed"
           ./go/sc-search ingest sync scw || echo "warning: scw sync failed"
+          ./go/sc-search ingest sync scw-items || echo "warning: scw-items sync failed"
           ./go/sc-search ingest sync scw-blueprints || echo "warning: scw-blueprints sync failed"
           ./go/sc-search ingest sync wiki || echo "warning: wiki sync failed"
+          ./go/sc-search ingest sync patch-notes || echo "warning: patch-notes sync failed"
           ./go/sc-search ingest sync sources || echo "warning: sources sync failed"
           if [[ -n "${UEX_API_TOKEN:-}" ]]; then
             ./go/sc-search ingest sync uex || echo "warning: uex sync failed"

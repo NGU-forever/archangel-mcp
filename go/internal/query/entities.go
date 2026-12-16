@@ -288,7 +288,7 @@ func loadEntityDocs(db *sql.DB, entityID int64, mode string) ([]map[string]any, 
 // loadPriceSummary keeps price freshness independent from the entity's primary
 // source: a UEX 3.24.2 quote must stay stale even when the ship row is scw-live.
 func loadPriceSummary(db *sql.DB, entityID int64, kind string) (map[string]any, error) {
-	if kind != "ship" && kind != "commodity" {
+	if kind != "ship" && kind != "commodity" && kind != "item" {
 		return nil, nil
 	}
 	rows, err := db.Query(`
@@ -320,7 +320,7 @@ func loadPriceSummary(db *sql.DB, entityID int64, kind string) (map[string]any, 
 	for _, row := range items {
 		side := anyx.String(row["side"])
 		cur, exists := out[side].(map[string]any)
-		if side == "buy" {
+		if side == "buy" || side == "rent" {
 			if exists && anyx.Float(cur["price"]) <= anyx.Float(row["price"]) {
 				continue
 			}

@@ -6,14 +6,11 @@ import (
 	"flag"
 	"fmt"
 	"os"
-	"os/signal"
 	"path/filepath"
 	"runtime"
 	"strings"
-	"syscall"
 
 	"github.com/frankxiong/sc-search/internal/doctor"
-	"github.com/frankxiong/sc-search/internal/httpapi"
 	"github.com/frankxiong/sc-search/internal/repo"
 	scversion "github.com/frankxiong/sc-search/internal/version"
 )
@@ -81,33 +78,6 @@ func runDoctor(args []string) error {
 		return fmt.Errorf("doctor found FAIL checks")
 	}
 	return nil
-}
-
-func runServe(args []string) error {
-	fs := flag.NewFlagSet("serve", flag.ContinueOnError)
-	addr := fs.String("addr", "127.0.0.1:8787", "listen address")
-	dbPath := fs.String("db", "", "knowledge SQLite path")
-	token := fs.String("token", "", "bearer token (default: SC_SEARCH_HTTP_TOKEN)")
-	root := fs.String("root", "", "release/repo root (default: auto-detect)")
-	if err := fs.Parse(args); err != nil {
-		return err
-	}
-	beToken := strings.TrimSpace(*token)
-	if beToken == "" {
-		beToken = strings.TrimSpace(os.Getenv("SC_SEARCH_HTTP_TOKEN"))
-	}
-	resolvedDB := repo.ResolveDBPathFor(firstRoot(*root), *dbPath)
-	server, err := httpapi.New(httpapi.Config{
-		Addr: *addr, Token: beToken, DBPath: resolvedDB,
-	})
-	if err != nil {
-		return err
-	}
-	defer server.Close()
-	fmt.Fprintf(os.Stderr, "sc-search serve listening on http://%s (db=%s, auth=%v)\n", *addr, resolvedDB, beToken != "")
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
-	return server.Run(ctx)
 }
 
 func printVersion() {

@@ -44,7 +44,7 @@ func bestPricesCommodity(d serverDeps, input BestPricesIn) (*mcp.CallToolResult,
 	}
 	limit := input.Limit
 	if limit <= 0 {
-		limit = 10
+		limit = 8
 	}
 	var data []map[string]any
 	var err error
@@ -60,10 +60,21 @@ func bestPricesCommodity(d serverDeps, input BestPricesIn) (*mcp.CallToolResult,
 	meta["source"] = "uex"
 	d.attachTradeProfit(meta, commodity, input.System, input.CargoSCU, input.MaxBudget)
 	if len(data) == 0 {
+		meta = applyCoverage(d.db, meta, CoverageOpts{
+			Coverage:   coverageMissing,
+			Domains:    []string{"trade"},
+			SearchTerm: commodity,
+			GapNote:    "本地快照无该商品报价",
+		})
 		msg := fmt.Sprintf("no prices for commodity=%q side=%q", commodity, side)
 		return d.envResult(noMatchPriceEnv(msg, meta), false)
 	}
-	return d.envResult(okEnv(data, meta), false)
+	meta = applyCoverage(d.db, meta, CoverageOpts{
+		Coverage:   coverageComplete,
+		Domains:    []string{"trade"},
+		SearchTerm: commodity,
+	})
+	return d.envResult(okEnv(slimPayload(data), meta), false)
 }
 
 // bestPricesTerminalOnly absorbs sc_terminal_prices: side stays empty by
@@ -81,11 +92,22 @@ func bestPricesTerminalOnly(d serverDeps, input BestPricesIn) (*mcp.CallToolResu
 		return d.envResult(errEnv(err.Error()), true)
 	}
 	if len(data) == 0 {
-		return d.envResult(noMatchEnv(fmt.Sprintf("no prices for terminal=%q", terminal), nil), false)
+		meta := applyCoverage(d.db, map[string]any{}, CoverageOpts{
+			Coverage:   coverageMissing,
+			Domains:    []string{"trade"},
+			SearchTerm: terminal,
+			GapNote:    "本地快照无该终端报价",
+		})
+		return d.envResult(noMatchWithMeta(fmt.Sprintf("no prices for terminal=%q", terminal), []any{}, meta), false)
 	}
 	meta := d.withFreshness(data)
 	meta["source"] = "uex"
-	return d.envResult(okEnv(data, meta), false)
+	meta = applyCoverage(d.db, meta, CoverageOpts{
+		Coverage:   coverageComplete,
+		Domains:    []string{"trade"},
+		SearchTerm: terminal,
+	})
+	return d.envResult(okEnv(slimPayload(data), meta), false)
 }
 
 // bestPricesCross answers "what does commodity X cost at terminal Y" by
@@ -110,7 +132,7 @@ func bestPricesCross(d serverDeps, input BestPricesIn) (*mcp.CallToolResult, map
 	filtered := filterPricesByCommodity(data, names)
 	limit := input.Limit
 	if limit <= 0 {
-		limit = 10
+		limit = 8
 	}
 	if len(filtered) > limit {
 		filtered = filtered[:limit]
@@ -119,10 +141,20 @@ func bestPricesCross(d serverDeps, input BestPricesIn) (*mcp.CallToolResult, map
 	meta["source"] = "uex"
 	d.attachTradeProfit(meta, commodity, input.System, input.CargoSCU, input.MaxBudget)
 	if len(filtered) == 0 {
+		meta = applyCoverage(d.db, meta, CoverageOpts{
+			Coverage:   coverageMissing,
+			Domains:    []string{"trade"},
+			SearchTerm: commodity + " " + terminal,
+		})
 		msg := fmt.Sprintf("no prices for commodity=%q at terminal=%q", commodity, terminal)
 		return d.envResult(noMatchPriceEnv(msg, meta), false)
 	}
-	return d.envResult(okEnv(filtered, meta), false)
+	meta = applyCoverage(d.db, meta, CoverageOpts{
+		Coverage:   coverageComplete,
+		Domains:    []string{"trade"},
+		SearchTerm: commodity,
+	})
+	return d.envResult(okEnv(slimPayload(filtered), meta), false)
 }
 
 func (d serverDeps) commodityNames(commodity string) (map[string]bool, error) {
@@ -169,34 +201,5 @@ func (d serverDeps) attachTradeProfit(meta map[string]any, commodity, system str
 // noMatchPriceEnv keeps trade_profit fields on the no-match envelope so callers
 // still see why a route calculation could not be attached to rows.
 func noMatchPriceEnv(message string, meta map[string]any) map[string]any {
-	env := noMatchEnv(message, nil)
-	target := env["meta"].(map[string]any)
-	for _, key := range []string{"trade_profit", "trade_profit_error"} {
-		if val, ok := meta[key]; ok {
-			target[key] = val
-		}
-	}
-	return env
-}
-
-func registerTerminalPricesTool(server *mcp.Server, d serverDeps) {
-	mcp.AddTool(server, &mcp.Tool{
-		Name:        "sc_terminal_prices",
-		Description: "List commodity prices at a terminal from the local UEX snapshot (debug full mode; default surface uses sc_best_prices with terminal).",
-		Annotations: readOnlyToolAnnotations(),
-	}, func(ctx context.Context, req *mcp.CallToolRequest, input TerminalPricesIn) (*mcp.CallToolResult, map[string]any, error) {
-		if d.db == nil {
-			return d.requireDB()
-		}
-		data, err := query.TerminalPrices(d.db, input.Terminal, input.Side)
-		if err != nil {
-			return d.envResult(errEnv(err.Error()), true)
-		}
-		if len(data) == 0 {
-			return d.envResult(noMatchEnv(fmt.Sprintf("no prices for terminal=%q", input.Terminal), nil), false)
-		}
-		meta := d.withFreshness(data)
-		meta["source"] = "uex"
-		return d.envResult(okEnv(data, meta), false)
-	})
+	return noMatchWithMeta(message, nil, meta)
 }

@@ -23,7 +23,7 @@ func clearCanonical(tx *sql.Tx) error {
 	for _, table := range []string{
 		"aliases", "facts", "relations", "prices", "documents",
 		"entity_sources",
-		"ship_profiles", "mission_profiles", "blueprint_profiles", "location_directory",
+		"ship_profiles", "item_profiles", "mission_profiles", "blueprint_profiles", "location_directory",
 	} {
 		if _, err := tx.Exec("DELETE FROM " + table); err != nil {
 			return err

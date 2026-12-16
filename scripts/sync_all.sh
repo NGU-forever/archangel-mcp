@@ -35,10 +35,11 @@ run ingest init
 # own source rows, then the local consolidation pass merges everything.
 run ingest sync scmdb live
 run ingest sync scw
+run ingest sync scw-items
 run ingest sync scw-blueprints
 
 set +e
-run ingest sync uex
+SC_SEARCH_UEX_PRUNE_OTHER_VERSIONS=1 run ingest sync uex
 UEX_EC=$?
 set -e
 if [[ "$UEX_EC" -ne 0 ]]; then
@@ -46,6 +47,7 @@ if [[ "$UEX_EC" -ne 0 ]]; then
 fi
 
 run ingest sync wiki
+run ingest sync patch-notes
 
 set +e
 run ingest sync localization

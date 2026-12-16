@@ -1,7 +1,6 @@
 package overlay_test
 
 import (
-	"context"
 	"database/sql"
 	"encoding/json"
 	"net/http"
@@ -13,7 +12,6 @@ import (
 	"time"
 
 	"github.com/frankxiong/sc-search/internal/ingest"
-	"github.com/frankxiong/sc-search/internal/orchestrate"
 	"github.com/frankxiong/sc-search/internal/overlay"
 	"github.com/frankxiong/sc-search/internal/query"
 	"github.com/frankxiong/sc-search/internal/testfixture"
@@ -117,18 +115,16 @@ func TestOverlayHotMountFreshnessAndBlueprint(t *testing.T) {
 		t.Fatalf("annotated freshness=%#v meta=%#v", annotated, freshnessMeta)
 	}
 
-	answer, err := query.AnswerQuestion(conn, "黄金在哪卖贵", "brief", "")
+	bestRows, err := query.BestPrices(conn, "Gold", "sell", "", 10)
 	if err != nil {
 		t.Fatal(err)
 	}
-	evidence, _ := answer["evidence"].(map[string]any)
-	prices, _ := evidence["prices"].([]map[string]any)
-	if len(prices) == 0 || prices[0]["price"] != 7850.0 {
-		t.Fatalf("answer evidence prices=%#v", evidence["prices"])
+	if len(bestRows) == 0 || bestRows[0]["price"] != 7850.0 {
+		t.Fatalf("best prices=%#v", bestRows)
 	}
-	evMeta, _ := evidence["meta"].(map[string]any)
+	evMeta := query.AttachFreshness(conn, query.MetaFromRows(bestRows))
 	if evMeta["stale"] == true {
-		t.Fatalf("overlay answer must not be stale: %#v", evMeta)
+		t.Fatalf("overlay prices must not be stale: %#v", evMeta)
 	}
 
 	// Blueprint material costs must read the overlay buy price without
@@ -194,20 +190,19 @@ func TestOverlayDeleteFallsBackToBase(t *testing.T) {
 	}
 }
 
-func TestAskConsumesOverlayFreshness(t *testing.T) {
+func TestFreshnessConsumesOverlay(t *testing.T) {
 	conn := overlayTestDB(t)
 	writeOverlay(t, freshOverlay(t, conn))
-	res := orchestrate.NewEngine(conn).Ask(context.Background(), orchestrate.AskInput{
-		Question: "黄金哪里卖最贵", TraceLevel: "none",
-	})
-	if !res.OK || res.Audit == nil {
-		t.Fatalf("ask failed: ok=%v status=%s err=%+v", res.OK, res.Status, res.Error)
+	rows, err := query.BestPrices(conn, "Gold", "sell", "", 10)
+	if err != nil {
+		t.Fatal(err)
 	}
-	if res.Audit.FreshnessGate.Stale {
-		t.Fatalf("freshness_gate=%+v want stale=false after overlay mount", res.Audit.FreshnessGate)
+	if len(rows) == 0 || rows[0]["price"] != 7850.0 {
+		t.Fatalf("rows=%#v want overlay price 7850", rows)
 	}
-	if !strings.Contains(res.AnswerDraft, "7850") {
-		t.Fatalf("answer draft must quote overlay price: %s", res.AnswerDraft)
+	meta := query.AttachFreshness(conn, query.MetaFromRows(rows))
+	if stale, _ := meta["stale"].(bool); stale {
+		t.Fatalf("meta=%+v want stale=false after overlay mount", meta)
 	}
 }
 
