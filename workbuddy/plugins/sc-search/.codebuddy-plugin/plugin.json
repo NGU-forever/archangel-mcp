@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "sc-search",
-  "version": "0.1.7",
+  "version": "1.0.0",
   "description": "通过本地 MCP 服务查询《星际公民》飞船、武器、商品、任务与游戏机制资料。",
   "author": {
     "name": "NGU-forever",
@@ -32,8 +32,8 @@
             "en": "Local Knowledge Base"
           },
           "description": {
-            "zh": "只读本机 SQLite 快照，提供 sc_ask 等查询工具；需先在本机安装 sc-search 命令。",
-            "en": "Read-only access to a local SQLite snapshot with sc_ask and other query tools. Requires sc-search command on your machine."
+            "zh": "只读本机 SQLite 快照，提供 6 个正交查询工具（实体点查、条件筛选、最优价格、关系反查、机制检索、确定性计算）；需先在本机安装 sc-search 命令。",
+            "en": "Read-only access to a local SQLite snapshot via 6 orthogonal query tools (entity facts, filtering, best prices, relation lookup, mechanics, deterministic ops). Requires the sc-search command on your machine."
           },
           "provider": "ngu-forever-sc-search",
           "auth": {

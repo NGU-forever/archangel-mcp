@@ -26,7 +26,7 @@
         {
           "version": "1.0.0",
           "publishTimestamp": 1797404162,
-          "source": { "type": "git", "url": "https://github.com/NGU-forever/archangel-mcp", "commit": "92c9135675b54de45453c1648b2eeffa3aedd2b1", "path": "dsh-bundle/sc-search-mcp" },
+          "source": { "type": "git", "url": "https://github.com/NGU-forever/archangel-mcp", "commit": "5b748efc7a94b649c5fe3ff708c2275b09a07a31", "path": "dsh-bundle/sc-search-mcp" },
           "engines": { "dsh": ">=0.2.2-rc.5" }
         }
       ]
