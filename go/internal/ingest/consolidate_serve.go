@@ -12,6 +12,9 @@ func materializeServing(tx *sql.Tx, repoRoot string) error {
 	if err := materializeShipProfiles(tx); err != nil {
 		return err
 	}
+	if err := materializeItemProfiles(tx); err != nil {
+		return err
+	}
 	if err := materializeMissionProfiles(tx); err != nil {
 		return err
 	}
@@ -67,6 +70,43 @@ func materializeShipProfiles(tx *sql.Tx) error {
 		LEFT JOIN facts fprod ON fprod.entity_id = e.id AND fprod.key = 'production_status'
 		LEFT JOIN facts fdesc ON fdesc.entity_id = e.id AND fdesc.key = 'description_zh'
 		WHERE e.kind = 'ship'
+	`)
+	return err
+}
+
+func materializeItemProfiles(tx *sql.Tx) error {
+	_, err := tx.Exec(`
+		INSERT INTO item_profiles (
+		  entity_id, canonical_name, zh_name, item_type, sub_type,
+		  manufacturer, size, grade, class, key_stats_json,
+		  min_buy_price, min_buy_terminal, buy_shop_count
+		)
+		SELECT
+		  e.id, e.canonical_name, COALESCE(e.display_zh, ''),
+		  COALESCE(ftype.value_text, 'Other'),
+		  COALESCE(fsub.value_text, ''),
+		  COALESCE(fman.value_text, ''),
+		  CAST(fsize.value_num AS INTEGER),
+		  COALESCE(fgrade.value_text, ''),
+		  COALESCE(fclass.value_text, ''),
+		  COALESCE(fstats.value_text, ''),
+		  (SELECT MIN(p.price) FROM prices p WHERE p.commodity_entity_id = e.id AND p.side = 'buy'),
+		  (SELECT t.canonical_name FROM prices p
+		     JOIN entities t ON t.id = p.terminal_entity_id
+		    WHERE p.commodity_entity_id = e.id AND p.side = 'buy'
+		    ORDER BY p.price ASC, t.canonical_name LIMIT 1),
+		  (SELECT COUNT(DISTINCT p.terminal_entity_id) FROM prices p
+		    WHERE p.commodity_entity_id = e.id AND p.side = 'buy')
+		FROM entities e
+		LEFT JOIN facts ftype ON ftype.entity_id = e.id AND ftype.key = 'item_type'
+		LEFT JOIN facts fsub ON fsub.entity_id = e.id AND fsub.key = 'sub_type'
+		LEFT JOIN facts fman ON fman.entity_id = e.id AND fman.key = 'manufacturer'
+		LEFT JOIN facts fsize ON fsize.entity_id = e.id AND fsize.key = 'size'
+		LEFT JOIN facts fgrade ON fgrade.entity_id = e.id AND fgrade.key = 'grade'
+		LEFT JOIN facts fclass ON fclass.entity_id = e.id AND fclass.key = 'class'
+		LEFT JOIN facts fstats ON fstats.entity_id = e.id AND fstats.key = 'key_stats_json'
+		WHERE e.kind = 'item'
+		  AND ftype.value_text IS NOT NULL AND ftype.value_text != ''
 	`)
 	return err
 }

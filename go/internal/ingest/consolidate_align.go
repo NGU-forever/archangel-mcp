@@ -57,7 +57,7 @@ var kindSourceOrder = map[string][]string{
 	"blueprint":      {"scmdb", "scw_blueprint"},
 	"blueprint_pool": {"scmdb"},
 	"faction":        {"scmdb"},
-	"item":           {"scmdb", "scw_blueprint"},
+	"item":           {"scw_items", "scmdb", "scw_blueprint"},
 	"scope":          {"scmdb"},
 	"cargo_pool":     {"scmdb"},
 }

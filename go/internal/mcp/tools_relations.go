@@ -88,8 +88,12 @@ func registerFilterEntitiesTool(server *mcp.Server, d serverDeps) {
 		cov := coverageComplete
 		gapNote := ""
 		if input.Kind == "item" {
-			cov = coveragePartial
-			gapNote = "item_profiles 本地仅部分收录（不含完整舰船武器库），请勿将此列表视为游戏全集"
+			var itemCount int
+			_ = d.db.QueryRow(`SELECT COUNT(*) FROM item_profiles`).Scan(&itemCount)
+			if itemCount < 200 {
+				cov = coveragePartial
+				gapNote = "item_profiles 本地仅部分收录（不含完整舰船武器库），请勿将此列表视为游戏全集"
+			}
 		}
 		if len(data) == 0 {
 			meta = applyCoverage(d.db, meta, CoverageOpts{

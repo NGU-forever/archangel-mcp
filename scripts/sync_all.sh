@@ -35,6 +35,7 @@ run ingest init
 # own source rows, then the local consolidation pass merges everything.
 run ingest sync scmdb live
 run ingest sync scw
+run ingest sync scw-items
 run ingest sync scw-blueprints
 
 set +e

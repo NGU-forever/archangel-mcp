@@ -42,6 +42,7 @@ jobs:
           ./go/sc-search ingest sync localization || echo "warning: localization sync failed"
           ./go/sc-search ingest sync scmdb || echo "warning: scmdb sync failed"
           ./go/sc-search ingest sync scw || echo "warning: scw sync failed"
+          ./go/sc-search ingest sync scw-items || echo "warning: scw-items sync failed"
           ./go/sc-search ingest sync scw-blueprints || echo "warning: scw-blueprints sync failed"
           ./go/sc-search ingest sync wiki || echo "warning: wiki sync failed"
           ./go/sc-search ingest sync sources || echo "warning: sources sync failed"
