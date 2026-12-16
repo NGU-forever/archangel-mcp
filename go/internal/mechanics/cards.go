@@ -60,6 +60,22 @@ func Search(topic, query string, limit int) []Card {
 	return defaultStore.Search(topic, query, limit)
 }
 
+// ListAll returns all loaded mechanics cards sorted by topic.
+func ListAll() []Card {
+	return defaultStore.ListAll()
+}
+
+// ListAll returns all loaded mechanics cards sorted by topic.
+func (s *Store) ListAll() []Card {
+	cards := s.snapshot()
+	out := make([]Card, 0, len(cards))
+	for _, c := range cards {
+		out = append(out, c)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Topic < out[j].Topic })
+	return out
+}
+
 // Search returns up to limit matching cards ordered by relevance.
 func (s *Store) Search(topic, query string, limit int) []Card {
 	if limit <= 0 {

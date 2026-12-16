@@ -86,6 +86,8 @@ func NewServerWithMode(db *sql.DB, mode ToolMode) *mcp.Server {
 	if rememberEnabled(mode) {
 		registerRememberTool(server, d)
 	}
+	registerResources(server, d)
+	registerPrompts(server, d)
 	return server
 }
 
