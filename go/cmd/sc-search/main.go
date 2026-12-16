@@ -87,7 +87,7 @@ func usage() {
 	fmt.Fprintf(os.Stderr, "  doctor [--json]                five local environment checks\n")
 	fmt.Fprintf(os.Stderr, "  ingest init            create/apply schema\n")
 	fmt.Fprintf(os.Stderr, "  ingest status          show recent ingest_runs\n")
-	fmt.Fprintf(os.Stderr, "  ingest sync aliases|wiki|localization|uex|scmdb|scw|scw-items|scw-blueprints|sources\n")
+	fmt.Fprintf(os.Stderr, "  ingest sync aliases|wiki|patch-notes|localization|uex|scmdb|scw|scw-items|scw-blueprints|sources\n")
 	fmt.Fprintf(os.Stderr, "  ingest consolidate [--report]  rebuild canonical entities + serving tables\n")
 	fmt.Fprintf(os.Stderr, "  ingest export-overlay [--out dir] [--base-url URL]  build market_overlay.json.gz + manifest.json\n")
 	fmt.Fprintf(os.Stderr, "  ingest export-db [--out dir] [--base-url URL]       build stripped sc_knowledge.sqlite.gz + db_manifest.json\n")
@@ -220,7 +220,7 @@ func runIngest(args []string) error {
 		return runExportDB(path, args[1:])
 	case "sync":
 		if len(args) < 2 {
-			return fmt.Errorf("usage: sc-search ingest sync <aliases|wiki|localization|uex|scmdb|scw|scw-items|scw-blueprints|sources>")
+			return fmt.Errorf("usage: sc-search ingest sync <aliases|wiki|patch-notes|localization|uex|scmdb|scw|scw-items|scw-blueprints|sources>")
 		}
 		conn, err := ingest.Open(path)
 		if err != nil {
@@ -248,6 +248,16 @@ func runIngest(args []string) error {
 			}
 			payload, _ := json.Marshal(map[string]any{
 				"ok": true, "source": "starcitizen_tools", "row_count": n, "db": path,
+			})
+			fmt.Println(string(payload))
+			return nil
+		case "patch-notes":
+			n, err := ingest.SyncPatchNotes(conn, nil, nil)
+			if err != nil {
+				return err
+			}
+			payload, _ := json.Marshal(map[string]any{
+				"ok": true, "source": "patch_notes", "row_count": n, "db": path,
 			})
 			fmt.Println(string(payload))
 			return nil

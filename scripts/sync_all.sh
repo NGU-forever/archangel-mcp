@@ -47,6 +47,7 @@ if [[ "$UEX_EC" -ne 0 ]]; then
 fi
 
 run ingest sync wiki
+run ingest sync patch-notes
 
 set +e
 run ingest sync localization

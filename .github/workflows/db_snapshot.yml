@@ -45,6 +45,7 @@ jobs:
           ./go/sc-search ingest sync scw-items || echo "warning: scw-items sync failed"
           ./go/sc-search ingest sync scw-blueprints || echo "warning: scw-blueprints sync failed"
           ./go/sc-search ingest sync wiki || echo "warning: wiki sync failed"
+          ./go/sc-search ingest sync patch-notes || echo "warning: patch-notes sync failed"
           ./go/sc-search ingest sync sources || echo "warning: sources sync failed"
           if [[ -n "${UEX_API_TOKEN:-}" ]]; then
             ./go/sc-search ingest sync uex || echo "warning: uex sync failed"
