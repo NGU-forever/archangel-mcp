@@ -15,10 +15,11 @@ const serverInstructions = "Star Citizen local knowledge base MCP (v2).\n" +
 	"1. Fast path (1 turn): single entity -> sc_entity_facts; attribute filter -> sc_filter_entities;\n" +
 	"   prices -> sc_best_prices; compare/trade_plan/blueprint_chain -> sc_operator.\n" +
 	"2. Parallel path (1 turn): if multiple entities/relations are clear, call 2-3 atomic tools in parallel.\n" +
-	"3. Deep planning path: for complex multi-step questions (mining routes, quality-to-crafting, builds),\n" +
+	"3. Deep planning path: for complex multi-step questions OR short open-ended/under-specified questions\n" +
+	"   (\"best ship to buy\", \"how to make money\", \"worth buying?\", \"where to mine\", \"clear crime stat\"),\n" +
 	"   call sc_mechanics first to load the game-mechanics causal card; follow its query-expansion guide to\n" +
-	"   break down short questions, ask 1-2 clarifying questions if key constraints are missing, then\n" +
-	"   combine atomic tools and external sites as needed.\n" +
+	"   break down the question, give brief mainstream anchors plus 1-2 key clarifying questions when\n" +
+	"   constraints are missing, then combine atomic tools and external sites as needed.\n" +
 	"4. Respect meta.coverage:\n" +
 	"   - complete: answer directly from local data, do not browse.\n" +
 	"   - snapshot_stale: answer with snapshot version noted; verify live only if requested or critical.\n" +

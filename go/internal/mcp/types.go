@@ -3,7 +3,7 @@ package mcp
 // Typed MCP tool inputs — go-sdk derives JSON Schema from these structs.
 
 type MechanicsIn struct {
-	Topic       string `json:"topic,omitempty" jsonschema:"Optional exact/partial topic: mining_and_crafting | crafting_and_blueprints | trading_and_hauling | missions_and_reputation | ship_loadout | salvage_and_medical"`
+	Topic       string `json:"topic,omitempty" jsonschema:"Optional exact/partial topic: mining_and_crafting | crafting_and_blueprints | trading_and_hauling | missions_and_reputation | ship_loadout | salvage_and_medical | ship_buying_and_progression | pyro_and_crime_survival"`
 	Query       string `json:"query,omitempty" jsonschema:"Natural-language keywords to match mechanics causal cards"`
 	IncludeDocs bool   `json:"include_docs,omitempty" jsonschema:"Include local Wiki/doc snippets (default false to save tokens)"`
 	Limit       int    `json:"limit,omitempty" jsonschema:"Max mechanics cards to return; default 2, max 3"`
