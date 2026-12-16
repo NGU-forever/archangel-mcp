@@ -152,7 +152,7 @@ DeepSeek Harness（DSH）也只装插件即可。插件同样只负责「接线�
 - 已解压过 Release：在其目录执行一次 `./go/sc-search install`，写好的全局配置会被 npx 直接复用。
 - 细节与排错：[`packages/sc-search-mcp/README.md`](packages/sc-search-mcp/README.md)。
 
-### 4. 本机自检与群机器人网关（可选）
+### 4. 本机自检（可选）
 
 拿到可执行文件后（Release 解压或源码构建均可）：
 
@@ -163,92 +163,60 @@ DeepSeek Harness（DSH）也只装插件即可。插件同样只负责「接线�
 # 五项体检：二进制/配置、知识库、数据新鲜度与 overlay、私有记忆、宿主同名冲突
 ./go/sc-search doctor
 ./go/sc-search doctor --json
-
-# 只读 HTTP 网关：本机回环默认免 Token，供 Koishi / NoneBot / AstrBot 调用
-./go/sc-search serve --addr 127.0.0.1:8787
-
-# 非回环地址必须设置 Token，否则拒绝启动
-SC_SEARCH_HTTP_TOKEN="your-org-secret" ./go/sc-search serve --addr 0.0.0.0:8787
 ```
 
-接口（全部只读，无写库/写文件入口）：
-
-| 方法 | 路径 | 说明 |
-| :--- | :--- | :--- |
-| `POST` | `/v1/ask` | 契约 A 结构化提问，支持 `session_id` 多群友焦点隔离（LRU 512 / TTL 15m） |
-| `GET` | `/v1/meta` | 知识库版本、来源同步时间、Overlay、实体计数 |
-| `GET` | `/v1/health` | `SELECT 1` 探活 |
-
-```bash
-curl -s http://127.0.0.1:8787/v1/ask \
-  -H 'Content-Type: application/json' \
-  -d '{"question":"200万本金开金牛座在斯坦顿跑什么货最赚？","intent":"trade_plan",
-       "constraints":{"max_budget":2000000,"system":"stanton"},
-       "format":"markdown","session_id":"kook_channel_8812_user_42"}'
-```
-
-安全边界：非回环无 Token 拒绝启动、`Authorization: Bearer` 鉴权、单请求 5s 超时、
-请求体 `64KB` 上限、只读 SQLite。**不要把网关直接暴露到公网而省掉反向代理与 TLS。**
-
-### 5. 可以怎么问
+### 5. 可以怎么问（MCP 三能力：Tools + Resources + Prompts）
 
 直接用自然语言即可，例如：
 
 - 「黄金在哪卖贵？」
-- 「大白鲨是哪艘船？」
-- 「Carrack 载货量和厂家？」
-- 「红风 Junior 能接什么任务？」
-- 「本地数据是什么时候同步的？」
+- 「弯刀黑配一套 PvE 护盾和武器，在哪买、大概花多少钱？」
+- 「我现在想挖高质量的矿，在哪挖、去哪精炼加成高？」
+- 「300 万预算买什么船合适，或者先租什么过渡？」
+- 「最新这版本改了什么？」
 
-Agent / MCP 默认入口是 **`sc_ask`**（见 [AGENTS.md](AGENTS.md)）。开发说明：[ORCHESTRATION.md](ORCHESTRATION.md)。默认只暴露 **5 个正交工具**，常见对应关系：
+MCP 默认暴露 **6 个正交只读工具**（详见 [AGENTS.md](AGENTS.md)）+ **MCP 原生 Resources 与 Prompts**：
 
-| 你想问的 | 大致会用到的工具 |
-| :--- | :--- |
-| 默认事实问答 | `sc_ask` |
-| 点查实体（参数 / 别名 / 关系摘要） | `sc_entity_facts` |
-| 多条件筛船 / 任务 / 蓝图 / 地点 | `sc_filter_entities` |
-| 最高卖价 / 最低买价 / 终端货架 / 货物×终端比价 | `sc_best_prices` |
-| 关系反查（配方原料 / 任务地点 / 敌舰） | `sc_query_relations` |
-| 调试：简单事实旁路 / 路由 DAG / 意图 | `sc_answer` / `sc_route` / `sc_worker_run` / `sc_query_plan` / `sc_intents` |
-| 调试：俗称解析 / 任务列表 / 地点名录 / 蓝图全链 / 数据新鲜度 | `sc_resolve_name` / `sc_list_missions` / `sc_locations` / `sc_blueprint_chain` / `sc_data_freshness` |
+| 能力 | 名称 | 用途 |
+| :--- | :--- | :--- |
+| **Tools（6 个默认只读）** | `sc_mechanics` | 检索 8 张游戏机制因果图卡片（含问题扩写与 RS 信号速查）+ 命中私有 `TIPS.md` + 外站导航 |
+| | `sc_entity_facts` | 单实体点查（参数 / 舰船挂载点 `hardpoints_json` / 买卖与日租价 / 精炼站加成 / 英文标准名） |
+| | `sc_filter_entities` | 多条件筛船 / 组件与装备（3,600+）/ 任务 / 蓝图 / 地点 |
+| | `sc_best_prices` | 最高卖价 / 最低买价 / 终端货架 / 利润测算（自动叠加热补丁） |
+| | `sc_query_relations` | 关系图谱正反查（蓝图原料 / 任务掉落 / 精炼站加成 / 地点层级树） |
+| | `sc_operator` | 确定性重计算（`compare` 多实体对比 / `trade_plan` 跑商 / `blueprint_chain` 蓝图全链） |
+| **Resources（只读挂载）** | `sc://meta/status`、`sc://mechanics/{topic}`、`sc://patch-notes/latest`、`sc://memory/tips`、`sc://memory/sources` | 在支持 `@` 资源挂载的客户端中零轮次挂入机制卡片、最新 Patch Notes、库状态与私有笔记 |
+| **Prompts（快捷工作流）** | `ship_loadout`、`mining_plan`、`ship_buy_advisor`、`trade_route`、`patch_brief` | 客户端原生斜杠入口，内嵌因果卡一步触发完整配装/挖矿/买船/跑商/版本速览 |
 
-> 调试工具默认不暴露；需要手调时用 `./go/sc-search mcp --tools=full` 或 `SC_MCP_TOOLS=full` 启动 17 个调试工具（另含可选 `sc_remember`）。`sc_filter_entities` 已吸收地点/任务筛选，`sc_best_prices` 已吸收终端查价。
+> 需要让对话宿主直接写回个人黑话/笔记/宝藏网站时，可用 `--tools=memory` 或 `SC_MCP_TOOLS=memory`（或 `SC_MCP_ENABLE_REMEMBER=1`）额外开启 `sc_remember(kind="alias|tip|source")`。
 
-### 6. 游戏大版本更新后（可选）
+### 6. 云端一键更新与大版本同步（含 5.0 自动适配）
 
-Release 包里的库是发布时的快照。要刷新到最新：
+**推荐（免 Token、免重跑同步）**：直接从 GitHub Releases 拉取预打包的全量数据库快照与每日物价热补丁：
 
 ```bash
-# 可选：查实时物价时配置 Token
-cp config/.env.example config/.env
-# 编辑 config/.env，填入 UEX_API_TOKEN（https://uexcorp.space/api/apps）
-
-./scripts/sync_all.sh
-# Windows: .\scripts\sync_all.ps1
+./go/sc-search update            # 拉取 24 小时 UEX 物价热补丁（overlay）
+./go/sc-search update --db       # 从 GitHub Releases (data-latest) 原子更新全量知识库
+./go/sc-search update --all      # 同时更新全量知识库与物价热补丁
 ```
 
-用的是包内已有二进制，**仍然不必安装 Go**。MCP 不会自动改库。
-
-`sync_all` 末尾会自动执行一次本地整合（`sc-search ingest consolidate --report`）：
-
-1. 六个来源的每次同步都直接写入 `src_*` 原始保留层（保留原始 ID、版本、拉取时间，冲突落败的字段也保留）；
-2. 整合器只读暂存层，做确定性清洗（占位符 / 本地化描述伪实体 / 英美拼写 / 厂家前缀）与跨源对齐；
-3. 重建唯一规范实体，并物化 `ship_profiles` / `mission_profiles` / `blueprint_profiles` / `location_directory` 宽表；
-4. 生成 `data/consolidate_report.json`，列出未合并飞船、模块豁免、无报价商品与别名碰撞。
-
-可单独执行：`./go/sc-search ingest consolidate --report`。
-
-### 6. 免 Token 物价热更新与私有记忆（可选）
+- `update` 会校验 `SHA256` 与 Gzip 完整性后原子替换，**绝不覆盖**本机私有记忆（`~/.config/sc-search/`）。
+- **手动全量同步（开发者/自建库）**：如需自行拉取全部上游源（`scmdb` / `scw` 含舰船挂载点 / `scw-items` 全量组件 / `scw-blueprints` / `uex` 含租船、组件店铺价与精炼加成 / `wiki` 含 4.x 玩法词条 / `patch-notes` 近期更新摘要 / `localization` / `aliases`），运行：
 
 ```bash
-./go/sc-search update                 # 拉取 24 小时物价 overlay；无需 UEX Token
+cp config/.env.example config/.env   # 可选：填入 UEX_API_TOKEN 以同步实时物价
+./scripts/sync_all.sh                # Windows: .\scripts\sync_all.ps1
+```
+
+### 7. 私有记忆（黑话 / 笔记 / 宝藏网站）
+
+```bash
 ./go/sc-search remember alias 大北极星 "Anvil Carrack" --kind ship
 ./go/sc-search remember tip "18 区卖黄金" "TDD 比 Checkmate 收购价高"
+./go/sc-search remember source "Erkul" "https://www.erkul.games" --domain loadout --note "配装与 DPS 模拟"
 ```
 
-- `update` 会校验 `manifest.json` 的 SHA256 与 Gzip 完整性，再原子替换 `data/market_overlay.json.gz`；删除该文件即回退基础库物价。
-- `remember` 只写本机私有层（`TIPS.md` / `user_aliases.json`），不写公共 SQLite，也**不会**进入 Release zip。
-- 纯对话宿主需要写回时，用 `SC_MCP_TOOLS=memory`（或 `SC_MCP_ENABLE_REMEMBER=1`）开启可选 `sc_remember` 工具，默认 5 工具面不变。
+- 所有私有记忆存于本机 `~/.config/sc-search/`（`user_aliases.json` / `TIPS.md` / `SOURCES.md`），`mtime` 热加载、优先级高于公共库，**不会**进入 Release zip，也**不会被** `update --db` 覆盖。
 
 ---
 

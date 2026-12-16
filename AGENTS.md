@@ -15,6 +15,8 @@
 | `sc_query_relations` | 关系图谱正反查（蓝图材料 / 掉落任务 / 地点层级树） | **中/深档** |
 | `sc_operator` | 确定性重计算（`compare` 多实体对比 / `trade_plan` 跑商 / `blueprint_chain` 蓝图全链） | **快档 1 轮** |
 
+同时原生暴露 **MCP Resources**（`sc://meta/status`、`sc://mechanics/index`、`sc://mechanics/{topic}`、`sc://patch-notes/latest`、`sc://patch-notes/{version}`、`sc://memory/tips`、`sc://memory/sources`）与 **5 个 Prompts**（`ship_loadout`、`mining_plan`、`ship_buy_advisor`、`trade_route`、`patch_brief`）。
+
 ### 关键约定
 
 1. **三档节奏**：简单单点题 1 轮直接作答；多实体可同轮并行调 2~3 个原子工具；复杂长链（如挖矿+品质+蓝图制造）先调 `sc_mechanics` 取因果骨架，缺条件先澄清 1~2 项，再组合原子工具与外站作答。非事实闲聊不调工具。

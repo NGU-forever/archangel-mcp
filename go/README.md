@@ -12,6 +12,10 @@ Go-only MCP server + ingest CLI for the Star Citizen local knowledge base (v2).
 
 Enable `sc_remember` (`alias` / `tip` / `source`) via `--tools=memory`, `SC_MCP_TOOLS=memory`, or `SC_MCP_ENABLE_REMEMBER=1`.
 
+**MCP Resources & Prompts (native):**
+- Resources: `sc://meta/status`, `sc://mechanics/index`, `sc://mechanics/{topic}`, `sc://patch-notes/latest`, `sc://patch-notes/{version}`, `sc://memory/tips`, `sc://memory/sources`
+- Prompts: `ship_loadout`, `mining_plan`, `ship_buy_advisor`, `trade_route`, `patch_brief`
+
 ## Build & Run
 
 ```bash
