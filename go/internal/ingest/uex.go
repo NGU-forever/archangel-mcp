@@ -19,6 +19,10 @@ type UexPayload struct {
 	Prices           []map[string]any
 	Vehicles         []map[string]any
 	VehiclePurchases []map[string]any
+	VehicleRentals   []map[string]any
+	ItemPrices       []map[string]any
+	RefineryYields   []map[string]any
+	RefineryMethods  []map[string]any
 	GameVersion      string
 }
 
@@ -58,9 +62,15 @@ func SyncUexLive(conn *sql.DB, repoRoot string) (int, error) {
 		_ = FinishRun(conn, runID, "failed", nil, err.Error(), "")
 		return 0, err
 	}
+	rentals, _ := uexGet(client, base, token, "vehicles_rentals_prices_all")
+	itemPrices, _ := uexGet(client, base, token, "items_prices_all")
+	refYields, _ := uexGet(client, base, token, "refineries_yields")
+	refMethods, _ := uexGet(client, base, token, "refineries_methods")
 	payload := UexPayload{
 		Terminals: terminals, Commodities: commodities, Prices: prices,
 		Vehicles: vehicles, VehiclePurchases: purchases,
+		VehicleRentals: rentals, ItemPrices: itemPrices,
+		RefineryYields: refYields, RefineryMethods: refMethods,
 	}
 	count, err := applyInTx(conn, func(tx *sql.Tx) (int, error) {
 		return ApplyUex(tx, runID, payload)

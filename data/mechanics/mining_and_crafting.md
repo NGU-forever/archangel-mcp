@@ -24,10 +24,19 @@ external_domains: mining, trade, crafting
 - 当前使用的采矿船型（单人手挖 / Prospector / MOLE）与预算？
 - 目标是直接卖矿赚钱，还是冲高品质材料制造指定蓝图？
 
+## 常见岩石 RS 信号值倍数速查（识别矿群规模与岩类）
+> 扫描器显示的 RS 信号值通常是单块岩石基础倍数的整数倍（如 3 块 1800 型岩石集群 ≈ 5400）。不同补丁可能微调，以实时专站核对为准：
+- **1700 倍数**：常见星表/小行星基础矿岩（多为 C-Type / 常规金属与硅酸盐类）
+- **1800 倍数**：常见混合/中高阶矿岩（M-Type / S-Type，含 Gold、Taranite、Bexalite 等常见目标）
+- **1900 倍数**：高价值矿脉常见区间（Q-Type / 含 Quantanium 或高密度稀有矿脉，需重点近距扫描确认）
+- **2000 倍数**：冰岩/特殊表层矿岩（多见于冰质卫星如 Lyria / Clio / Euterpe，或大型高阻力岩群）
+- **实用口诀**：先看信号值是否整除上述基数估算集群数量；单人 Prospector/Golem 遇到高阻力大岩优先配 `Helix I` + 被动降阻/增功率模组（本地可用 `sc_filter_entities(kind="item", item_type="WeaponMining")` 与 `item_type="MiningModifier"` 查具体型号）。
+
 ## 本地 vs 外站取数分工
 - **本地拿硬事实**：
-  - 查采矿船参数：`sc_filter_entities(kind="ship", career="mining")` 或 `sc_entity_facts`
+  - 查采矿船参数与挂载点：`sc_filter_entities(kind="ship", career="mining")` 或 `sc_entity_facts`
+  - 查采矿头与模组：`sc_filter_entities(kind="item", item_type="WeaponMining")` / `item_type="MiningModifier"`
+  - 查精炼站加成与矿石卖价：`sc_entity_facts(name_or_id="Quantanium")`（含 `refinery_top_stations`）+ `sc_best_prices(commodity=...)`
   - 查蓝图所需矿石与获取任务：`sc_operator(op="blueprint_chain", blueprint=...)` 或 `sc_query_relations`
-  - 查矿石/精炼产物参考售价：`sc_best_prices(commodity=...)`
-- **外站补实时细节**（本地无实时矿区热图、最新 RS 信号值表与精炼站加成）：
-  - 根据返回 `meta.external_hints` 中按 `external_domains` 动态解析的站点（优先使用用户私有 `SOURCES.md`，再回退公共默认 `SOURCES.md`）核对实时分布、信号值与行情。
+- **外站补实时细节**（本地无实时矿区热图与具体星球最新矿脉刷新率）：
+  - 根据返回 `meta.external_hints` 中按 `external_domains` 动态解析的站点（优先使用用户私有 `SOURCES.md`，再回退公共默认 `SOURCES.md`）核对实时分布与行情。
