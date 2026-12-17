@@ -80,8 +80,8 @@ func TestV2DefaultSixToolSurfaceAndAnnotations(t *testing.T) {
 	t.Setenv("SC_MCP_ENABLE_REMEMBER", "")
 	session := connectDefaultServer(t, testfixture.New(t))
 	initRes := session.InitializeResult()
-	if initRes == nil || !strings.Contains(initRes.Instructions, "sc_mechanics") {
-		t.Fatalf("expected v2 instructions mentioning sc_mechanics, got %+v", initRes)
+	if initRes == nil || !strings.Contains(initRes.Instructions, "sc_mechanics") || !strings.Contains(initRes.Instructions, "Follow-ups") {
+		t.Fatalf("expected v2 instructions mentioning sc_mechanics and Follow-ups, got %+v", initRes)
 	}
 	got := listToolNames(t, session)
 	if len(got) != len(v2ToolNames) {

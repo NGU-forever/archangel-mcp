@@ -2,7 +2,7 @@
 
 在 **Cursor / Claude / Antigravity / WorkBuddy / DeepSeek Harness / 豆包 / Codex** 等支持本地 STDIO MCP 的 AI 客户端中，用**纯本机 SQLite 知识库**查询《星际公民》（Star Citizen）全量数据，并与外部专站协同完成复杂规划。
 
-- **零依赖开箱即用**：普通用户直接下载 [Releases (`v1.0.0`)](https://github.com/NGU-forever/archangel-mcp/releases/latest) 解压即用（内置 Go 单二进制与知识库，**无需安装 Go / Python**）；有 Node.js ≥ 18 时亦可直接 `npx -y sc-search-mcp`。
+- **零依赖开箱即用**：普通用户直接下载 [Releases (`v1.0.1`)](https://github.com/NGU-forever/archangel-mcp/releases/latest) 解压即用（内置 Go 单二进制与知识库，**无需安装 Go / Python**）；有 Node.js ≥ 18 时亦可直接 `npx -y sc-search-mcp`。
 - **数据不出本机，云端一键更新**：查询全程纯本地只读；后续版本（含 **Alpha 5.0**）只需一条 `sc-search update --all` 即可原子拉取最新知识库与每日物价热补丁，绝不覆盖你的个人黑话、笔记与私有网站列表。
 
 ---
@@ -65,7 +65,7 @@
    - Windows 64 位：`sc-search-*-win64.zip`（ARM64 选 `win-arm64.zip`）
    - Apple Silicon Mac（M 系列）：`sc-search-*-mac64.zip`（Intel Mac 选 `mac-intel.zip`）
    - Linux：`sc-search-*-linux-x64.zip` / `sc-search-*-linux-arm64.zip`
-2. 解压到任意目录（例如 `~/Apps/sc-search-1.0.0-mac64/`），确认包含 `go/sc-search`（Windows 为 `go/sc-search.exe`）与 `data/sc_knowledge.sqlite`。
+2. 解压到任意目录（例如 `~/Apps/sc-search-1.0.1-mac64/`），确认包含 `go/sc-search`（Windows 为 `go/sc-search.exe`）与 `data/sc_knowledge.sqlite`。
 3. 接入 AI 客户端（任选一种）：
    - **Cursor / Claude Code / Antigravity 等 Agent**：打开解压目录，直接发送 **`初始化`**，Agent 会自动运行 `setup_mcp` 并按当前宿主写入绝对路径配置。
    - **手动脚本**：macOS / Linux 运行 `./scripts/setup_mcp.sh`；Windows 运行 `.\scripts\setup_mcp.ps1`，随后在客户端重载 MCP。

@@ -29,6 +29,17 @@ const serverInstructions = "Star Citizen local knowledge base MCP (v2).\n" +
 	"   sentences of practical Star Citizen context (role, trade-offs, tips from TIPS.md, or a natural next step)\n" +
 	"   so even simple lookups read like an experienced player rather than a raw database dump; feel free to\n" +
 	"   express your own natural voice and personality while keeping the facts accurate and concise.\n" +
+	"6. Follow-ups (delta & escalate, do not repeat Turn-1 template):\n" +
+	"   - Classify each turn first (no rigid \"end\" state): new topic (reset to Turn-1, do not force prior\n" +
+	"     context) / chained step (new entity, same goal -> keep goal, inspect new entity) / same-topic\n" +
+	"     follow-up (delta & escalate). When unsure, treat as a new topic; end brief \"thanks/got it\" lightly.\n" +
+	"   - End Turn 1 with a 1-line gap hook whenever coverage is partial/snapshot_stale/missing.\n" +
+	"   - Never re-call the same local tool with identical args after partial/missing. Escalate instead:\n" +
+	"     compact local -> detail=\"full\" or include_docs=true -> external source (canonical_name +\n" +
+	"     external_hints) -> stop and state the gap honestly.\n" +
+	"   - For deeper details, fetch only the missing slice; for new constraints, recompute and report only\n" +
+	"     the diff. Reply concisely: 1-line anchor + missing facts/diff (flag any correction to prior claims).\n" +
+	"     Skip already-shown tables and background.\n" +
 	"Do not call tools for greetings or pure chitchat."
 
 func boolPtr(v bool) *bool { return &v }
