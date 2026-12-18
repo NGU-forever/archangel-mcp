@@ -62,10 +62,34 @@ try {
 }
 
 Invoke-Ingest ingest sync aliases
+try {
+  Invoke-Ingest ingest sync sources
+} catch {
+  Write-Host "（跳过）sources 同步失败"
+}
 
 Write-Host ""
 Write-Host "==> 本地整合（去重 / 清洗 / 宽表物化）："
 Invoke-Ingest ingest consolidate --report
+
+$OfflineDir = Join-Path $Root "tools\offline\sc_offline"
+if ($env:SKIP_OFFLINE_ENHANCE -ne "1" -and (Test-Path $OfflineDir)) {
+  $PyBin = Join-Path $Root "tools\offline\.venv\Scripts\python.exe"
+  if (-not (Test-Path $PyBin)) {
+    $PyCmd = Get-Command python -ErrorAction SilentlyContinue
+    if ($PyCmd) { $PyBin = $PyCmd.Source } else { $PyBin = $null }
+  }
+  if ($PyBin) {
+    Write-Host ""
+    Write-Host "==> 离线检索增强（空间拓扑 / 拼音 / 向量）："
+    try {
+      $env:PYTHONPATH = Join-Path $Root "tools\offline"
+      & $PyBin -m sc_offline.cli enhance-all --db (Join-Path $Root "data\sc_knowledge.sqlite")
+    } catch {
+      Write-Host "（跳过）离线增强失败——Go 查询仍可正常回退至 SQL 检索"
+    }
+  }
+}
 
 Write-Host ""
 Write-Host "==> 同步完成，最近状态："

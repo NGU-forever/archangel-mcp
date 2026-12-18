@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 from . import db as dbmod
-from . import eval_runner, items_sync, phonetics_builder, topology_builder, vector_baker
+from . import eval_runner, gate, items_sync, phonetics_builder, smoke, topology_builder, vector_baker
 
 
 def _load_rows(path: str | None) -> list[dict]:
@@ -152,6 +152,24 @@ def cmd_status(args: argparse.Namespace) -> dict:
         conn.close()
 
 
+def cmd_gate(args: argparse.Namespace) -> dict:
+    report = gate.run_gate(
+        args.db,
+        prev_path=args.prev,
+        mechanics_dir=args.mechanics_dir,
+        allow_drop=args.allow_drop,
+    )
+    if args.summary_out:
+        out_path = Path(args.summary_out)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(gate.render_markdown(report), encoding="utf-8")
+    return report
+
+
+def cmd_smoke(args: argparse.Namespace) -> dict:
+    return smoke.run_smoke(args.bin, args.db, timeout=args.timeout)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="sc-offline", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -200,6 +218,20 @@ def build_parser() -> argparse.ArgumentParser:
     p_status = sub.add_parser("status", help="show offline table coverage")
     p_status.add_argument("--db", required=True)
     p_status.set_defaults(func=cmd_status)
+
+    p_gate = sub.add_parser("gate", help="run data contract, snapshot diff, and drop breaker")
+    p_gate.add_argument("--db", required=True)
+    p_gate.add_argument("--prev", help="previous snapshot SQLite for diff and drop checks")
+    p_gate.add_argument("--mechanics-dir", default="data/mechanics")
+    p_gate.add_argument("--allow-drop", action="store_true")
+    p_gate.add_argument("--summary-out", help="write Markdown gate report here")
+    p_gate.set_defaults(func=cmd_gate)
+
+    p_smoke = sub.add_parser("smoke", help="run canary MCP stdio queries against a SQLite DB")
+    p_smoke.add_argument("--bin", default="go/sc-search")
+    p_smoke.add_argument("--db", required=True)
+    p_smoke.add_argument("--timeout", type=float, default=15.0)
+    p_smoke.set_defaults(func=cmd_smoke)
     return parser
 
 

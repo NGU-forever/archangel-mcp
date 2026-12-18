@@ -28,15 +28,34 @@ run() {
   "$BIN" "$@"
 }
 
+run_optional() {
+  local label="$1"
+  shift
+  set +e
+  run "$@"
+  local ec=$?
+  set -e
+  if [[ "$ec" -ne 0 ]]; then
+    echo "（跳过）$label"
+  fi
+}
+
 run ingest init
 
 # Source order matters for first-time builds: scmdb/scw establish the ship and
 # blueprint anchors before uex prices attach to them. Each stage only writes its
 # own source rows, then the local consolidation pass merges everything.
-run ingest sync scmdb live
-run ingest sync scw
-run ingest sync scw-items
-run ingest sync scw-blueprints
+if [[ "${SYNC_BEST_EFFORT:-0}" == "1" ]]; then
+  run_optional "scmdb 同步失败" ingest sync scmdb live
+  run_optional "scw 同步失败" ingest sync scw
+  run_optional "scw-items 同步失败" ingest sync scw-items
+  run_optional "scw-blueprints 同步失败" ingest sync scw-blueprints
+else
+  run ingest sync scmdb live
+  run ingest sync scw
+  run ingest sync scw-items
+  run ingest sync scw-blueprints
+fi
 
 set +e
 SC_SEARCH_UEX_PRUNE_OTHER_VERSIONS=1 run ingest sync uex
@@ -46,24 +65,24 @@ if [[ "$UEX_EC" -ne 0 ]]; then
   echo "（跳过）uex 同步失败——若只需任务/飞船/中文，可忽略；查物价请配置 config/.env 中 UEX_API_TOKEN"
 fi
 
-run ingest sync wiki
-run ingest sync patch-notes
-
-set +e
-run ingest sync localization
-ZH_EC=$?
-set -e
-if [[ "$ZH_EC" -ne 0 ]]; then
-  echo "（跳过）localization 同步失败——可稍后重试；若 data/raw 已有 global.*.ini 缓存，一般会自动回退使用"
+if [[ "${SYNC_BEST_EFFORT:-0}" == "1" ]]; then
+  run_optional "wiki 同步失败" ingest sync wiki
+  run_optional "patch-notes 同步失败" ingest sync patch-notes
+else
+  run ingest sync wiki
+  run ingest sync patch-notes
 fi
 
+run_optional "localization 同步失败——可稍后重试；若 data/raw 已有 global.*.ini 缓存，一般会自动回退使用" ingest sync localization
+
 run ingest sync aliases
+run_optional "sources 同步失败" ingest sync sources
 
 echo ""
 echo "==> 本地整合（去重 / 清洗 / 宽表物化）："
 run ingest consolidate --report
 
-if [[ -d "$ROOT/tools/offline/sc_offline" ]]; then
+if [[ "${SKIP_OFFLINE_ENHANCE:-0}" != "1" && -d "$ROOT/tools/offline/sc_offline" ]]; then
   PY_BIN=""
   if [[ -x "$ROOT/tools/offline/.venv/bin/python" ]]; then
     PY_BIN="$ROOT/tools/offline/.venv/bin/python"

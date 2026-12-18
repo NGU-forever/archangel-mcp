@@ -4,16 +4,89 @@ on:
   schedule:
     - cron: "30 4 * * 0"
   workflow_dispatch:
+    inputs:
+      allow_drop:
+        description: "Allow row-count/ZH drop gate to warn instead of fail (e.g. major patch 5.0)."
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+      rollback_asset:
+        description: "Optional: restore an archived asset from data-latest (e.g. sc_knowledge-4.10.3-20261218.sqlite.gz)."
+        required: false
+        default: ""
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: db-snapshot
   cancel-in-progress: false
 
 jobs:
+  rollback:
+    if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.rollback_asset != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Restore archived snapshot to data-latest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ASSET: ${{ github.event.inputs.rollback_asset }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/rb
+          gh release download data-latest --repo "$REPO" --pattern "$ASSET" --dir /tmp/rb
+          cp "/tmp/rb/$ASSET" /tmp/rb/sc_knowledge.sqlite.gz
+          gzip -dkf /tmp/rb/sc_knowledge.sqlite.gz
+          python3 - <<'PY'
+          import hashlib, json, os, sqlite3, time
+          gz = "/tmp/rb/sc_knowledge.sqlite.gz"
+          raw = "/tmp/rb/sc_knowledge.sqlite"
+          def sha(p):
+              h = hashlib.sha256()
+              with open(p, "rb") as f:
+                  for chunk in iter(lambda: f.read(1 << 20), b""):
+                      h.update(chunk)
+              return h.hexdigest()
+          conn = sqlite3.connect(raw)
+          qc = [r[0] for r in conn.execute("PRAGMA quick_check").fetchall()]
+          assert qc == ["ok"], f"quick_check failed: {qc}"
+          cnt = conn.execute("SELECT COUNT(*) FROM entities").fetchone()[0]
+          gv = ""
+          try:
+              r = conn.execute("SELECT value FROM db_meta WHERE key='active_game_version'").fetchone()
+              if r: gv = r[0]
+          except sqlite3.Error:
+              pass
+          conn.close()
+          repo = os.environ["REPO"]
+          manifest = {
+              "schema_version": 1,
+              "min_schema_version": 1,
+              "game_version": gv,
+              "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+              "entity_count": cnt,
+              "raw_bytes": os.path.getsize(raw),
+              "gzip_bytes": os.path.getsize(gz),
+              "raw_sha256": sha(raw),
+              "gzip_sha256": sha(gz),
+              "url": f"https://github.com/{repo}/releases/download/data-latest/sc_knowledge.sqlite.gz",
+          }
+          with open("/tmp/rb/db_manifest.json", "w", encoding="utf-8") as f:
+              json.dump(manifest, f, indent=2)
+              f.write("\n")
+          PY
+          gh release upload data-latest --repo "$REPO" --clobber \
+            /tmp/rb/sc_knowledge.sqlite.gz \
+            /tmp/rb/db_manifest.json
+          echo "Rolled back data-latest to $ASSET" >> "$GITHUB_STEP_SUMMARY"
+
   publish:
+    if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.rollback_asset == '' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -28,55 +101,138 @@ jobs:
           cd go
           CGO_ENABLED=0 go build -o sc-search ./cmd/sc-search
 
-      - name: Sync and consolidate knowledge DB
+      - name: Fetch previous data-latest snapshot for diff
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          mkdir -p /tmp/prev
+          if gh release download data-latest --repo "${{ github.repository }}" --pattern "sc_knowledge.sqlite.gz" --dir /tmp/prev 2>/dev/null; then
+            gzip -dkf /tmp/prev/sc_knowledge.sqlite.gz && echo "Downloaded previous snapshot"
+          else
+            echo "No previous data-latest snapshot found; skipping diff baseline"
+          fi
+          exit 0
+
+      - name: Sync, consolidate, and enhance knowledge DB
         env:
           UEX_API_TOKEN: ${{ secrets.UEX_API_TOKEN }}
-          SC_SEARCH_UEX_PRUNE_OTHER_VERSIONS: "1"
+          SYNC_BEST_EFFORT: "1"
+          SKIP_OFFLINE_ENHANCE: "1"
         run: |
           set -euo pipefail
           mkdir -p config data dist/db
           if [[ -n "${UEX_API_TOKEN:-}" ]]; then
             printf 'UEX_API_TOKEN=%s\n' "$UEX_API_TOKEN" > config/.env
           fi
-          ./go/sc-search ingest init
-          ./go/sc-search ingest sync aliases
-          ./go/sc-search ingest sync localization || echo "warning: localization sync failed"
-          ./go/sc-search ingest sync scmdb || echo "warning: scmdb sync failed"
-          ./go/sc-search ingest sync scw || echo "warning: scw sync failed"
-          ./go/sc-search ingest sync scw-items || echo "warning: scw-items sync failed"
-          ./go/sc-search ingest sync scw-blueprints || echo "warning: scw-blueprints sync failed"
-          ./go/sc-search ingest sync wiki || echo "warning: wiki sync failed"
-          ./go/sc-search ingest sync patch-notes || echo "warning: patch-notes sync failed"
-          ./go/sc-search ingest sync sources || echo "warning: sources sync failed"
-          if [[ -n "${UEX_API_TOKEN:-}" ]]; then
-            ./go/sc-search ingest sync uex || echo "warning: uex sync failed"
-          fi
-          ./go/sc-search ingest consolidate
+          ./scripts/sync_all.sh
           python3 -m pip install --quiet pypinyin || true
-          PYTHONPATH=tools/offline python3 -m sc_offline.cli enhance-all --db data/sc_knowledge.sqlite || echo "warning: offline enhance-all failed"
+          PYTHONPATH=tools/offline python3 -m sc_offline.cli enhance-all --db data/sc_knowledge.sqlite
+
+      - name: Run quality gate and snapshot diff
+        id: gate
+        env:
+          ALLOW_DROP: ${{ github.event.inputs.allow_drop }}
+        run: |
+          set -euo pipefail
+          ARGS=(--db data/sc_knowledge.sqlite --mechanics-dir data/mechanics --summary-out dist/db/gate_summary.md)
+          if [[ -f /tmp/prev/sc_knowledge.sqlite ]]; then
+            ARGS+=(--prev /tmp/prev/sc_knowledge.sqlite)
+          fi
+          if [[ "${ALLOW_DROP:-false}" == "true" ]]; then
+            ARGS+=(--allow-drop)
+          fi
+          set +e
+          PYTHONPATH=tools/offline python3 -m sc_offline.cli gate "${ARGS[@]}" > dist/db/gate_report.json
+          GATE_EC=$?
+          set -e
+          if [[ -f dist/db/gate_summary.md ]]; then
+            cat dist/db/gate_summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+          cat dist/db/gate_report.json
+          if [[ "$GATE_EC" -ne 0 ]]; then
+            exit "$GATE_EC"
+          fi
+          UNCHANGED="$(python3 -c 'import json; print("true" if json.load(open("dist/db/gate_report.json")).get("unchanged") else "false")')"
+          GAME_VER="$(python3 -c 'import json, re; v=json.load(open("dist/db/gate_report.json"))["stats"].get("active_game_version","unknown"); print(re.sub(r"[^0-9A-Za-z._-]+","-",v) or "unknown")')"
+          echo "unchanged=$UNCHANGED" >> "$GITHUB_OUTPUT"
+          echo "game_version=$GAME_VER" >> "$GITHUB_OUTPUT"
+
+      - name: Export DB snapshot and run MCP smoke test
+        if: ${{ steps.gate.outputs.unchanged != 'true' || github.event_name == 'workflow_dispatch' }}
+        run: |
+          set -euo pipefail
           ./go/sc-search ingest export-db \
             --out dist/db \
             --base-url "https://github.com/${{ github.repository }}/releases/download/data-latest"
           test -s dist/db/sc_knowledge.sqlite.gz
           test -s dist/db/db_manifest.json
           cat dist/db/db_manifest.json
+          mkdir -p /tmp/shipped
+          gzip -dc dist/db/sc_knowledge.sqlite.gz > /tmp/shipped/sc_knowledge.sqlite
+          PYTHONPATH=tools/offline python3 -m sc_offline.cli smoke --bin ./go/sc-search --db /tmp/shipped/sc_knowledge.sqlite
 
-      - name: Publish rolling data-latest GitHub Release
+      - name: Publish rolling data-latest and prune old archives
+        if: ${{ steps.gate.outputs.unchanged != 'true' || github.event_name == 'workflow_dispatch' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          GAME_VER: ${{ steps.gate.outputs.game_version }}
         run: |
           set -euo pipefail
           TAG="data-latest"
+          STAMP="$(date -u +%Y%m%d)"
+          ARCHIVE="sc_knowledge-${GAME_VER}-${STAMP}.sqlite.gz"
+          cp dist/db/sc_knowledge.sqlite.gz "dist/db/${ARCHIVE}"
           NOTES="Automated Star Citizen knowledge DB snapshot for \`sc-search update --db\`."
-          if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" \
+          if [[ -f dist/db/gate_summary.md ]]; then
+            NOTES="$(printf '%s\n\n%s' "$NOTES" "$(cat dist/db/gate_summary.md)")"
+          fi
+          if ! gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            gh release create "$TAG" --repo "$REPO" \
               --title "Knowledge DB Snapshot (data-latest)" \
               --notes "$NOTES" \
               --latest=false \
               dist/db/sc_knowledge.sqlite.gz \
-              dist/db/db_manifest.json
+              dist/db/db_manifest.json \
+              "dist/db/${ARCHIVE}"
           else
-            gh release upload "$TAG" --clobber \
+            gh release upload "$TAG" --repo "$REPO" --clobber \
               dist/db/sc_knowledge.sqlite.gz \
-              dist/db/db_manifest.json
+              dist/db/db_manifest.json \
+              "dist/db/${ARCHIVE}"
+            gh release edit "$TAG" --repo "$REPO" --notes "$NOTES" || true
           fi
+          # Keep the 3 most recent dated archive snapshots for rollback.
+          mapfile -t OLD_ASSETS < <(
+            gh release view "$TAG" --repo "$REPO" --json assets --jq '.assets[].name' \
+              | grep -E '^sc_knowledge-.+-[0-9]{8}\.sqlite\.gz$' \
+              | sort -r \
+              | tail -n +4
+          )
+          for old in "${OLD_ASSETS[@]}"; do
+            [[ -n "$old" ]] && gh release delete-asset "$TAG" "$old" --repo "$REPO" --yes || true
+          done
+
+      - name: Skip notice when unchanged
+        if: ${{ steps.gate.outputs.unchanged == 'true' && github.event_name != 'workflow_dispatch' }}
+        run: echo "Snapshot fingerprint unchanged; skipped upload to data-latest." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open or update ops issue on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set +e
+          TITLE="[ops] Publish Knowledge DB Snapshot failed"
+          BODY="Scheduled/manual \`db_snapshot.yml\` run failed: ${RUN_URL}"
+          gh label create ops --repo "$REPO" --color "d93f0b" --description "Automated ops alerts" 2>/dev/null || true
+          ISSUE_NUM="$(gh issue list --repo "$REPO" --state open --label ops --search "$TITLE in:title" --json number --jq '.[0].number' 2>/dev/null)"
+          if [[ -n "$ISSUE_NUM" ]]; then
+            gh issue comment "$ISSUE_NUM" --repo "$REPO" --body "$BODY"
+          else
+            gh issue create --repo "$REPO" --title "$TITLE" --label ops --body "$BODY"
+          fi
+          exit 0

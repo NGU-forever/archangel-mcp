@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: market-overlay
@@ -59,3 +60,22 @@ jobs:
           destination_dir: overlay
           keep_files: true
           commit_message: "chore(overlay): refresh UEX market overlay"
+
+      - name: Open or update ops issue on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set +e
+          TITLE="[ops] Market Overlay failed"
+          BODY="Scheduled/manual \`market_overlay.yml\` run failed: ${RUN_URL}"
+          gh label create ops --repo "$REPO" --color "d93f0b" --description "Automated ops alerts" 2>/dev/null || true
+          ISSUE_NUM="$(gh issue list --repo "$REPO" --state open --label ops --search "$TITLE in:title" --json number --jq '.[0].number' 2>/dev/null)"
+          if [[ -n "$ISSUE_NUM" ]]; then
+            gh issue comment "$ISSUE_NUM" --repo "$REPO" --body "$BODY"
+          else
+            gh issue create --repo "$REPO" --title "$TITLE" --label ops --body "$BODY"
+          fi
+          exit 0

@@ -224,6 +224,10 @@ func UpdateDB(opts DBUpdateOptions) (*DBUpdateResult, error) {
 	if err := verifySQLiteSnapshot(tmpDB, manifest.EntityCount); err != nil {
 		return nil, err
 	}
+	// Keep one rollback copy of the previous local DB before replacing it.
+	if _, statErr := os.Stat(targetPath); statErr == nil {
+		_ = copyFile(targetPath, targetPath+".bak")
+	}
 	if err := os.Rename(tmpDB, targetPath); err != nil {
 		return nil, fmt.Errorf("db update: atomic replace: %w", err)
 	}

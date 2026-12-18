@@ -44,6 +44,7 @@ jobs:
       - name: Init and sync knowledge DB
         env:
           UEX_API_TOKEN: ${{ secrets.UEX_API_TOKEN }}
+          SKIP_OFFLINE_ENHANCE: "1"
         run: |
           mkdir -p config
           if [[ -n "${UEX_API_TOKEN:-}" ]]; then
@@ -101,6 +102,25 @@ jobs:
         run: |
           python3 -m pip install --quiet pypinyin || true
           PYTHONPATH=tools/offline python3 -m sc_offline.cli enhance-all --db data/sc_knowledge.sqlite
+
+      - name: Run quality gate and MCP smoke test
+        env:
+          ALLOW_DROP: ${{ github.event.inputs.allow_stale_uex }}
+        run: |
+          set -euo pipefail
+          ARGS=(--db data/sc_knowledge.sqlite --mechanics-dir data/mechanics --summary-out /tmp/release_gate.md)
+          if [[ "${ALLOW_DROP:-false}" == "true" ]]; then
+            ARGS+=(--allow-drop)
+          fi
+          set +e
+          PYTHONPATH=tools/offline python3 -m sc_offline.cli gate "${ARGS[@]}"
+          EC=$?
+          set -e
+          [[ -f /tmp/release_gate.md ]] && cat /tmp/release_gate.md >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$EC" -ne 0 ]]; then
+            exit "$EC"
+          fi
+          PYTHONPATH=tools/offline python3 -m sc_offline.cli smoke --bin ./go/sc-search --db data/sc_knowledge.sqlite
 
       - name: Upload DB bundle
         uses: actions/upload-artifact@v4
