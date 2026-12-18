@@ -54,7 +54,7 @@ func rebuildAliases(tx *sql.Tx, aliases []stagedAlias, align *alignResult) (int,
 	return count, nil
 }
 
-func rebuildFacts(tx *sql.Tx, facts []stagedFact, align *alignResult) (int, error) {
+func rebuildFacts(tx *sql.Tx, facts []stagedFact, align *alignResult, activeVer string) (int, error) {
 	type factKey struct {
 		Entity int64
 		Key    string
@@ -75,10 +75,10 @@ func rebuildFacts(tx *sql.Tx, facts []stagedFact, align *alignResult) (int, erro
 			bestFact[k] = f
 			continue
 		}
-		// Higher-priority source wins; on ties prefer a non-null numeric value.
-		ri := kindSourceRank(group.Kind, f.Source)
-		rj := kindSourceRank(group.Kind, cur.Source)
-		if ri < rj || (ri == rj && cur.ValueNum == nil && f.ValueNum != nil) {
+		// Version-aware arbitration by volatility class; on ties prefer a non-null numeric value.
+		vol := factVolatility(group.Kind, key)
+		cmp := preferCandidate(group.Kind, vol, f.Source, f.GameVersion, cur.Source, cur.GameVersion, activeVer)
+		if cmp < 0 || (cmp == 0 && cur.ValueNum == nil && f.ValueNum != nil) {
 			bestFact[k] = f
 		}
 	}
@@ -115,7 +115,7 @@ func rebuildFacts(tx *sql.Tx, facts []stagedFact, align *alignResult) (int, erro
 	return count, nil
 }
 
-func rebuildRelations(tx *sql.Tx, rels []stagedRelation, align *alignResult) (int, error) {
+func rebuildRelations(tx *sql.Tx, rels []stagedRelation, align *alignResult, activeVer string) (int, error) {
 	type relKey struct {
 		From int64
 		To   int64
@@ -130,7 +130,7 @@ func rebuildRelations(tx *sql.Tx, rels []stagedRelation, align *alignResult) (in
 		}
 		k := relKey{From: from.ID, To: to.ID, Type: r.RelType}
 		cur, ok := bestRel[k]
-		if !ok || kindSourceRank(from.Kind, r.Source) < kindSourceRank(from.Kind, cur.Source) {
+		if !ok || preferCandidate(from.Kind, relationVolatility(r.RelType), r.Source, r.GameVersion, cur.Source, cur.GameVersion, activeVer) < 0 {
 			bestRel[k] = r
 		}
 	}
@@ -170,7 +170,33 @@ func rebuildRelations(tx *sql.Tx, rels []stagedRelation, align *alignResult) (in
 	return count, nil
 }
 
-func rebuildPrices(tx *sql.Tx, prices []stagedPrice, align *alignResult) (int, error) {
+func rebuildPrices(tx *sql.Tx, prices []stagedPrice, align *alignResult, activeVer string) (int, error) {
+	// Keep one winning quote per (commodity, terminal, side) preferring the
+	// newest game version and latest reported_at so cross-major prices (e.g.
+	// 4.x vs 5.0) are never mixed when computing min_buy_price or trade routes.
+	type priceKey struct {
+		Commodity int64
+		Terminal  int64
+		Side      string
+	}
+	best := map[priceKey]stagedPrice{}
+	for _, p := range prices {
+		item := align.BySrc[srcKey{p.Source, p.ItemKind, p.ItemUID}]
+		terminal := align.BySrc[srcKey{p.Source, "terminal", p.TerminalUID}]
+		if item == nil || terminal == nil {
+			continue
+		}
+		k := priceKey{Commodity: item.ID, Terminal: terminal.ID, Side: p.Side}
+		cur, ok := best[k]
+		if !ok {
+			best[k] = p
+			continue
+		}
+		cmp := preferCandidate(item.Kind, volHigh, p.Source, p.GameVersion, cur.Source, cur.GameVersion, activeVer)
+		if cmp < 0 || (cmp == 0 && p.ReportedAt > cur.ReportedAt) {
+			best[k] = p
+		}
+	}
 	stmt, err := tx.Prepare(`
 		INSERT OR IGNORE INTO prices (
 		  commodity_entity_id, terminal_entity_id, side, price, scu_available,
@@ -181,18 +207,27 @@ func rebuildPrices(tx *sql.Tx, prices []stagedPrice, align *alignResult) (int, e
 		return 0, err
 	}
 	defer stmt.Close()
-	count := 0
-	for _, p := range prices {
-		item := align.BySrc[srcKey{p.Source, p.ItemKind, p.ItemUID}]
-		terminal := align.BySrc[srcKey{p.Source, "terminal", p.TerminalUID}]
-		if item == nil || terminal == nil {
-			continue
+	keys := make([]priceKey, 0, len(best))
+	for k := range best {
+		keys = append(keys, k)
+	}
+	sort.Slice(keys, func(i, j int) bool {
+		if keys[i].Commodity != keys[j].Commodity {
+			return keys[i].Commodity < keys[j].Commodity
 		}
+		if keys[i].Terminal != keys[j].Terminal {
+			return keys[i].Terminal < keys[j].Terminal
+		}
+		return keys[i].Side < keys[j].Side
+	})
+	count := 0
+	for _, k := range keys {
+		p := best[k]
 		var scu any
 		if p.SCU != nil {
 			scu = *p.SCU
 		}
-		res, err := stmt.Exec(item.ID, terminal.ID, p.Side, p.Price, scu, nullStr(p.ReportedAt), p.Source, p.GameVersion)
+		res, err := stmt.Exec(k.Commodity, k.Terminal, k.Side, p.Price, scu, nullStr(p.ReportedAt), p.Source, p.GameVersion)
 		if err != nil {
 			return count, err
 		}
@@ -225,7 +260,13 @@ func rebuildDocuments(tx *sql.Tx, docs []stagedDoc, align *alignResult) (int, er
 				entityID = id
 			}
 		}
-		if _, err := stmt.Exec(entityID, d.Title, nullStr(d.URL), d.Body, d.Source, d.GameVersion); err != nil {
+		gv := d.GameVersion
+		if d.Source == patchNotesSource && (gv == "" || gv == patchNotesGameVersion) {
+			if parsed := extractPatchNoteVersion(d.Title); parsed != "" {
+				gv = parsed
+			}
+		}
+		if _, err := stmt.Exec(entityID, d.Title, nullStr(d.URL), d.Body, d.Source, gv); err != nil {
 			return count, err
 		}
 		count++

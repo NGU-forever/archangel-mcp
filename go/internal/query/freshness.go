@@ -2,7 +2,9 @@ package query
 
 import (
 	"database/sql"
+	"fmt"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 
@@ -31,6 +33,14 @@ func IsComparableGameVersion(gameVersion string) bool {
 }
 
 func LiveGameVersion(db *sql.DB) (string, error) {
+	if db != nil {
+		var metaVer string
+		if err := db.QueryRow(`SELECT value FROM db_meta WHERE key = 'active_game_version'`).Scan(&metaVer); err == nil {
+			if label := ShortLiveLabel(metaVer); label != "" {
+				return label, nil
+			}
+		}
+	}
 	rows, err := DataFreshness(db, "scmdb")
 	if err != nil {
 		return LiveFallback, err
@@ -172,4 +182,97 @@ func AttachFreshness(db *sql.DB, meta map[string]any) map[string]any {
 func IsStaleVsLive(live, sourceVer string) bool {
 	v := ShortLiveLabel(sourceVer)
 	return live != "" && IsComparableGameVersion(v) && v != live
+}
+
+// MajorVersion returns the leading major version number of a semver-like label.
+func MajorVersion(gameVersion string) (int, bool) {
+	label := ShortLiveLabel(gameVersion)
+	if !IsComparableGameVersion(label) {
+		return 0, false
+	}
+	part := label
+	if i := strings.IndexByte(label, '.'); i > 0 {
+		part = label[:i]
+	}
+	n, err := strconv.Atoi(part)
+	if err != nil {
+		return 0, false
+	}
+	return n, true
+}
+
+// VersionNum converts a semver-like label (e.g. "4.10.3") into a comparable integer.
+func VersionNum(gameVersion string) (int64, bool) {
+	label := ShortLiveLabel(gameVersion)
+	if !IsComparableGameVersion(label) {
+		return 0, false
+	}
+	parts := strings.Split(label, ".")
+	if len(parts) < 2 {
+		return 0, false
+	}
+	maj, err1 := strconv.Atoi(parts[0])
+	min, err2 := strconv.Atoi(parts[1])
+	if err1 != nil || err2 != nil {
+		return 0, false
+	}
+	var pat int
+	if len(parts) >= 3 {
+		pat, _ = strconv.Atoi(parts[2])
+	}
+	return int64(maj)*1_000_000 + int64(min)*1_000 + int64(pat), true
+}
+
+// IsReportedAtStale reports whether an RFC3339 reported_at timestamp is older than maxAge.
+func IsReportedAtStale(reportedAt string, now time.Time, maxAge time.Duration) bool {
+	s := strings.TrimSpace(reportedAt)
+	if s == "" {
+		return false
+	}
+	t, err := time.Parse(time.RFC3339, s)
+	if err != nil {
+		return false
+	}
+	return now.Sub(t) > maxAge
+}
+
+// CollectStaleFields inspects entity facts and price summaries against live and
+// now, returning concise human-readable descriptors such as "cargo_scu (4.10.3)"
+// or "price:buy (older than 30d: 2025-03-14)".
+func CollectStaleFields(live string, facts []map[string]any, prices map[string]any, now time.Time) []string {
+	seen := map[string]bool{}
+	var out []string
+	add := func(label string) {
+		if label == "" || seen[label] || len(out) >= 12 {
+			return
+		}
+		seen[label] = true
+		out = append(out, label)
+	}
+	const maxPriceAge = 30 * 24 * time.Hour
+	for _, side := range []string{"buy", "sell", "rent"} {
+		entry, ok := prices[side].(map[string]any)
+		if !ok {
+			continue
+		}
+		gv := anyx.String(entry["game_version"])
+		rep := anyx.String(entry["reported_at"])
+		if IsStaleVsLive(live, gv) {
+			add(fmt.Sprintf("price:%s (%s)", side, ShortLiveLabel(gv)))
+		} else if IsReportedAtStale(rep, now, maxPriceAge) {
+			day := rep
+			if len(day) >= 10 {
+				day = day[:10]
+			}
+			add(fmt.Sprintf("price:%s (reported %s)", side, day))
+		}
+	}
+	for _, f := range facts {
+		key := anyx.String(f["key"])
+		gv := anyx.String(f["game_version"])
+		if key != "" && IsStaleVsLive(live, gv) {
+			add(fmt.Sprintf("%s (%s)", key, ShortLiveLabel(gv)))
+		}
+	}
+	return out
 }

@@ -114,7 +114,7 @@ func UpsertAlias(conn DBTX, entityID int64, alias, lang, source string) error {
 	if err != nil || source == "" || alias == "" {
 		return err
 	}
-	if err := stageEntityRef(conn, source, entityID); err != nil {
+	if err := stageEntityRef(conn, source, entityID, ""); err != nil {
 		return err
 	}
 	_, err = conn.Exec(
@@ -143,19 +143,33 @@ func ClearStagedSource(conn DBTX, source string) error {
 	return nil
 }
 
-// stageEntityRef mirrors an entity into src_entities for one source.
-func stageEntityRef(conn DBTX, source string, entityID int64) error {
+// stageEntityRef mirrors an entity into src_entities for one source, recording
+// the syncing source's own gameVersion instead of inheriting another source's
+// game_version from entities. When gameVersion is empty (e.g. aliases without
+// a version argument), an existing non-empty staged game_version is preserved.
+func stageEntityRef(conn DBTX, source string, entityID int64, gameVersion string) error {
 	_, err := conn.Exec(
-		"INSERT OR IGNORE INTO src_entities (source, source_uid, kind, raw_name, slug, game_version, extra_json) "+
-			"SELECT ?, "+stagedUIDFor("entities")+", kind, canonical_name, slug, game_version, COALESCE(uuid, '') "+
-			"FROM entities WHERE id = ?",
-		source, entityID,
+		"INSERT INTO src_entities (source, source_uid, kind, raw_name, slug, game_version, extra_json) "+
+			"SELECT ?, "+stagedUIDFor("entities")+", kind, canonical_name, slug, COALESCE(NULLIF(?, ''), game_version), COALESCE(uuid, '') "+
+			"FROM entities WHERE id = ? "+
+			"ON CONFLICT(source, kind, source_uid) DO UPDATE SET game_version = excluded.game_version "+
+			"WHERE ? != '' AND (src_entities.game_version = '' OR src_entities.game_version != excluded.game_version)",
+		source, gameVersion, entityID, gameVersion,
 	)
 	return err
 }
 
 func stageFactRow(conn DBTX, source string, entityID int64, key, valueText string, valueNum *float64, unit, gameVersion string) error {
-	if err := stageEntityRef(conn, source, entityID); err != nil {
+	if err := stageEntityRef(conn, source, entityID, gameVersion); err != nil {
+		return err
+	}
+	// Keep one staged row per (source, kind, source_uid, key) so repeated
+	// UpsertFact calls within a single sync do not pile up duplicates.
+	if _, err := conn.Exec(
+		"DELETE FROM src_facts WHERE source = ? AND key = ? AND (kind, source_uid) IN "+
+			"(SELECT kind, "+stagedUIDFor("entities")+" FROM entities WHERE id = ?)",
+		source, key, entityID,
+	); err != nil {
 		return err
 	}
 	var num any
@@ -171,10 +185,10 @@ func stageFactRow(conn DBTX, source string, entityID int64, key, valueText strin
 }
 
 func stageRelationRow(conn DBTX, source string, fromID, toID int64, relType string, qty *float64, metaJSON, gameVersion string) error {
-	if err := stageEntityRef(conn, source, fromID); err != nil {
+	if err := stageEntityRef(conn, source, fromID, gameVersion); err != nil {
 		return err
 	}
-	if err := stageEntityRef(conn, source, toID); err != nil {
+	if err := stageEntityRef(conn, source, toID, gameVersion); err != nil {
 		return err
 	}
 	var q any
@@ -191,10 +205,10 @@ func stageRelationRow(conn DBTX, source string, fromID, toID int64, relType stri
 }
 
 func stagePriceRow(conn DBTX, source string, itemID, terminalID int64, side string, price float64, scu *float64, reportedAt, gameVersion string) error {
-	if err := stageEntityRef(conn, source, itemID); err != nil {
+	if err := stageEntityRef(conn, source, itemID, gameVersion); err != nil {
 		return err
 	}
-	if err := stageEntityRef(conn, source, terminalID); err != nil {
+	if err := stageEntityRef(conn, source, terminalID, gameVersion); err != nil {
 		return err
 	}
 	var scuVal any
@@ -212,7 +226,7 @@ func stagePriceRow(conn DBTX, source string, itemID, terminalID int64, side stri
 
 func stageDocumentRow(conn DBTX, source string, entityID *int64, title, body, url, gameVersion string) error {
 	if entityID != nil && *entityID != 0 {
-		if err := stageEntityRef(conn, source, *entityID); err != nil {
+		if err := stageEntityRef(conn, source, *entityID, gameVersion); err != nil {
 			return err
 		}
 		_, err := conn.Exec(
@@ -230,11 +244,14 @@ func stageDocumentRow(conn DBTX, source string, entityID *int64, title, body, ur
 	return err
 }
 
-func ClearSourceFactsRelations(conn DBTX, source, gameVersion string) error {
-	if _, err := conn.Exec("DELETE FROM facts WHERE source = ? AND game_version = ?", source, gameVersion); err != nil {
+// ClearSourceFactsRelations removes all canonical facts and relations for one
+// source regardless of game_version so upgrading (e.g. 4.10.3 -> 5.0.0) never
+// leaves stale rows from the prior version alongside the new sync.
+func ClearSourceFactsRelations(conn DBTX, source, _ string) error {
+	if _, err := conn.Exec("DELETE FROM facts WHERE source = ?", source); err != nil {
 		return err
 	}
-	_, err := conn.Exec("DELETE FROM relations WHERE source = ? AND game_version = ?", source, gameVersion)
+	_, err := conn.Exec("DELETE FROM relations WHERE source = ?", source)
 	return err
 }
 
@@ -296,8 +313,8 @@ func UpsertFact(conn DBTX, entityID int64, key, source, gameVersion string, inge
 	return stageFactRow(conn, source, entityID, key, valueText, valueNum, unit, gameVersion)
 }
 
-func ClearSourceDocuments(conn DBTX, source, gameVersion string) error {
-	_, err := conn.Exec("DELETE FROM documents WHERE source = ? AND game_version = ?", source, gameVersion)
+func ClearSourceDocuments(conn DBTX, source, _ string) error {
+	_, err := conn.Exec("DELETE FROM documents WHERE source = ?", source)
 	return err
 }
 

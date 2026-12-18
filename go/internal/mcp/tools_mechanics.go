@@ -2,6 +2,7 @@ package mcp
 
 import (
 	"context"
+	"fmt"
 	"strings"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -50,15 +51,32 @@ func registerMechanicsTool(server *mcp.Server, d serverDeps) {
 		baseMeta := map[string]any{
 			"count": len(cards),
 		}
+		gapNote := ""
 		if d.db != nil {
 			if live, err := query.LiveGameVersion(d.db); err == nil && live != "" {
 				baseMeta["as_of"] = live
+				if liveMaj, okL := query.MajorVersion(live); okL && len(cards) > 0 {
+					var staleCards []string
+					for _, c := range cards {
+						if cardMaj, okC := query.MajorVersion(c.Version); okC && cardMaj < liveMaj {
+							staleCards = append(staleCards, fmt.Sprintf("%s (%s)", c.Topic, c.Version))
+						}
+					}
+					if len(staleCards) > 0 {
+						baseMeta["stale_cards"] = staleCards
+						if cov == coverageComplete {
+							cov = coverageSnapshotStale
+						}
+						gapNote = fmt.Sprintf("部分机制卡基于旧主版本（%s），当前游戏为 %s，核心机制可能已变动", strings.Join(staleCards, ", "), live)
+					}
+				}
 			}
 		}
 		meta := applyCoverage(d.db, baseMeta, CoverageOpts{
 			Coverage:   cov,
 			Domains:    domains,
 			SearchTerm: tipQuery,
+			GapNote:    gapNote,
 		})
 		// Mechanics cards explicitly reference external domains for live details;
 		// always surface personalized external_hints when domains are declared.

@@ -5,7 +5,9 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
+	"unicode/utf8"
 )
 
 type rebuildStats struct {
@@ -33,19 +35,19 @@ func clearCanonical(tx *sql.Tx) error {
 	return err
 }
 
-func rebuildCanonical(tx *sql.Tx, data stagedData, align *alignResult) (rebuildStats, error) {
+func rebuildCanonical(tx *sql.Tx, data stagedData, align *alignResult, activeVer string) (rebuildStats, error) {
 	var stats rebuildStats
 	var err error
 	if stats.Aliases, err = rebuildAliases(tx, data.Aliases, align); err != nil {
 		return stats, err
 	}
-	if stats.Facts, err = rebuildFacts(tx, data.Facts, align); err != nil {
+	if stats.Facts, err = rebuildFacts(tx, data.Facts, align, activeVer); err != nil {
 		return stats, err
 	}
-	if stats.Relations, err = rebuildRelations(tx, data.Relations, align); err != nil {
+	if stats.Relations, err = rebuildRelations(tx, data.Relations, align, activeVer); err != nil {
 		return stats, err
 	}
-	if stats.Prices, err = rebuildPrices(tx, data.Prices, align); err != nil {
+	if stats.Prices, err = rebuildPrices(tx, data.Prices, align, activeVer); err != nil {
 		return stats, err
 	}
 	if stats.Documents, err = rebuildDocuments(tx, data.Docs, align); err != nil {
@@ -94,17 +96,16 @@ func resolveDocTarget(align *alignResult, d stagedDoc) (int64, bool) {
 }
 
 func buildLocDictionary(tx *sql.Tx, data stagedData, align *alignResult) (int, error) {
-	// Append-only: terms captured while a localization pseudo-entity was being
-	// pruned must survive later runs, when that entity no longer exists.
-	stmt, err := tx.Prepare(`
-		INSERT OR IGNORE INTO loc_dictionary (ini_key, kind_hint, en_name, zh_name)
-		VALUES (?, ?, ?, ?)
-	`)
-	if err != nil {
-		return 0, err
+	// Aggregate all candidate Chinese names per ini_key first so multiple
+	// global.ini keys sharing the same English name never overwrite each other
+	// within a single consolidate run or emit spurious localization_legacy rows.
+	type dictEntry struct {
+		kind       string
+		en         string
+		candidates map[string]struct{}
+		entityIDs  map[int64]struct{}
 	}
-	defer stmt.Close()
-	count := 0
+	entries := map[string]*dictEntry{}
 	for _, a := range data.Aliases {
 		if a.Lang != "zh" || a.Source != "localization" {
 			continue
@@ -124,12 +125,86 @@ func buildLocDictionary(tx *sql.Tx, data stagedData, align *alignResult) (int, e
 			kind = "item"
 		}
 		iniKey := "loc:" + strings.ToLower(en) + "|" + kind
-		res, err := stmt.Exec(iniKey, kind, en, zh)
+		e := entries[iniKey]
+		if e == nil {
+			e = &dictEntry{
+				kind:       kind,
+				en:         en,
+				candidates: map[string]struct{}{},
+				entityIDs:  map[int64]struct{}{},
+			}
+			entries[iniKey] = e
+		}
+		e.candidates[zh] = struct{}{}
+		if align != nil {
+			if g := align.BySrc[srcKey{a.Source, a.Kind, a.SourceUID}]; g != nil {
+				e.entityIDs[g.ID] = struct{}{}
+			}
+		}
+	}
+
+	keys := make([]string, 0, len(entries))
+	for k := range entries {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+
+	lookupOld, err := tx.Prepare(`SELECT zh_name FROM loc_dictionary WHERE ini_key = ?`)
+	if err != nil {
+		return 0, err
+	}
+	defer lookupOld.Close()
+	stmt, err := tx.Prepare(`
+		INSERT INTO loc_dictionary (ini_key, kind_hint, en_name, zh_name)
+		VALUES (?, ?, ?, ?)
+		ON CONFLICT(ini_key) DO UPDATE SET
+			en_name = excluded.en_name,
+			zh_name = excluded.zh_name
+		WHERE loc_dictionary.zh_name != excluded.zh_name
+	`)
+	if err != nil {
+		return 0, err
+	}
+	defer stmt.Close()
+	legacyStmt, err := tx.Prepare(`
+		INSERT OR IGNORE INTO aliases (entity_id, alias, lang, source)
+		VALUES (?, ?, 'zh', 'localization_legacy')
+	`)
+	if err != nil {
+		return 0, err
+	}
+	defer legacyStmt.Close()
+
+	count := 0
+	for _, iniKey := range keys {
+		e := entries[iniKey]
+		cands := make([]string, 0, len(e.candidates))
+		for c := range e.candidates {
+			cands = append(cands, c)
+		}
+		sort.Slice(cands, func(i, j int) bool {
+			ri := utf8.RuneCountInString(cands[i])
+			rj := utf8.RuneCountInString(cands[j])
+			if ri != rj {
+				return ri < rj
+			}
+			return cands[i] < cands[j]
+		})
+		bestZH := cands[0]
+
+		var prevZH string
+		_ = lookupOld.QueryRow(iniKey).Scan(&prevZH)
+		res, err := stmt.Exec(iniKey, e.kind, e.en, bestZH)
 		if err != nil {
 			return count, err
 		}
 		if n, _ := res.RowsAffected(); n > 0 {
 			count++
+			if _, stillCurrent := e.candidates[prevZH]; prevZH != "" && prevZH != bestZH && !stillCurrent {
+				for eid := range e.entityIDs {
+					_, _ = legacyStmt.Exec(eid, prevZH)
+				}
+			}
 		}
 	}
 	return count, nil

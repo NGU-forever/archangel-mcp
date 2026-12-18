@@ -163,7 +163,7 @@ func applyUexPayload(conn DBTX, runID int64, gameVersion string, terminals, comm
 		if !hasC || !hasT {
 			continue
 		}
-		reported := anyx.First(anyx.String(p["date_modified"]), anyx.String(p["date_added"]))
+		reported := formatUexTimestamp(p["date_modified"], p["date_added"])
 		if buy := maybeFloat(p["price_buy"]); buy != nil && *buy > 0 {
 			scu := maybeFloat(p["scu_buy"])
 			if scu == nil {
@@ -269,7 +269,7 @@ func applyUexVehiclePurchases(conn DBTX, runID int64, gameVersion string, termin
 		if !hasS || !hasT {
 			continue
 		}
-		reported := anyx.First(anyx.String(p["date_modified"]), anyx.String(p["date_added"]))
+		reported := formatUexTimestamp(p["date_modified"], p["date_added"])
 		if err := ReplacePrice(conn, shipID, terminalID, "buy", *buy, uexSource, gameVersion, runID, nil, reported); err != nil {
 			return count, err
 		}

@@ -3,7 +3,12 @@ package ingest
 import (
 	"database/sql"
 	"fmt"
+	"strings"
 )
+
+// CurrentSchemaVersion is persisted in SQLite PRAGMA user_version so readers
+// and future migrations can detect the layout version without column probing.
+const CurrentSchemaVersion = 3
 
 // MigrateSchema upgrades an existing knowledge DB in place before the embedded
 // schema runs. CREATE TABLE IF NOT EXISTS never adds columns, so new columns and
@@ -37,11 +42,39 @@ func MigrateSchema(conn *sql.DB) error {
 		}
 	}
 
-	// The legacy unique key included game_version, which is exactly what split
-	// every entity into one island per source. Drop it; identity is now
-	// (kind, canonical_key).
+	// The legacy unique keys included game_version, which split every entity
+	// into one island per source. Drop them so identity is (kind, canonical_key)
+	// and (kind, uuid).
 	if _, err := conn.Exec("DROP INDEX IF EXISTS idx_entities_name"); err != nil {
 		return fmt.Errorf("drop legacy entities name index: %w", err)
+	}
+	var uuidIdxSQL sql.NullString
+	if err := conn.QueryRow(
+		"SELECT sql FROM sqlite_master WHERE type = 'index' AND name = 'idx_entities_uuid'",
+	).Scan(&uuidIdxSQL); err == nil && uuidIdxSQL.Valid && strings.Contains(strings.ToLower(uuidIdxSQL.String), "game_version") {
+		if _, err := conn.Exec("DROP INDEX idx_entities_uuid"); err != nil {
+			return fmt.Errorf("drop legacy entities uuid index: %w", err)
+		}
+	}
+	// Drop redundant indexes (covered by COLLATE NOCASE or (from/to, rel_type) composites).
+	for _, stmt := range []string{
+		"DROP INDEX IF EXISTS idx_prices_commodity_side",
+		"DROP INDEX IF EXISTS idx_aliases_alias",
+		"DROP INDEX IF EXISTS idx_relations_type_to",
+		"DROP INDEX IF EXISTS idx_relations_type_from",
+	} {
+		if _, err := conn.Exec(stmt); err != nil {
+			return fmt.Errorf("%s: %w", stmt, err)
+		}
+	}
+	// Rebuild idx_facts_key_text if it still indexes unbounded value_text columns into the B-Tree.
+	var factTextIdxSQL sql.NullString
+	if err := conn.QueryRow(
+		"SELECT sql FROM sqlite_master WHERE type = 'index' AND name = 'idx_facts_key_text'",
+	).Scan(&factTextIdxSQL); err == nil && factTextIdxSQL.Valid && strings.Contains(strings.ToLower(factTextIdxSQL.String), "collate nocase") {
+		if _, err := conn.Exec("DROP INDEX idx_facts_key_text"); err != nil {
+			return fmt.Errorf("drop bloated facts text index: %w", err)
+		}
 	}
 
 	if ok, err := tableExists(conn, "aliases"); err != nil {

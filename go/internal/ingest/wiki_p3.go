@@ -217,7 +217,11 @@ func SyncPatchNotes(conn *sql.DB, docs []WikiDoc, client *http.Client) (int, err
 		}
 		n := 0
 		for _, doc := range docs {
-			if _, err := InsertDocument(tx, doc.Title, doc.Body, patchNotesSource, patchNotesGameVersion, runID, doc.EntityID, doc.URL); err != nil {
+			docVer := extractPatchNoteVersion(doc.Title)
+			if docVer == "" {
+				docVer = patchNotesGameVersion
+			}
+			if _, err := InsertDocument(tx, doc.Title, doc.Body, patchNotesSource, docVer, runID, doc.EntityID, doc.URL); err != nil {
 				return n, err
 			}
 			n++

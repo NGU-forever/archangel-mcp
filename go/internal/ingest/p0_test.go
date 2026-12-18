@@ -317,8 +317,8 @@ func TestNewIndexesUsed(t *testing.T) {
 		{"facts text", "SELECT entity_id FROM facts WHERE key = 'x' AND value_text = 'y' COLLATE NOCASE", "idx_facts_key_text"},
 		{"facts num", "SELECT entity_id FROM facts WHERE key = 'x' AND value_num >= 1", "idx_facts_key_num"},
 		{"documents entity", "SELECT title FROM documents WHERE entity_id = 1", "idx_documents_entity"},
-		{"relations type to", "SELECT from_id FROM relations WHERE rel_type = 'x' AND to_id = 1", "idx_relations_type_to"},
-		{"relations type from", "SELECT to_id FROM relations WHERE rel_type = 'x' AND from_id = 1", "idx_relations_type_from"},
+		{"relations type to", "SELECT from_id FROM relations WHERE rel_type = 'x' AND to_id = 1", "idx_relations_to_type_from"},
+		{"relations type from", "SELECT to_id FROM relations WHERE rel_type = 'x' AND from_id = 1", "idx_relations_from_type_to"},
 	}
 	for _, tc := range cases {
 		rows, err := conn.Query("EXPLAIN QUERY PLAN " + tc.sql)

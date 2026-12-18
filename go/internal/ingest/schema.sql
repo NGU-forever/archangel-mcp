@@ -1,3 +1,8 @@
+CREATE TABLE IF NOT EXISTS db_meta (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS ingest_runs (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   source TEXT NOT NULL,
@@ -44,8 +49,6 @@ CREATE TABLE IF NOT EXISTS aliases (
   is_ambiguous INTEGER NOT NULL DEFAULT 0
 );
 
-CREATE INDEX IF NOT EXISTS idx_aliases_alias ON aliases(alias);
-
 CREATE UNIQUE INDEX IF NOT EXISTS idx_aliases_unique
   ON aliases(entity_id, alias, lang, source);
 
@@ -71,8 +74,9 @@ CREATE TABLE IF NOT EXISTS facts (
 CREATE INDEX IF NOT EXISTS idx_facts_entity_key
   ON facts(entity_id, key);
 
+-- Index (key, entity_id) without copying large value_text/JSON blobs into the B-Tree.
 CREATE INDEX IF NOT EXISTS idx_facts_key_text
-  ON facts(key, value_text COLLATE NOCASE, entity_id)
+  ON facts(key, entity_id)
   WHERE value_text IS NOT NULL;
 
 CREATE INDEX IF NOT EXISTS idx_facts_key_num
@@ -94,9 +98,6 @@ CREATE TABLE IF NOT EXISTS prices (
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_prices_latest
   ON prices(commodity_entity_id, terminal_entity_id, side, source, game_version);
-
-CREATE INDEX IF NOT EXISTS idx_prices_commodity_side
-  ON prices(commodity_entity_id, side);
 
 CREATE INDEX IF NOT EXISTS idx_prices_terminal
   ON prices(terminal_entity_id);
@@ -120,12 +121,6 @@ CREATE INDEX IF NOT EXISTS idx_relations_from_type_to
 
 CREATE INDEX IF NOT EXISTS idx_relations_to_type_from
   ON relations(to_id, rel_type, from_id);
-
-CREATE INDEX IF NOT EXISTS idx_relations_type_to
-  ON relations(rel_type, to_id, from_id);
-
-CREATE INDEX IF NOT EXISTS idx_relations_type_from
-  ON relations(rel_type, from_id, to_id);
 
 CREATE TABLE IF NOT EXISTS documents (
   id INTEGER PRIMARY KEY AUTOINCREMENT,

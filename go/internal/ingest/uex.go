@@ -37,6 +37,7 @@ func SyncUexLive(conn *sql.DB, repoRoot string) (int, error) {
 	}
 	client := &http.Client{Timeout: 60 * time.Second}
 	base := uexDefaultBase
+	liveVersion, ptuVersion := fetchUexVersions(client, base, token)
 	terminals, err := uexGet(client, base, token, "terminals")
 	if err != nil {
 		_ = FinishRun(conn, runID, "failed", nil, err.Error(), "")
@@ -71,6 +72,7 @@ func SyncUexLive(conn *sql.DB, repoRoot string) (int, error) {
 		Vehicles: vehicles, VehiclePurchases: purchases,
 		VehicleRentals: rentals, ItemPrices: itemPrices,
 		RefineryYields: refYields, RefineryMethods: refMethods,
+		GameVersion: liveVersion,
 	}
 	count, err := applyInTx(conn, func(tx *sql.Tx) (int, error) {
 		return ApplyUex(tx, runID, payload)
@@ -79,13 +81,19 @@ func SyncUexLive(conn *sql.DB, repoRoot string) (int, error) {
 		_ = FinishRun(conn, runID, "failed", nil, err.Error(), "")
 		return 0, err
 	}
-	gv := pickGameVersion(terminals, commodities, prices, vehicles, purchases)
+	gv := payload.GameVersion
+	if gv == "" {
+		gv = pickGameVersion(terminals, commodities, prices, vehicles, purchases)
+	}
 	if gv == "" {
 		gv = "unknown"
 	}
 	rc := count
 	if err := FinishRun(conn, runID, "ok", &rc, "", gv); err != nil {
 		return count, err
+	}
+	if ptuVersion != "" {
+		_ = SetDBMeta(conn, "ptu_game_version", ptuVersion)
 	}
 	return count, nil
 }

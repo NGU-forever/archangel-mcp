@@ -118,12 +118,10 @@ func resolveShipShortKeys(kind string, keys []string, variants map[string][]stag
 	}
 }
 
-func buildAlignedGroup(kind, key string, members []stagedEntity, rules map[srcKey]string, zhBySrc map[srcKey]string, dataKeys map[srcKey]bool, res *alignResult) *alignedGroup {
+func buildAlignedGroup(kind, key string, members []stagedEntity, rules map[srcKey]string, zhBySrc map[srcKey]string, dataKeys map[srcKey]bool, activeVer string, res *alignResult) *alignedGroup {
 	sort.SliceStable(members, func(i, j int) bool {
-		ri := kindSourceRank(kind, members[i].Source)
-		rj := kindSourceRank(kind, members[j].Source)
-		if ri != rj {
-			return ri < rj
+		if c := preferCandidate(kind, volMedium, members[i].Source, members[i].GameVersion, members[j].Source, members[j].GameVersion, activeVer); c != 0 {
+			return c < 0
 		}
 		return members[i].UID < members[j].UID
 	})

@@ -271,9 +271,10 @@ func materializeLocationDirectory(tx *sql.Tx) error {
 }
 
 // materializeCraftRelations materializes blueprint --(crafts)--> item/ship so the
-// output object is one hop away instead of being recomputed per query.
+// output object is one hop away instead of being recomputed per query, and
+// backfills missing blueprint Chinese names from the matched output entity.
 func materializeCraftRelations(tx *sql.Tx) error {
-	_, err := tx.Exec(`
+	if _, err := tx.Exec(`
 		INSERT INTO relations (from_id, to_id, rel_type, source, game_version)
 		SELECT bp.entity_id, bp.output_entity_id, 'crafts', 'consolidate', ''
 		FROM blueprint_profiles bp
@@ -284,6 +285,62 @@ func materializeCraftRelations(tx *sql.Tx) error {
 		      AND r.to_id = bp.output_entity_id
 		      AND r.rel_type = 'crafts'
 		  )
+	`); err != nil {
+		return err
+	}
+	// Backfill blueprint_profiles.zh_name / output_zh from the output entity's display_zh.
+	if _, err := tx.Exec(`
+		UPDATE blueprint_profiles
+		SET output_zh = COALESCE(NULLIF(output_zh, ''), (
+		      SELECT o.display_zh FROM entities o WHERE o.id = blueprint_profiles.output_entity_id
+		    ), ''),
+		    zh_name = COALESCE(NULLIF(zh_name, ''), (
+		      SELECT o.display_zh FROM entities o WHERE o.id = blueprint_profiles.output_entity_id
+		    ), '')
+		WHERE output_entity_id IS NOT NULL
+		  AND (zh_name IS NULL OR zh_name = '' OR output_zh IS NULL OR output_zh = '')
+		  AND EXISTS (
+		    SELECT 1 FROM entities o
+		    WHERE o.id = blueprint_profiles.output_entity_id
+		      AND o.display_zh IS NOT NULL AND o.display_zh != ''
+		  )
+	`); err != nil {
+		return err
+	}
+	// Mirror inherited Chinese name onto entities.display_zh for blueprint rows that lack one.
+	if _, err := tx.Exec(`
+		UPDATE entities
+		SET display_zh = (
+		  SELECT bp.zh_name FROM blueprint_profiles bp WHERE bp.entity_id = entities.id
+		)
+		WHERE kind = 'blueprint'
+		  AND (display_zh IS NULL OR display_zh = '')
+		  AND EXISTS (
+		    SELECT 1 FROM blueprint_profiles bp
+		    WHERE bp.entity_id = entities.id AND bp.zh_name IS NOT NULL AND bp.zh_name != ''
+		  )
+	`); err != nil {
+		return err
+	}
+	// Add derived Chinese aliases ("<name>" and "<name>蓝图") so Chinese lookups hit blueprints.
+	if _, err := tx.Exec(`
+		INSERT OR IGNORE INTO aliases (entity_id, alias, lang, source)
+		SELECT bp.entity_id, bp.zh_name, 'zh', 'derived'
+		FROM blueprint_profiles bp
+		WHERE bp.zh_name IS NOT NULL AND bp.zh_name != ''
+		  AND NOT EXISTS (
+		    SELECT 1 FROM aliases a
+		    WHERE a.entity_id = bp.entity_id AND a.alias = bp.zh_name COLLATE NOCASE
+		  )
+	`); err != nil {
+		return err
+	}
+	_, err := tx.Exec(`
+		INSERT OR IGNORE INTO aliases (entity_id, alias, lang, source)
+		SELECT bp.entity_id, bp.zh_name || '蓝图', 'zh', 'derived'
+		FROM blueprint_profiles bp
+		WHERE bp.zh_name IS NOT NULL AND bp.zh_name != ''
+		  AND bp.zh_name NOT LIKE '%蓝图'
 	`)
 	return err
 }

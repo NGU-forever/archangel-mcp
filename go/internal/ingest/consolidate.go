@@ -145,17 +145,18 @@ func Consolidate(conn *sql.DB, opts ConsolidateOptions) (ConsolidateResult, erro
 		if err != nil {
 			return fmt.Errorf("load staging: %w", err)
 		}
+		activeVer := resolveActiveGameVersion(tx)
 		stage("stage")
 		if err := clearCanonical(tx); err != nil {
 			return fmt.Errorf("clear canonical: %w", err)
 		}
 		stage("clear")
-		align, err := alignEntities(tx, data, opts)
+		align, err := alignEntities(tx, data, opts, activeVer)
 		if err != nil {
 			return fmt.Errorf("align entities: %w", err)
 		}
 		stage("align")
-		written, err := rebuildCanonical(tx, data, align)
+		written, err := rebuildCanonical(tx, data, align, activeVer)
 		if err != nil {
 			return fmt.Errorf("rebuild canonical: %w", err)
 		}
@@ -180,6 +181,9 @@ func Consolidate(conn *sql.DB, opts ConsolidateOptions) (ConsolidateResult, erro
 			ON entities(kind, canonical_key)
 		`); err != nil {
 			return fmt.Errorf("unique canonical index: %w", err)
+		}
+		if err := updateDBMeta(tx, activeVer); err != nil {
+			return fmt.Errorf("update db_meta: %w", err)
 		}
 		res = ConsolidateResult{
 			SourceEntities: len(data.Entities),
@@ -250,7 +254,7 @@ func loadStagedData(tx *sql.Tx) (stagedData, error) {
 
 func loadStagedRelations(tx *sql.Tx) ([]stagedRelation, error) {
 	var out []stagedRelation
-	rows, err := tx.Query("SELECT source, from_kind, from_uid, rel_type, to_kind, to_uid, qty, COALESCE(meta_json, ''), game_version FROM src_relations")
+	rows, err := tx.Query("SELECT source, from_kind, from_uid, rel_type, to_kind, to_uid, qty, COALESCE(meta_json, ''), game_version FROM src_relations WHERE source != 'consolidate'")
 	if err != nil {
 		return nil, err
 	}
@@ -330,7 +334,7 @@ func ensureStaging(tx *sql.Tx) (bool, error) {
 			rows.Close()
 			return false, err
 		}
-		if source != "" {
+		if source != "" && source != "consolidate" && source != "localization_legacy" && source != "derived" {
 			canonical[source] = struct{}{}
 		}
 	}

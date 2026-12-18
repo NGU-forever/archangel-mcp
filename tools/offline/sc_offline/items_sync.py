@@ -181,7 +181,7 @@ def upsert_item_profile(conn: sqlite3.Connection, profile: dict[str, Any]) -> in
     if not entity_id:
         entity_id = db.upsert_entity(
             conn, "item", name, zh_name=profile.get("zh_name"),
-            source="scw-items", game_version="offline",
+            source="scw_items", game_version="offline",
         )
     else:
         entity_id = int(entity_id)
@@ -215,7 +215,7 @@ def upsert_item_profile(conn: sqlite3.Connection, profile: dict[str, Any]) -> in
         ),
     )
     if profile.get("zh_name"):
-        db.upsert_alias(conn, entity_id, profile["zh_name"], "zh", "scw-items")
+        db.upsert_alias(conn, entity_id, profile["zh_name"], "zh", "scw_items")
     return entity_id
 
 

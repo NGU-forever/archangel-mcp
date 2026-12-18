@@ -38,11 +38,32 @@ func InitDB(conn *sql.DB) error {
 	if _, err := conn.Exec(schemaSQL); err != nil {
 		return fmt.Errorf("init schema: %w", err)
 	}
+	if _, err := conn.Exec(fmt.Sprintf("PRAGMA user_version = %d", CurrentSchemaVersion)); err != nil {
+		return fmt.Errorf("set user_version: %w", err)
+	}
 	// Refresh planner stats after (re)creating indexes; cheap on a ~16MB DB.
 	if _, err := conn.Exec("PRAGMA optimize"); err != nil {
 		return fmt.Errorf("pragma optimize: %w", err)
 	}
 	return nil
+}
+
+// SetDBMeta upserts a metadata key/value pair into db_meta.
+func SetDBMeta(conn DBTX, key, value string) error {
+	_, err := conn.Exec(
+		"INSERT INTO db_meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+		key, value,
+	)
+	return err
+}
+
+// GetDBMeta reads a value from db_meta, returning "" when missing.
+func GetDBMeta(conn DBTX, key string) string {
+	var v string
+	if err := conn.QueryRow("SELECT value FROM db_meta WHERE key = ?", key).Scan(&v); err != nil {
+		return ""
+	}
+	return v
 }
 
 // DefaultDBPath returns <repo>/data/sc_knowledge.sqlite or SC_SEARCH_DB.

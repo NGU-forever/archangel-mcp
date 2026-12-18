@@ -179,6 +179,9 @@ func findBlueprintID(conn DBTX, apiUUID, outputName string) (int64, bool) {
 
 // ApplyScwBlueprints mirrors Python apply_scw_blueprints.
 func ApplyScwBlueprints(conn DBTX, blueprints []map[string]any, runID int64) (int, error) {
+	if err := ClearStagedSource(conn, scwBPSource); err != nil {
+		return 0, err
+	}
 	if _, err := conn.Exec(`DELETE FROM facts WHERE source = ?`, scwBPSource); err != nil {
 		return 0, err
 	}

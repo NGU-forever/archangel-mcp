@@ -3,6 +3,7 @@ package mcp
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
@@ -64,6 +65,12 @@ func registerEntityFactsTool(server *mcp.Server, d serverDeps) {
 			"game_version": ent["game_version"],
 		}
 		meta = query.AttachFreshness(d.db, meta)
+		factsSlice, _ := data["facts"].([]map[string]any)
+		pricesMap, _ := data["prices"].(map[string]any)
+		live, _ := meta["as_of"].(string)
+		if staleFields := query.CollectStaleFields(live, factsSlice, pricesMap, time.Now().UTC()); len(staleFields) > 0 {
+			meta["stale_fields"] = staleFields
+		}
 		cov := coverageComplete
 		gapNote := ""
 		if kind == "item" {

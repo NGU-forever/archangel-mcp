@@ -72,34 +72,109 @@ func kindForKey(key string) string {
 	return "item"
 }
 
-func buildNameIndex(conn DBTX) (map[string]int64, error) {
-	index := map[string]int64{}
-	rows, err := conn.Query(`SELECT id, canonical_name FROM entities`)
+type nameIndex struct {
+	byKind map[string]map[string][]int64
+	byAll  map[string][]int64
+	byID   map[int64]string
+}
+
+func newNameIndex() *nameIndex {
+	return &nameIndex{
+		byKind: map[string]map[string][]int64{},
+		byAll:  map[string][]int64{},
+		byID:   map[int64]string{},
+	}
+}
+
+func appendUniqueID(ids []int64, id int64) []int64 {
+	for _, x := range ids {
+		if x == id {
+			return ids
+		}
+	}
+	return append(ids, id)
+}
+
+func (idx *nameIndex) add(kind string, entityID int64, names ...string) {
+	if kind != "" {
+		idx.byID[entityID] = kind
+	}
+	for _, name := range names {
+		key := strings.ToLower(strings.TrimSpace(name))
+		if key == "" {
+			continue
+		}
+		idx.byAll[key] = appendUniqueID(idx.byAll[key], entityID)
+		if kind != "" {
+			if idx.byKind[kind] == nil {
+				idx.byKind[kind] = map[string][]int64{}
+			}
+			idx.byKind[kind][key] = appendUniqueID(idx.byKind[kind][key], entityID)
+			if kind == "ship" {
+				if short, ok := ShipShortKey(name); ok && short != "" {
+					idx.byKind[kind][short] = appendUniqueID(idx.byKind[kind][short], entityID)
+				}
+			}
+		}
+	}
+}
+
+func (idx *nameIndex) lookupKind(kind, name string) []int64 {
+	km := idx.byKind[kind]
+	if km == nil {
+		return nil
+	}
+	key := strings.ToLower(strings.TrimSpace(name))
+	if hits := km[key]; len(hits) > 0 {
+		return hits
+	}
+	if kind == "ship" {
+		if short, ok := ShipShortKey(name); ok && short != "" {
+			return km[short]
+		}
+		if norm := NormalizeCanonicalKey("ship", name); norm != "" {
+			return km[norm]
+		}
+	}
+	return nil
+}
+
+func (idx *nameIndex) lookupAll(name string) []int64 {
+	key := strings.ToLower(strings.TrimSpace(name))
+	if key == "" {
+		return nil
+	}
+	return idx.byAll[key]
+}
+
+func buildNameIndex(conn DBTX) (*nameIndex, error) {
+	index := newNameIndex()
+	rows, err := conn.Query(`SELECT id, kind, canonical_name FROM entities`)
 	if err != nil {
 		return nil, err
 	}
 	for rows.Next() {
 		var id int64
-		var name string
-		if err := rows.Scan(&id, &name); err != nil {
+		var kind, name string
+		if err := rows.Scan(&id, &kind, &name); err != nil {
 			rows.Close()
 			return nil, err
 		}
-		index[strings.ToLower(name)] = id
+		index.add(kind, id, name)
 	}
 	rows.Close()
-	arows, err := conn.Query(`SELECT entity_id, alias FROM aliases`)
+	arows, err := conn.Query(`SELECT a.entity_id, e.kind, a.alias FROM aliases a JOIN entities e ON e.id = a.entity_id`)
 	if err != nil {
 		return nil, err
 	}
 	defer arows.Close()
 	for arows.Next() {
 		var id int64
-		var alias string
-		if err := arows.Scan(&id, &alias); err != nil {
+		var kind, alias string
+		if err := arows.Scan(&id, &kind, &alias); err != nil {
 			return nil, err
 		}
-		index[strings.ToLower(alias)] = id
+		index.add(kind, id, alias)
 	}
 	return index, arows.Err()
 }
@@ -110,31 +185,27 @@ type locApplier struct {
 	gameVersion string
 	enMap       map[string]string
 	zhMap       map[string]string
-	index       map[string]int64
+	index       *nameIndex
 	keys        map[string]struct{}
 }
 
-func (a *locApplier) remember(entityID int64, names ...string) {
-	for _, name := range names {
-		if name != "" {
-			a.index[strings.ToLower(name)] = entityID
-		}
-	}
+func (a *locApplier) remember(kind string, entityID int64, names ...string) {
+	a.index.add(kind, entityID, names...)
 }
 
-func (a *locApplier) ensure(english, kind string) (int64, error) {
-	if hit, ok := a.index[strings.ToLower(english)]; ok {
-		return hit, nil
+func (a *locApplier) ensureKind(english, kind string) ([]int64, error) {
+	if hits := a.index.lookupKind(kind, english); len(hits) > 0 {
+		return hits, nil
 	}
 	entityID, err := UpsertEntity(a.conn, kind, english, a.gameVersion, "", "zh-loc-"+kind+"-"+english)
 	if err != nil {
-		return 0, err
+		return nil, err
 	}
 	if err := UpsertAlias(a.conn, entityID, english, "en", locSource); err != nil {
-		return 0, err
+		return nil, err
 	}
-	a.remember(entityID, english)
-	return entityID, nil
+	a.remember(kind, entityID, english)
+	return []int64{entityID}, nil
 }
 
 func hasAnyPrefix(s string, prefixes []string) bool {
@@ -159,15 +230,18 @@ func (a *locApplier) applyNamedEntries() (int, error) {
 		if !isShortName(en, 64) || !isShortName(zh, 80) {
 			continue
 		}
-		entityID, err := a.ensure(en, kindForKey(key))
+		kind := kindForKey(key)
+		ids, err := a.ensureKind(en, kind)
 		if err != nil {
 			return count, err
 		}
-		if err := UpsertAlias(a.conn, entityID, zh, "zh", locSource); err != nil {
-			return count, err
+		for _, entityID := range ids {
+			if err := UpsertAlias(a.conn, entityID, zh, "zh", locSource); err != nil {
+				return count, err
+			}
+			a.remember(kind, entityID, zh)
+			count++
 		}
-		a.remember(entityID, zh)
-		count++
 	}
 	return count, nil
 }
@@ -198,7 +272,7 @@ func (a *locApplier) applyVehicleDescriptions() (int, error) {
 		if shipEN == "" || !isShortName(shipEN, 80) {
 			continue
 		}
-		entityID, err := a.ensure(shipEN, "ship")
+		ids, err := a.ensureKind(shipEN, "ship")
 		if err != nil {
 			return count, err
 		}
@@ -207,10 +281,12 @@ func (a *locApplier) applyVehicleDescriptions() (int, error) {
 		if len(body) > 4000 {
 			body = body[:4000]
 		}
-		if err := UpsertFact(a.conn, entityID, "description_zh", locSource, a.gameVersion, &runCopy, body, nil, ""); err != nil {
-			return count, err
+		for _, entityID := range ids {
+			if err := UpsertFact(a.conn, entityID, "description_zh", locSource, a.gameVersion, &runCopy, body, nil, ""); err != nil {
+				return count, err
+			}
+			count++
 		}
-		count++
 	}
 	return count, nil
 }
@@ -218,6 +294,9 @@ func (a *locApplier) applyVehicleDescriptions() (int, error) {
 func (a *locApplier) applyMatchedAliases() (int, error) {
 	count := 0
 	for key := range a.keys {
+		if hasAnyPrefix(key, namePrefixes) {
+			continue
+		}
 		en, zh := a.enMap[key], a.zhMap[key]
 		if en == "" || zh == "" || en == zh {
 			continue
@@ -225,15 +304,17 @@ func (a *locApplier) applyMatchedAliases() (int, error) {
 		if !isShortName(en, 64) || !isShortName(zh, 80) {
 			continue
 		}
-		entityID, ok := a.index[strings.ToLower(en)]
-		if !ok {
+		ids := a.index.lookupAll(en)
+		if len(ids) == 0 {
 			continue
 		}
-		if err := UpsertAlias(a.conn, entityID, zh, "zh", locSource); err != nil {
-			return count, err
+		for _, entityID := range ids {
+			if err := UpsertAlias(a.conn, entityID, zh, "zh", locSource); err != nil {
+				return count, err
+			}
+			a.remember(a.index.byID[entityID], entityID, zh)
+			count++
 		}
-		a.remember(entityID, zh)
-		count++
 	}
 	return count, nil
 }

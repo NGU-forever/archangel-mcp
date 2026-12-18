@@ -80,7 +80,7 @@ func applyUexVehicleRentals(conn DBTX, runID int64, gv string, terminals, vehicl
 		if !hasS || !hasT {
 			continue
 		}
-		reported := anyx.First(anyx.String(r["date_modified"]), anyx.String(r["date_added"]))
+		reported := formatUexTimestamp(r["date_modified"], r["date_added"])
 		if err := ReplacePrice(conn, shipID, termID, "rent", *rent, uexSource, gv, runID, nil, reported); err != nil {
 			return count, err
 		}
@@ -152,7 +152,7 @@ func applyUexItemPrices(conn DBTX, runID int64, gv string, terminals, itemPrices
 		if !okTerm {
 			continue
 		}
-		reported := anyx.First(anyx.String(p["date_modified"]), anyx.String(p["date_added"]))
+		reported := formatUexTimestamp(p["date_modified"], p["date_added"])
 		if err := ReplacePrice(conn, itemID, termID, "buy", *buy, uexSource, gv, runID, nil, reported); err != nil {
 			return count, err
 		}

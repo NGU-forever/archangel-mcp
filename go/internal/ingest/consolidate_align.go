@@ -145,7 +145,7 @@ func loadMergeMap(tx *sql.Tx) (map[string]map[string]string, error) {
 	return out, rows.Err()
 }
 
-func alignEntities(tx *sql.Tx, data stagedData, opts ConsolidateOptions) (*alignResult, error) {
+func alignEntities(tx *sql.Tx, data stagedData, opts ConsolidateOptions, activeVer string) (*alignResult, error) {
 	mergeMap, err := loadMergeMap(tx)
 	if err != nil {
 		return nil, err
@@ -169,7 +169,7 @@ func alignEntities(tx *sql.Tx, data stagedData, opts ConsolidateOptions) (*align
 	}
 	sort.Strings(kinds)
 	for _, kind := range kinds {
-		alignOneKind(kind, byKind[kind], mergeMap, overrides, keepSeparate, zhBySrc, dataKeys, res)
+		alignOneKind(kind, byKind[kind], mergeMap, overrides, keepSeparate, zhBySrc, dataKeys, activeVer, res)
 	}
 
 	if err := insertAlignedEntities(tx, res); err != nil {
@@ -181,7 +181,7 @@ func alignEntities(tx *sql.Tx, data stagedData, opts ConsolidateOptions) (*align
 	return res, nil
 }
 
-func alignOneKind(kind string, variants map[string][]stagedEntity, mergeMap, overrides map[string]map[string]string, keepSeparate map[string]bool, zhBySrc map[srcKey]string, dataKeys map[srcKey]bool, res *alignResult) {
+func alignOneKind(kind string, variants map[string][]stagedEntity, mergeMap, overrides map[string]map[string]string, keepSeparate map[string]bool, zhBySrc map[srcKey]string, dataKeys map[srcKey]bool, activeVer string, res *alignResult) {
 	keys := make([]string, 0, len(variants))
 	for k := range variants {
 		keys = append(keys, k)
@@ -218,7 +218,7 @@ func alignOneKind(kind string, variants map[string][]stagedEntity, mergeMap, ove
 	}
 	sort.Strings(groupKeys)
 	for _, key := range groupKeys {
-		if g := buildAlignedGroup(kind, key, groups[key], rules[key], zhBySrc, dataKeys, res); g != nil {
+		if g := buildAlignedGroup(kind, key, groups[key], rules[key], zhBySrc, dataKeys, activeVer, res); g != nil {
 			res.Groups = append(res.Groups, g)
 		}
 	}

@@ -63,6 +63,26 @@ echo ""
 echo "==> 本地整合（去重 / 清洗 / 宽表物化）："
 run ingest consolidate --report
 
+if [[ -d "$ROOT/tools/offline/sc_offline" ]]; then
+  PY_BIN=""
+  if [[ -x "$ROOT/tools/offline/.venv/bin/python" ]]; then
+    PY_BIN="$ROOT/tools/offline/.venv/bin/python"
+  elif command -v python3 >/dev/null 2>&1; then
+    PY_BIN="python3"
+  fi
+  if [[ -n "$PY_BIN" ]]; then
+    echo ""
+    echo "==> 离线检索增强（空间拓扑 / 拼音 / 向量）："
+    set +e
+    PYTHONPATH="$ROOT/tools/offline" "$PY_BIN" -m sc_offline.cli enhance-all --db "$ROOT/data/sc_knowledge.sqlite"
+    OFF_EC=$?
+    set -e
+    if [[ "$OFF_EC" -ne 0 ]]; then
+      echo "（跳过）离线增强失败——Go 查询仍可正常回退至 SQL 检索"
+    fi
+  fi
+fi
+
 echo ""
 echo "==> 同步完成，最近状态："
 run ingest status

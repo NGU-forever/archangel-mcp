@@ -41,8 +41,9 @@ var sqliteMagicHeader = []byte("SQLite format 3\x00")
 
 // DBManifest describes one published sc_knowledge.sqlite.gz snapshot.
 type DBManifest struct {
-	SchemaVersion int    `json:"schema_version"`
-	GameVersion   string `json:"game_version"`
+	SchemaVersion    int    `json:"schema_version"`
+	MinSchemaVersion int    `json:"min_schema_version,omitempty"`
+	GameVersion      string `json:"game_version"`
 	GeneratedAt   string `json:"generated_at"`
 	EntityCount   int    `json:"entity_count"`
 	RawBytes      int64  `json:"raw_bytes"`
@@ -151,8 +152,9 @@ func ExportDBSnapshot(srcDBPath string, opts DBExportOptions) (*DBManifest, erro
 		baseURL = DBBaseURL()
 	}
 	manifest := &DBManifest{
-		SchemaVersion: DBSchemaVersion,
-		GameVersion:   gameVersion,
+		SchemaVersion:    DBSchemaVersion,
+		MinSchemaVersion: DBSchemaVersion,
+		GameVersion:      gameVersion,
 		GeneratedAt:   time.Now().UTC().Format(time.RFC3339),
 		EntityCount:   entityCount,
 		RawBytes:      rawBytes,
@@ -245,7 +247,11 @@ func DecodeDBManifest(raw []byte) (*DBManifest, error) {
 	if err := json.Unmarshal(raw, &m); err != nil {
 		return nil, fmt.Errorf("db manifest json: %w", err)
 	}
-	if m.SchemaVersion != DBSchemaVersion {
+	if m.MinSchemaVersion > 0 {
+		if m.MinSchemaVersion > DBSchemaVersion {
+			return nil, fmt.Errorf("db manifest requires schema_version>=%d (current client supports %d); please upgrade sc-search", m.MinSchemaVersion, DBSchemaVersion)
+		}
+	} else if m.SchemaVersion != DBSchemaVersion {
 		return nil, fmt.Errorf("db manifest schema_version=%d unsupported (want %d)", m.SchemaVersion, DBSchemaVersion)
 	}
 	m.RawSHA256 = strings.ToLower(strings.TrimSpace(m.RawSHA256))
@@ -286,11 +292,14 @@ func stripStagingAndInspect(dbPath string) (string, int, error) {
 		return "", 0, fmt.Errorf("count entities: %w", err)
 	}
 	var gameVersion string
-	_ = conn.QueryRow(`
-		SELECT COALESCE(game_version, '') FROM ingest_runs
-		WHERE status = 'ok' AND source = 'scmdb' AND game_version IS NOT NULL AND game_version != ''
-		ORDER BY id DESC LIMIT 1
-	`).Scan(&gameVersion)
+	_ = conn.QueryRow(`SELECT COALESCE(value, '') FROM db_meta WHERE key = 'active_game_version'`).Scan(&gameVersion)
+	if strings.TrimSpace(gameVersion) == "" {
+		_ = conn.QueryRow(`
+			SELECT COALESCE(game_version, '') FROM ingest_runs
+			WHERE status = 'ok' AND source = 'scmdb' AND game_version IS NOT NULL AND game_version != ''
+			ORDER BY id DESC LIMIT 1
+		`).Scan(&gameVersion)
+	}
 	if strings.TrimSpace(gameVersion) == "" {
 		_ = conn.QueryRow(`
 			SELECT COALESCE(game_version, '') FROM ingest_runs
