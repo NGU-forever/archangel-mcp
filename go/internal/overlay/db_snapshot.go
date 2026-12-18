@@ -44,13 +44,13 @@ type DBManifest struct {
 	SchemaVersion    int    `json:"schema_version"`
 	MinSchemaVersion int    `json:"min_schema_version,omitempty"`
 	GameVersion      string `json:"game_version"`
-	GeneratedAt   string `json:"generated_at"`
-	EntityCount   int    `json:"entity_count"`
-	RawBytes      int64  `json:"raw_bytes"`
-	GzipBytes     int64  `json:"gzip_bytes"`
-	RawSHA256     string `json:"raw_sha256"`
-	GzipSHA256    string `json:"gzip_sha256"`
-	URL           string `json:"url"`
+	GeneratedAt      string `json:"generated_at"`
+	EntityCount      int    `json:"entity_count"`
+	RawBytes         int64  `json:"raw_bytes"`
+	GzipBytes        int64  `json:"gzip_bytes"`
+	RawSHA256        string `json:"raw_sha256"`
+	GzipSHA256       string `json:"gzip_sha256"`
+	URL              string `json:"url"`
 }
 
 // DBExportOptions controls `sc-search ingest export-db`.
@@ -155,13 +155,13 @@ func ExportDBSnapshot(srcDBPath string, opts DBExportOptions) (*DBManifest, erro
 		SchemaVersion:    DBSchemaVersion,
 		MinSchemaVersion: DBSchemaVersion,
 		GameVersion:      gameVersion,
-		GeneratedAt:   time.Now().UTC().Format(time.RFC3339),
-		EntityCount:   entityCount,
-		RawBytes:      rawBytes,
-		GzipBytes:     gzipBytes,
-		RawSHA256:     rawSHA,
-		GzipSHA256:    gzipSHA,
-		URL:           baseURL + "/" + DBPackageFileName,
+		GeneratedAt:      time.Now().UTC().Format(time.RFC3339),
+		EntityCount:      entityCount,
+		RawBytes:         rawBytes,
+		GzipBytes:        gzipBytes,
+		RawSHA256:        rawSHA,
+		GzipSHA256:       gzipSHA,
+		URL:              baseURL + "/" + DBPackageFileName,
 	}
 	rawManifest, err := json.MarshalIndent(manifest, "", "  ")
 	if err != nil {

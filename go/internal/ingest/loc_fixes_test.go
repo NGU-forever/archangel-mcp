@@ -97,13 +97,13 @@ func TestLocalizationIndexIsolatesKindAndMatchesMultiple(t *testing.T) {
 	runID, _ := StartRun(conn, locSource, locGameVersion)
 
 	enMap := map[string]string{
-		"generic_gold":       "Gold",
-		"vehicle_name_crk":   "Carrack",
+		"generic_gold":        "Gold",
+		"vehicle_name_crk":    "Carrack",
 		"items_commodities_g": "Gold",
 	}
 	zhMap := map[string]string{
-		"generic_gold":       "黄金",
-		"vehicle_name_crk":   "克拉克",
+		"generic_gold":        "黄金",
+		"vehicle_name_crk":    "克拉克",
 		"items_commodities_g": "金矿",
 	}
 	if _, err := ApplyLocalizationMaps(conn, enMap, zhMap, runID, locGameVersion); err != nil {
