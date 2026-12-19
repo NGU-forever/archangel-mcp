@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "game_version": "4.10.3",
-  "generated_at": "2026-12-18T10:35:13Z",
+  "game_version": "5.0.0",
+  "generated_at": "2026-12-19T10:04:03Z",
   "row_count": 2907,
-  "sha256": "a2ac6b8a7fad3179f6b3796dce495e35d1663133a980334e0dd54bd766248d4c",
+  "sha256": "41e6b4ef7a6d6a76f55456de671d727b0c69d5fbb3407a7886098e71907c5759",
   "url": "https://ngu-forever.github.io/archangel-mcp/overlay/market_overlay.json.gz"
 }
