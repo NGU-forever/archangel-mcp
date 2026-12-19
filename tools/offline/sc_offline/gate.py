@@ -168,7 +168,13 @@ def _ratio(num: int, den: int) -> float:
     return (num / den) if den > 0 else 1.0
 
 
-def check_contracts(stats: dict[str, Any], *, now: datetime | None = None, require_ancestry: bool = True) -> tuple[list[str], list[str]]:
+def check_contracts(
+    stats: dict[str, Any],
+    *,
+    now: datetime | None = None,
+    require_ancestry: bool = True,
+    transition_mode: bool = False,
+) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
     now = now or datetime.now(timezone.utc)
@@ -213,7 +219,11 @@ def check_contracts(stats: dict[str, Any], *, now: datetime | None = None, requi
         if tot >= 50:
             cov = _ratio(zh, tot)
             if cov < min_cov:
-                errors.append(f"{kind} display_zh coverage {cov:.1%} ({zh}/{tot}) < {min_cov:.0%}")
+                msg = f"{kind} display_zh coverage {cov:.1%} ({zh}/{tot}) < {min_cov:.0%}"
+                if transition_mode and cov >= 0.60:
+                    warnings.append(f"[transition] {msg}")
+                else:
+                    errors.append(msg)
 
     if require_ancestry and stats["loc_total"] > 0:
         cov = _ratio(stats["loc_ancestry"], stats["loc_total"])
@@ -230,6 +240,7 @@ def diff_snapshots(
     curr_stats: dict[str, Any],
     *,
     allow_drop: bool = False,
+    transition_mode: bool = False,
 ) -> tuple[dict[str, Any], list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
@@ -258,9 +269,11 @@ def diff_snapshots(
 
     zh_drop = prev_stats["zh_ratio"] - curr_stats["zh_ratio"]
     if prev_stats["entities_total"] >= 100 and zh_drop > 0.10:
-        record(
-            f"display_zh ratio dropped {zh_drop:.1%} ({prev_stats['zh_ratio']:.1%} -> {curr_stats['zh_ratio']:.1%})"
-        )
+        msg = f"display_zh ratio dropped {zh_drop:.1%} ({prev_stats['zh_ratio']:.1%} -> {curr_stats['zh_ratio']:.1%})"
+        if transition_mode and curr_stats["zh_ratio"] >= 0.60:
+            warnings.append(f"[transition] {msg}")
+        else:
+            record(msg)
 
     # Sample added/removed entities and >=50% price swings using canonical keys.
     added: list[str] = []
@@ -398,16 +411,28 @@ def run_gate(
     prev_path: str | Path | None = None,
     mechanics_dir: str | Path | None = None,
     allow_drop: bool = False,
+    transition_mode: bool = False,
     now: datetime | None = None,
 ) -> dict[str, Any]:
     stats = inspect_snapshot(db_path)
-    errors, warnings = check_contracts(stats, now=now)
-    diff = None
-    unchanged = False
+    prev_stats = None
     if prev_path and Path(prev_path).is_file():
         prev_stats = inspect_snapshot(prev_path)
+        prev_maj = _parse_major(prev_stats.get("active_game_version", ""))
+        curr_maj = _parse_major(stats.get("active_game_version", ""))
+        if prev_maj is not None and curr_maj is not None and curr_maj > prev_maj:
+            transition_mode = True
+    errors, warnings = check_contracts(stats, now=now, transition_mode=transition_mode)
+    diff = None
+    unchanged = False
+    if prev_path and prev_stats is not None:
         diff, d_err, d_warn = diff_snapshots(
-            prev_path, db_path, prev_stats, stats, allow_drop=allow_drop
+            prev_path,
+            db_path,
+            prev_stats,
+            stats,
+            allow_drop=allow_drop,
+            transition_mode=transition_mode,
         )
         errors.extend(d_err)
         warnings.extend(d_warn)

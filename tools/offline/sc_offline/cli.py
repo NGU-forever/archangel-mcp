@@ -15,7 +15,16 @@ import sys
 from pathlib import Path
 
 from . import db as dbmod
-from . import eval_runner, gate, items_sync, phonetics_builder, smoke, topology_builder, vector_baker
+from . import (
+    eval_runner,
+    gate,
+    items_sync,
+    phonetics_builder,
+    smoke,
+    source_probe,
+    topology_builder,
+    vector_baker,
+)
 
 
 def _load_rows(path: str | None) -> list[dict]:
@@ -158,12 +167,22 @@ def cmd_gate(args: argparse.Namespace) -> dict:
         prev_path=args.prev,
         mechanics_dir=args.mechanics_dir,
         allow_drop=args.allow_drop,
+        transition_mode=args.transition_mode,
     )
     if args.summary_out:
         out_path = Path(args.summary_out)
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(gate.render_markdown(report), encoding="utf-8")
     return report
+
+
+def cmd_probe(args: argparse.Namespace) -> dict:
+    return source_probe.run_probe(
+        prev_path=args.prev,
+        out_path=args.out,
+        summary_out=args.summary_out,
+        force_reason=args.force_reason,
+    )
 
 
 def cmd_smoke(args: argparse.Namespace) -> dict:
@@ -224,8 +243,20 @@ def build_parser() -> argparse.ArgumentParser:
     p_gate.add_argument("--prev", help="previous snapshot SQLite for diff and drop checks")
     p_gate.add_argument("--mechanics-dir", default="data/mechanics")
     p_gate.add_argument("--allow-drop", action="store_true")
+    p_gate.add_argument(
+        "--transition-mode",
+        action="store_true",
+        help="soften minor ZH coverage dips (still blocking <60%%) during major patch rollouts",
+    )
     p_gate.add_argument("--summary-out", help="write Markdown gate report here")
     p_gate.set_defaults(func=cmd_gate)
+
+    p_probe = sub.add_parser("probe", help="lightweight upstream version probe for staggered rollouts")
+    p_probe.add_argument("--prev", help="previous sources_state.json for change detection")
+    p_probe.add_argument("--out", help="write updated sources_state.json here")
+    p_probe.add_argument("--summary-out", help="write Markdown source alignment summary here")
+    p_probe.add_argument("--force-reason", default="", help="optional reason to force sync (e.g. weekly refresh)")
+    p_probe.set_defaults(func=cmd_probe)
 
     p_smoke = sub.add_parser("smoke", help="run canary MCP stdio queries against a SQLite DB")
     p_smoke.add_argument("--bin", default="go/sc-search")

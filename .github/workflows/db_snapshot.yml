@@ -2,7 +2,10 @@ name: Publish Knowledge DB Snapshot
 
 on:
   schedule:
-    - cron: "30 4 * * 0"
+    # Probe upstream versions every 12h (04:30 & 16:30 UTC = 12:30 & 00:30 CST).
+    # Only triggers a full DB rebuild when any source advances or on the Sunday
+    # 04:30 UTC weekly refresh; otherwise exits in ~10s.
+    - cron: "30 4,16 * * *"
   workflow_dispatch:
     inputs:
       allow_drop:
@@ -85,8 +88,72 @@ jobs:
             /tmp/rb/db_manifest.json
           echo "Rolled back data-latest to $ASSET" >> "$GITHUB_STEP_SUMMARY"
 
-  publish:
+  detect-updates:
     if: ${{ github.event_name != 'workflow_dispatch' || github.event.inputs.rollback_asset == '' }}
+    runs-on: ubuntu-latest
+    outputs:
+      should_run: ${{ steps.probe.outputs.should_run }}
+      is_transition: ${{ steps.probe.outputs.is_transition }}
+      target_version: ${{ steps.probe.outputs.target_version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch previous sources_state.json baseline
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          mkdir -p /tmp/prev dist/db
+          gh release download data-latest \
+            --repo "${{ github.repository }}" \
+            --pattern "sources_state.json" \
+            --dir /tmp/prev 2>/dev/null || echo "No prior sources_state.json found; will establish baseline"
+          exit 0
+
+      - name: Probe upstream source versions
+        id: probe
+        env:
+          UEX_API_TOKEN: ${{ secrets.UEX_API_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          FORCE_REASON=""
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            FORCE_REASON="manual workflow_dispatch"
+          elif [[ "$(date -u +%u)" == "7" && "$(date -u +%H)" == "04" ]]; then
+            FORCE_REASON="weekly scheduled refresh"
+          fi
+          ARGS=(--out dist/db/sources_state.json --summary-out dist/db/probe_summary.md)
+          if [[ -f /tmp/prev/sources_state.json ]]; then
+            ARGS+=(--prev /tmp/prev/sources_state.json)
+          fi
+          if [[ -n "$FORCE_REASON" ]]; then
+            ARGS+=(--force-reason "$FORCE_REASON")
+          fi
+          PYTHONPATH=tools/offline python3 -m sc_offline.cli probe "${ARGS[@]}"
+          if [[ -f dist/db/probe_summary.md ]]; then
+            cat dist/db/probe_summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+          SHOULD_RUN="$(python3 -c 'import json; print("true" if json.load(open("dist/db/sources_state.json")).get("should_run") else "false")')"
+          IS_TRANSITION="$(python3 -c 'import json; print("true" if json.load(open("dist/db/sources_state.json")).get("is_transition") else "false")')"
+          TARGET_VER="$(python3 -c 'import json; print(json.load(open("dist/db/sources_state.json")).get("target_version", ""))')"
+          echo "should_run=$SHOULD_RUN" >> "$GITHUB_OUTPUT"
+          echo "is_transition=$IS_TRANSITION" >> "$GITHUB_OUTPUT"
+          echo "target_version=$TARGET_VER" >> "$GITHUB_OUTPUT"
+
+      - name: Upload probe state for publish job
+        if: ${{ steps.probe.outputs.should_run == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: probe-state
+          path: |
+            dist/db/sources_state.json
+            dist/db/probe_summary.md
+          retention-days: 1
+
+  publish:
+    needs: detect-updates
+    if: ${{ needs.detect-updates.outputs.should_run == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -95,6 +162,12 @@ jobs:
         with:
           go-version-file: go/go.mod
           cache-dependency-path: go/go.sum
+
+      - name: Download probe state
+        uses: actions/download-artifact@v4
+        with:
+          name: probe-state
+          path: dist/db
 
       - name: Build sc-search
         run: |
@@ -133,6 +206,7 @@ jobs:
         id: gate
         env:
           ALLOW_DROP: ${{ github.event.inputs.allow_drop }}
+          IS_TRANSITION: ${{ needs.detect-updates.outputs.is_transition }}
         run: |
           set -euo pipefail
           ARGS=(--db data/sc_knowledge.sqlite --mechanics-dir data/mechanics --summary-out dist/db/gate_summary.md)
@@ -141,6 +215,9 @@ jobs:
           fi
           if [[ "${ALLOW_DROP:-false}" == "true" ]]; then
             ARGS+=(--allow-drop)
+          fi
+          if [[ "${IS_TRANSITION:-false}" == "true" ]]; then
+            ARGS+=(--transition-mode)
           fi
           set +e
           PYTHONPATH=tools/offline python3 -m sc_offline.cli gate "${ARGS[@]}" > dist/db/gate_report.json
@@ -185,22 +262,26 @@ jobs:
           ARCHIVE="sc_knowledge-${GAME_VER}-${STAMP}.sqlite.gz"
           cp dist/db/sc_knowledge.sqlite.gz "dist/db/${ARCHIVE}"
           NOTES="Automated Star Citizen knowledge DB snapshot for \`sc-search update --db\`."
+          if [[ -f dist/db/probe_summary.md ]]; then
+            NOTES="$(printf '%s\n\n%s' "$NOTES" "$(cat dist/db/probe_summary.md)")"
+          fi
           if [[ -f dist/db/gate_summary.md ]]; then
             NOTES="$(printf '%s\n\n%s' "$NOTES" "$(cat dist/db/gate_summary.md)")"
           fi
+          ASSETS=(
+            dist/db/sc_knowledge.sqlite.gz
+            dist/db/db_manifest.json
+            dist/db/sources_state.json
+            "dist/db/${ARCHIVE}"
+          )
           if ! gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
             gh release create "$TAG" --repo "$REPO" \
               --title "Knowledge DB Snapshot (data-latest)" \
               --notes "$NOTES" \
               --latest=false \
-              dist/db/sc_knowledge.sqlite.gz \
-              dist/db/db_manifest.json \
-              "dist/db/${ARCHIVE}"
+              "${ASSETS[@]}"
           else
-            gh release upload "$TAG" --repo "$REPO" --clobber \
-              dist/db/sc_knowledge.sqlite.gz \
-              dist/db/db_manifest.json \
-              "dist/db/${ARCHIVE}"
+            gh release upload "$TAG" --repo "$REPO" --clobber "${ASSETS[@]}"
             gh release edit "$TAG" --repo "$REPO" --notes "$NOTES" || true
           fi
           # Keep the 3 most recent dated archive snapshots for rollback.
@@ -214,9 +295,15 @@ jobs:
             [[ -n "$old" ]] && gh release delete-asset "$TAG" "$old" --repo "$REPO" --yes || true
           done
 
-      - name: Skip notice when unchanged
+      - name: Keep sources_state.json current when DB fingerprint unchanged
         if: ${{ steps.gate.outputs.unchanged == 'true' && github.event_name != 'workflow_dispatch' }}
-        run: echo "Snapshot fingerprint unchanged; skipped upload to data-latest." >> "$GITHUB_STEP_SUMMARY"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh release upload data-latest --repo "$REPO" --clobber dist/db/sources_state.json || true
+          echo "Snapshot fingerprint unchanged; refreshed sources_state.json and skipped DB upload." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Open or update ops issue on failure
         if: failure()
