@@ -4,53 +4,15 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
-	"io"
 	"net/http"
-	"net/url"
 	"os"
 	"path/filepath"
-	"regexp"
 	"sort"
-	"strconv"
 	"strings"
 	"time"
 
 	"github.com/frankxiong/sc-search/internal/anyx"
 )
-
-const (
-	sccraftBase      = "https://sc-craft.tools"
-	sccraftUserAgent = "SC_Search-ingest/0.1"
-	sccraftSource    = "sccraft"
-)
-
-var sccraftVerRe = regexp.MustCompile(`^(?i)(live|ptu)[-_ ]+(\d+\.\d+(?:\.\d+)?)(?:[-_ ](.+))?$`)
-
-// NormalizeSccraftVersion turns sc-craft.tools version labels such as
-// "LIVE-5.0.0-13468618" or "PTU-5.0.0-13238477" into semver-prefixed labels
-// ("5.0.0-live.13468618") compatible with version_rank.go and scmdb.
-func NormalizeSccraftVersion(raw string) string {
-	s := strings.TrimSpace(raw)
-	if s == "" {
-		return ""
-	}
-	if _, ok := parseSemverTuple(s); ok {
-		return s
-	}
-	if m := sccraftVerRe.FindStringSubmatch(s); len(m) >= 3 {
-		ch := strings.ToLower(m[1])
-		ver := m[2]
-		build := ""
-		if len(m) >= 4 {
-			build = strings.TrimSpace(m[3])
-		}
-		if build != "" {
-			return fmt.Sprintf("%s-%s.%s", ver, ch, build)
-		}
-		return fmt.Sprintf("%s-%s", ver, ch)
-	}
-	return s
-}
 
 func formatCraftTimeLabel(seconds float64) string {
 	total := int(seconds + 0.5)
@@ -74,158 +36,6 @@ func formatCraftTimeLabel(seconds float64) string {
 		return fmt.Sprintf("%ds", total)
 	}
 	return strings.Join(parts, " ")
-}
-
-type sccraftVersionEntry struct {
-	ID        int    `json:"id"`
-	Version   string `json:"version"`
-	Channel   string `json:"channel"`
-	Active    int    `json:"active"`
-	CreatedAt string `json:"created_at"`
-}
-
-func sccraftGetBytesRetry(client *http.Client, rawURL string) ([]byte, http.Header, error) {
-	if client == nil {
-		client = &http.Client{Timeout: 30 * time.Second}
-	}
-	var lastErr error
-	for attempt := 0; attempt < 4; attempt++ {
-		req, err := http.NewRequest(http.MethodGet, rawURL, nil)
-		if err != nil {
-			return nil, nil, err
-		}
-		req.Header.Set("User-Agent", sccraftUserAgent)
-		req.Header.Set("Accept", "application/json")
-		resp, err := client.Do(req)
-		if err != nil {
-			lastErr = err
-			time.Sleep(time.Duration(attempt+1) * 500 * time.Millisecond)
-			continue
-		}
-		body, readErr := io.ReadAll(resp.Body)
-		resp.Body.Close()
-		if readErr != nil {
-			lastErr = readErr
-			time.Sleep(time.Duration(attempt+1) * 500 * time.Millisecond)
-			continue
-		}
-		if resp.StatusCode == 429 || resp.StatusCode >= 500 {
-			lastErr = fmt.Errorf("sccraft HTTP %d", resp.StatusCode)
-			wait := time.Duration(attempt+1) * 1200 * time.Millisecond
-			if resp.StatusCode == 429 {
-				wait = time.Duration(attempt+1) * 3 * time.Second
-			}
-			time.Sleep(wait)
-			continue
-		}
-		if resp.StatusCode >= 400 {
-			snip := string(body)
-			if len(snip) > 200 {
-				snip = snip[:200]
-			}
-			return nil, resp.Header, fmt.Errorf("sccraft HTTP %d: %s", resp.StatusCode, snip)
-		}
-		return body, resp.Header, nil
-	}
-	return nil, nil, lastErr
-}
-
-func resolveSccraftVersion(client *http.Client, base, channel, explicitVersion string) (sccraftVersionEntry, error) {
-	body, _, err := sccraftGetBytesRetry(client, strings.TrimRight(base, "/")+"/api/versions")
-	if err != nil {
-		return sccraftVersionEntry{}, fmt.Errorf("fetch versions: %w", err)
-	}
-	var versions []sccraftVersionEntry
-	if err := json.Unmarshal(body, &versions); err != nil {
-		return sccraftVersionEntry{}, fmt.Errorf("parse versions: %w", err)
-	}
-	if len(versions) == 0 {
-		return sccraftVersionEntry{}, fmt.Errorf("no sc-craft.tools versions available")
-	}
-	if v := strings.TrimSpace(explicitVersion); v != "" {
-		needle := strings.ToLower(v)
-		for _, item := range versions {
-			if strings.EqualFold(item.Version, v) || strings.Contains(strings.ToLower(item.Version), needle) {
-				return item, nil
-			}
-		}
-		return sccraftVersionEntry{}, fmt.Errorf("sc-craft.tools version not found: %s", explicitVersion)
-	}
-	ch := strings.ToLower(strings.TrimSpace(channel))
-	if ch == "" {
-		ch = "live"
-	}
-	if ch == "latest" || ch == "any" || ch == "all" {
-		for _, item := range versions {
-			if item.Active == 1 {
-				return item, nil
-			}
-		}
-		return versions[0], nil
-	}
-	if ch != "live" && ch != "ptu" {
-		return sccraftVersionEntry{}, fmt.Errorf("channel must be live, ptu, or latest")
-	}
-	for _, item := range versions {
-		if strings.EqualFold(item.Channel, ch) && item.Active == 1 {
-			return item, nil
-		}
-	}
-	for _, item := range versions {
-		if strings.EqualFold(item.Channel, ch) {
-			return item, nil
-		}
-	}
-	return versions[0], nil
-}
-
-func sccraftFetchBlueprints(client *http.Client, base, rawVersion string) ([]map[string]any, error) {
-	if client == nil {
-		client = &http.Client{Timeout: 30 * time.Second}
-	}
-	var out []map[string]any
-	page := 1
-	for {
-		q := url.Values{}
-		q.Set("page", strconv.Itoa(page))
-		q.Set("limit", "100")
-		if rawVersion != "" {
-			q.Set("version", rawVersion)
-		}
-		endpoint := strings.TrimRight(base, "/") + "/api/blueprints?" + q.Encode()
-		body, hdrs, err := sccraftGetBytesRetry(client, endpoint)
-		if err != nil {
-			return nil, fmt.Errorf("fetch blueprints page %d: %w", page, err)
-		}
-		var env map[string]any
-		if err := json.Unmarshal(body, &env); err != nil {
-			return nil, fmt.Errorf("parse blueprints page %d: %w", page, err)
-		}
-		items := anyx.Slice(env["items"])
-		for _, raw := range items {
-			if m := anyx.StringMap(raw); m != nil {
-				out = append(out, m)
-			}
-		}
-		totalPages := page
-		if pag := anyx.StringMap(env["pagination"]); pag != nil {
-			if n := maybeFloat(pag["pages"]); n != nil && int(*n) > 0 {
-				totalPages = int(*n)
-			}
-		}
-		if page >= totalPages || len(items) == 0 {
-			break
-		}
-		page++
-		if remStr := hdrs.Get("ratelimit-remaining"); remStr != "" {
-			if rem, err := strconv.Atoi(strings.TrimSpace(remStr)); err == nil && rem < 5 {
-				time.Sleep(2 * time.Second)
-				continue
-			}
-		}
-		time.Sleep(100 * time.Millisecond)
-	}
-	return out, nil
 }
 
 type sccraftAggMaterial struct {
@@ -272,17 +82,10 @@ func simplifyQualityEffects(raw any) []map[string]any {
 			continue
 		}
 		entry := map[string]any{"stat": stat}
-		if v := maybeFloat(m["quality_min"]); v != nil {
-			entry["quality_min"] = *v
-		}
-		if v := maybeFloat(m["quality_max"]); v != nil {
-			entry["quality_max"] = *v
-		}
-		if v := maybeFloat(m["modifier_at_min"]); v != nil {
-			entry["modifier_at_min"] = *v
-		}
-		if v := maybeFloat(m["modifier_at_max"]); v != nil {
-			entry["modifier_at_max"] = *v
+		for _, k := range []string{"quality_min", "quality_max", "modifier_at_min", "modifier_at_max"} {
+			if v := maybeFloat(m[k]); v != nil {
+				entry[k] = *v
+			}
 		}
 		if t := strings.TrimSpace(anyx.String(m["type"])); t != "" {
 			entry["type"] = t
@@ -290,6 +93,40 @@ func simplifyQualityEffects(raw any) []map[string]any {
 		out = append(out, entry)
 	}
 	return out
+}
+
+func extractSccraftSlotOption(ing map[string]any) (name, guid, locKey, unit string, qty, minQual *float64, alts []string) {
+	opts := anyx.Slice(ing["options"])
+	if len(opts) > 0 {
+		if primary := anyx.StringMap(opts[0]); primary != nil {
+			name = strings.TrimSpace(anyx.String(primary["name"]))
+			guid = strings.TrimSpace(anyx.String(primary["guid"]))
+			locKey = strings.TrimSpace(anyx.String(primary["loc_key"]))
+			unit = strings.TrimSpace(anyx.String(primary["unit"]))
+			qty = maybeFloat(primary["quantity_scu"])
+			if qty == nil {
+				qty = maybeFloat(primary["quantity"])
+			}
+			minQual = maybeFloat(primary["min_quality"])
+		}
+		for _, altRaw := range opts[1:] {
+			if am := anyx.StringMap(altRaw); am != nil {
+				if an := strings.TrimSpace(anyx.String(am["name"])); an != "" {
+					alts = append(alts, an)
+				}
+			}
+		}
+	}
+	if name == "" {
+		name = strings.TrimSpace(anyx.String(ing["name"]))
+	}
+	if qty == nil {
+		qty = maybeFloat(ing["quantity_scu"])
+	}
+	if qty == nil {
+		qty = maybeFloat(ing["quantity"])
+	}
+	return
 }
 
 func aggregateSccraftIngredients(bp map[string]any) []*sccraftAggMaterial {
@@ -301,65 +138,17 @@ func aggregateSccraftIngredients(bp map[string]any) []*sccraftAggMaterial {
 		if ing == nil {
 			continue
 		}
-		slotName := strings.TrimSpace(anyx.String(ing["slot"]))
-		qEffects := simplifyQualityEffects(ing["quality_effects"])
-		opts := anyx.Slice(ing["options"])
-
-		var primary map[string]any
-		var alternatives []string
-		if len(opts) > 0 {
-			primary = anyx.StringMap(opts[0])
-			for _, altRaw := range opts[1:] {
-				if am := anyx.StringMap(altRaw); am != nil {
-					if an := strings.TrimSpace(anyx.String(am["name"])); an != "" {
-						alternatives = append(alternatives, an)
-					}
-				}
-			}
-		}
-
-		matName := ""
-		matGUID := ""
-		matLocKey := ""
-		matUnit := ""
-		var qty *float64
-		var minQual *float64
-
-		if primary != nil {
-			matName = strings.TrimSpace(anyx.String(primary["name"]))
-			matGUID = strings.TrimSpace(anyx.String(primary["guid"]))
-			matLocKey = strings.TrimSpace(anyx.String(primary["loc_key"]))
-			matUnit = strings.TrimSpace(anyx.String(primary["unit"]))
-			qty = maybeFloat(primary["quantity_scu"])
-			if qty == nil {
-				qty = maybeFloat(primary["quantity"])
-			}
-			minQual = maybeFloat(primary["min_quality"])
-		}
-		if matName == "" {
-			matName = strings.TrimSpace(anyx.String(ing["name"]))
-		}
-		if qty == nil {
-			qty = maybeFloat(ing["quantity_scu"])
-		}
-		if qty == nil {
-			qty = maybeFloat(ing["quantity"])
-		}
+		matName, matGUID, matLocKey, matUnit, qty, minQual, alternatives := extractSccraftSlotOption(ing)
 		if matName == "" {
 			continue
 		}
-
 		entityKind, normUnit, ingKind := sccraftMaterialKind(matUnit, matLocKey)
 		aggKey := entityKind + "|" + NormalizeCanonicalKey(entityKind, matName)
 		agg, ok := byKey[aggKey]
 		if !ok {
 			agg = &sccraftAggMaterial{
-				EntityKind: entityKind,
-				Name:       matName,
-				GUID:       matGUID,
-				LocKey:     matLocKey,
-				Unit:       normUnit,
-				IngKind:    ingKind,
+				EntityKind: entityKind, Name: matName, GUID: matGUID,
+				LocKey: matLocKey, Unit: normUnit, IngKind: ingKind,
 			}
 			byKey[aggKey] = agg
 			order = append(order, aggKey)
@@ -377,9 +166,8 @@ func aggregateSccraftIngredients(bp map[string]any) []*sccraftAggMaterial {
 		if minQual != nil && *minQual > agg.MinQuality {
 			agg.MinQuality = *minQual
 		}
-
 		slotEntry := map[string]any{}
-		if slotName != "" {
+		if slotName := strings.TrimSpace(anyx.String(ing["slot"])); slotName != "" {
 			slotEntry["slot"] = slotName
 		}
 		if qty != nil {
@@ -388,7 +176,7 @@ func aggregateSccraftIngredients(bp map[string]any) []*sccraftAggMaterial {
 		if minQual != nil && *minQual > 0 {
 			slotEntry["min_quality"] = *minQual
 		}
-		if len(qEffects) > 0 {
+		if qEffects := simplifyQualityEffects(ing["quality_effects"]); len(qEffects) > 0 {
 			slotEntry["quality_effects"] = qEffects
 		}
 		if len(alternatives) > 0 {
@@ -441,6 +229,108 @@ func simplifySccraftMissions(raw any) []map[string]any {
 	return out
 }
 
+func applySccraftBlueprintFacts(conn DBTX, bpID int64, bp map[string]any, bpSlug, gv string, run *int64) {
+	if bpSlug != "" {
+		_ = UpsertFact(conn, bpID, "blueprint_record", sccraftSource, gv, run, bpSlug, nil, "")
+	}
+	if ct := maybeFloat(bp["craft_time_seconds"]); ct != nil {
+		_ = UpsertFact(conn, bpID, "craft_time_seconds", sccraftSource, gv, run, "", ct, "s")
+		if label := formatCraftTimeLabel(*ct); label != "" {
+			_ = UpsertFact(conn, bpID, "craft_time_label", sccraftSource, gv, run, label, nil, "")
+		}
+	}
+	if cat := strings.TrimSpace(anyx.String(bp["category"])); cat != "" {
+		_ = UpsertFact(conn, bpID, "category", sccraftSource, gv, run, cat, nil, "")
+	}
+	if lk := strings.TrimSpace(anyx.String(bp["loc_key"])); lk != "" {
+		_ = UpsertFact(conn, bpID, "loc_key", sccraftSource, gv, run, lk, nil, "")
+	}
+	if tiers := maybeFloat(bp["tiers"]); tiers != nil {
+		_ = UpsertFact(conn, bpID, "tiers", sccraftSource, gv, run, "", tiers, "")
+	}
+	if defOwned := maybeFloat(bp["default_owned"]); defOwned != nil {
+		val := "0"
+		if *defOwned != 0 {
+			val = "1"
+		}
+		_ = UpsertFact(conn, bpID, "default_owned", sccraftSource, gv, run, val, nil, "")
+	}
+	if stats := anyx.StringMap(bp["item_stats"]); len(stats) > 0 {
+		if raw, err := json.Marshal(stats); err == nil {
+			_ = UpsertFact(conn, bpID, "item_stats_json", sccraftSource, gv, run, string(raw), nil, "")
+		}
+	}
+	if missions := simplifySccraftMissions(bp["missions"]); len(missions) > 0 {
+		if raw, err := json.Marshal(missions); err == nil {
+			_ = UpsertFact(conn, bpID, "drop_missions_json", sccraftSource, gv, run, string(raw), nil, "")
+		}
+	}
+}
+
+func applySccraftCraftedItem(conn DBTX, bp map[string]any, name, bpKey, gv string, run *int64) {
+	compType := strings.TrimSpace(anyx.String(bp["component_type"]))
+	if compType == "" {
+		return
+	}
+	itemType, subType := normalizeScwItemType(compType, "")
+	itemID, err := UpsertEntity(conn, "item", name, gv, "", "sccraft-item-"+bpKey)
+	if err != nil {
+		return
+	}
+	_ = UpsertAlias(conn, itemID, name, "en", sccraftSource)
+	_ = UpsertFact(conn, itemID, "item_type", sccraftSource, gv, run, itemType, nil, "")
+	if subType != "" {
+		_ = UpsertFact(conn, itemID, "sub_type", sccraftSource, gv, run, subType, nil, "")
+	}
+	if sz := maybeFloat(bp["component_size"]); sz != nil && *sz > 0 {
+		_ = UpsertFact(conn, itemID, "size", sccraftSource, gv, run, "", sz, "")
+	}
+	if gr := strings.TrimSpace(anyx.String(bp["component_grade"])); gr != "" {
+		_ = UpsertFact(conn, itemID, "grade", sccraftSource, gv, run, gr, nil, "")
+	}
+	if cl := strings.TrimSpace(anyx.String(bp["component_class"])); cl != "" {
+		_ = UpsertFact(conn, itemID, "class", sccraftSource, gv, run, cl, nil, "")
+	}
+	if lk := strings.TrimSpace(anyx.String(bp["loc_key"])); lk != "" {
+		_ = UpsertFact(conn, itemID, "loc_key", sccraftSource, gv, run, lk, nil, "")
+	}
+}
+
+func applySccraftIngredients(conn DBTX, bpID int64, bp map[string]any, gv string, run *int64) error {
+	for _, mat := range aggregateSccraftIngredients(bp) {
+		matUUID := ""
+		if mat.GUID != "" {
+			matUUID = "sccraft-mat-" + mat.GUID
+		}
+		matID, err := UpsertEntity(conn, mat.EntityKind, mat.Name, gv, "", matUUID)
+		if err != nil {
+			return err
+		}
+		_ = UpsertAlias(conn, matID, mat.Name, "en", sccraftSource)
+		if mat.LocKey != "" {
+			_ = UpsertFact(conn, matID, "loc_key", sccraftSource, gv, run, mat.LocKey, nil, "")
+		}
+		var qtyPtr *float64
+		if mat.HasQty {
+			q := mat.TotalQty
+			qtyPtr = &q
+		}
+		metaObj := map[string]any{
+			"unit":            mat.Unit,
+			"ingredient_kind": mat.IngKind,
+		}
+		if mat.MinQuality > 0 {
+			metaObj["min_quality"] = mat.MinQuality
+		}
+		if len(mat.Slots) > 0 {
+			metaObj["slots"] = mat.Slots
+		}
+		metaBytes, _ := json.Marshal(metaObj)
+		_ = InsertRelation(conn, bpID, matID, "blueprint_requires", sccraftSource, gv, qtyPtr, string(metaBytes))
+	}
+	return nil
+}
+
 // ApplySccraftBlueprints writes sc-craft.tools blueprint rows into canonical +
 // source staging tables. Multiple slots referencing the same material are
 // aggregated so total SCU cost and quality_effects both survive consolidation.
@@ -484,99 +374,10 @@ func ApplySccraftBlueprints(conn DBTX, blueprints []map[string]any, runID int64,
 		if bpSlug != "" && !strings.EqualFold(bpSlug, name) {
 			_ = UpsertAlias(conn, bpID, bpSlug, "en", sccraftSource)
 		}
-
-		if bpSlug != "" {
-			_ = UpsertFact(conn, bpID, "blueprint_record", sccraftSource, gv, &run, bpSlug, nil, "")
-		}
-		if ct := maybeFloat(bp["craft_time_seconds"]); ct != nil {
-			_ = UpsertFact(conn, bpID, "craft_time_seconds", sccraftSource, gv, &run, "", ct, "s")
-			if label := formatCraftTimeLabel(*ct); label != "" {
-				_ = UpsertFact(conn, bpID, "craft_time_label", sccraftSource, gv, &run, label, nil, "")
-			}
-		}
-		if cat := strings.TrimSpace(anyx.String(bp["category"])); cat != "" {
-			_ = UpsertFact(conn, bpID, "category", sccraftSource, gv, &run, cat, nil, "")
-		}
-		if lk := strings.TrimSpace(anyx.String(bp["loc_key"])); lk != "" {
-			_ = UpsertFact(conn, bpID, "loc_key", sccraftSource, gv, &run, lk, nil, "")
-		}
-		if tiers := maybeFloat(bp["tiers"]); tiers != nil {
-			_ = UpsertFact(conn, bpID, "tiers", sccraftSource, gv, &run, "", tiers, "")
-		}
-		if defOwned := maybeFloat(bp["default_owned"]); defOwned != nil {
-			val := "0"
-			if *defOwned != 0 {
-				val = "1"
-			}
-			_ = UpsertFact(conn, bpID, "default_owned", sccraftSource, gv, &run, val, nil, "")
-		}
-		if stats := anyx.StringMap(bp["item_stats"]); len(stats) > 0 {
-			if raw, err := json.Marshal(stats); err == nil {
-				_ = UpsertFact(conn, bpID, "item_stats_json", sccraftSource, gv, &run, string(raw), nil, "")
-			}
-		}
-		if missions := simplifySccraftMissions(bp["missions"]); len(missions) > 0 {
-			if raw, err := json.Marshal(missions); err == nil {
-				_ = UpsertFact(conn, bpID, "drop_missions_json", sccraftSource, gv, &run, string(raw), nil, "")
-			}
-		}
-
-		// Optionally anchor newly introduced crafted gear in item_profiles when
-		// scw_items lags behind a fresh patch.
-		if compType := strings.TrimSpace(anyx.String(bp["component_type"])); compType != "" {
-			itemType, subType := normalizeScwItemType(compType, "")
-			itemID, err := UpsertEntity(conn, "item", name, gv, "", "sccraft-item-"+bpKey)
-			if err == nil {
-				_ = UpsertAlias(conn, itemID, name, "en", sccraftSource)
-				_ = UpsertFact(conn, itemID, "item_type", sccraftSource, gv, &run, itemType, nil, "")
-				if subType != "" {
-					_ = UpsertFact(conn, itemID, "sub_type", sccraftSource, gv, &run, subType, nil, "")
-				}
-				if sz := maybeFloat(bp["component_size"]); sz != nil && *sz > 0 {
-					_ = UpsertFact(conn, itemID, "size", sccraftSource, gv, &run, "", sz, "")
-				}
-				if gr := strings.TrimSpace(anyx.String(bp["component_grade"])); gr != "" {
-					_ = UpsertFact(conn, itemID, "grade", sccraftSource, gv, &run, gr, nil, "")
-				}
-				if cl := strings.TrimSpace(anyx.String(bp["component_class"])); cl != "" {
-					_ = UpsertFact(conn, itemID, "class", sccraftSource, gv, &run, cl, nil, "")
-				}
-				if lk := strings.TrimSpace(anyx.String(bp["loc_key"])); lk != "" {
-					_ = UpsertFact(conn, itemID, "loc_key", sccraftSource, gv, &run, lk, nil, "")
-				}
-			}
-		}
-
-		for _, mat := range aggregateSccraftIngredients(bp) {
-			matUUID := ""
-			if mat.GUID != "" {
-				matUUID = "sccraft-mat-" + mat.GUID
-			}
-			matID, err := UpsertEntity(conn, mat.EntityKind, mat.Name, gv, "", matUUID)
-			if err != nil {
-				return count, err
-			}
-			_ = UpsertAlias(conn, matID, mat.Name, "en", sccraftSource)
-			if mat.LocKey != "" {
-				_ = UpsertFact(conn, matID, "loc_key", sccraftSource, gv, &run, mat.LocKey, nil, "")
-			}
-			var qtyPtr *float64
-			if mat.HasQty {
-				q := mat.TotalQty
-				qtyPtr = &q
-			}
-			metaObj := map[string]any{
-				"unit":            mat.Unit,
-				"ingredient_kind": mat.IngKind,
-			}
-			if mat.MinQuality > 0 {
-				metaObj["min_quality"] = mat.MinQuality
-			}
-			if len(mat.Slots) > 0 {
-				metaObj["slots"] = mat.Slots
-			}
-			metaBytes, _ := json.Marshal(metaObj)
-			_ = InsertRelation(conn, bpID, matID, "blueprint_requires", sccraftSource, gv, qtyPtr, string(metaBytes))
+		applySccraftBlueprintFacts(conn, bpID, bp, bpSlug, gv, &run)
+		applySccraftCraftedItem(conn, bp, name, bpKey, gv, &run)
+		if err := applySccraftIngredients(conn, bpID, bp, gv, &run); err != nil {
+			return count, err
 		}
 		count++
 	}
