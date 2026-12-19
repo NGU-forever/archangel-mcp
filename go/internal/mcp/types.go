@@ -3,7 +3,7 @@ package mcp
 // Typed MCP tool inputs — go-sdk derives JSON Schema from these structs.
 
 type MechanicsIn struct {
-	Topic       string `json:"topic,omitempty" jsonschema:"Optional exact/partial topic: mining_and_crafting | crafting_and_blueprints | trading_and_hauling | missions_and_reputation | ship_loadout | salvage_and_medical | ship_buying_and_progression | pyro_and_crime_survival"`
+	Topic       string `json:"topic,omitempty" jsonschema:"Optional exact mechanics topic; use query for free-text keyword search"`
 	Query       string `json:"query,omitempty" jsonschema:"Natural-language keywords to match mechanics causal cards"`
 	IncludeDocs bool   `json:"include_docs,omitempty" jsonschema:"Include local Wiki/doc snippets (default false to save tokens)"`
 	Limit       int    `json:"limit,omitempty" jsonschema:"Max mechanics cards to return; default 2, max 3"`
@@ -11,7 +11,7 @@ type MechanicsIn struct {
 
 type EntityFactsIn struct {
 	NameOrID string `json:"name_or_id" jsonschema:"Entity name, alias, or numeric id"`
-	Kind     string `json:"kind,omitempty" jsonschema:"Optional entity kind filter (ship/commodity/terminal/location/faction/blueprint/item/mission)"`
+	Kind     string `json:"kind,omitempty" jsonschema:"Optional entity kind filter (ship/commodity/terminal/location/faction/blueprint/blueprint_pool/item/mission)"`
 	Detail   string `json:"detail,omitempty" jsonschema:"compact (default) or full"`
 }
 
@@ -28,8 +28,8 @@ type FilterEntitiesIn struct {
 	MinCargoSCU         *float64 `json:"min_cargo_scu,omitempty" jsonschema:"Min cargo SCU (ships)"`
 	MaxPrice            *float64 `json:"max_price,omitempty" jsonschema:"Max in-game aUEC buy price / max craft seconds"`
 	BuyableOnly         bool     `json:"buyable_only,omitempty" jsonschema:"Only in-game buyable ships"`
-	SortBy              string   `json:"sort_by,omitempty" jsonschema:"cargo_scu | min_buy_price | reward_uec | craft_time | size"`
-	ItemType            string   `json:"item_type,omitempty" jsonschema:"Item type for kind=item: Shield | QuantumDrive | PowerPlant | Cooler | ShipWeapon | FPSWeapon | Armor | MiningLaser | Gadget"`
+	SortBy              string   `json:"sort_by,omitempty" jsonschema:"Sort column (ship: cargo_scu|min_buy_price; mission: reward_uec; blueprint: craft_time; item: min_buy_price|size)"`
+	ItemType            string   `json:"item_type,omitempty" jsonschema:"Canonical item_type for kind=item (e.g. Shield, QuantumDrive, PowerPlant, Cooler, WeaponGun, WeaponPersonal, Armor, WeaponMining, MiningModifier, Gadget, SalvageHead, SalvageModifier, Missile, MissileLauncher, Radar, Turret, TractorBeam)"`
 	Size                *int     `json:"size,omitempty" jsonschema:"Component size for kind=item (S0..S10)"`
 	Grade               string   `json:"grade,omitempty" jsonschema:"Item grade A/B/C/D (kind=item)"`
 	Class               string   `json:"class,omitempty" jsonschema:"Item class Military/Stealth/Industrial/Civilian/Competition (kind=item)"`
@@ -49,8 +49,8 @@ type BestPricesIn struct {
 
 type QueryRelationsIn struct {
 	Entity     string `json:"entity" jsonschema:"Entity name/alias/id"`
-	EntityKind string `json:"entity_kind,omitempty" jsonschema:"Optional source entity kind (ship/commodity/terminal/location/faction/blueprint/item)"`
-	RelType    string `json:"rel_type,omitempty" jsonschema:"Optional relation type filter"`
+	EntityKind string `json:"entity_kind,omitempty" jsonschema:"Optional source entity kind (ship/commodity/terminal/location/faction/blueprint/blueprint_pool/item/mission)"`
+	RelType    string `json:"rel_type,omitempty" jsonschema:"Optional relation type filter (e.g. blueprint_requires, crafts, mission_reward_blueprint_pool, pool_contains_blueprint, mission_faction, mission_location, mission_rep_reward, mission_spawns_ship, refinery_yield_bonus)"`
 	Direction  string `json:"direction,omitempty" jsonschema:"outbound | inbound | both (default both)"`
 	System     string `json:"system,omitempty" jsonschema:"Optional star system filter"`
 	Location   string `json:"location,omitempty" jsonschema:"Optional location subtree filter (ancestry_path rollup)"`

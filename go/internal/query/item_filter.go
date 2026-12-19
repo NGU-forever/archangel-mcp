@@ -5,6 +5,26 @@ import (
 	"strings"
 )
 
+// itemTypeFilterTerms expands canonical and legacy item_type aliases so
+// callers using historical names (ShipWeapon, MiningLaser, FPSWeapon) still
+// hit the live catalog (WeaponGun, WeaponMining, WeaponPersonal).
+func itemTypeFilterTerms(raw string) []string {
+	trimmed := strings.TrimSpace(raw)
+	if trimmed == "" {
+		return nil
+	}
+	switch strings.ToLower(trimmed) {
+	case "shipweapon", "ship_weapon", "ship weapon":
+		return []string{"WeaponGun"}
+	case "mininglaser", "mining_laser", "mining laser", "weaponmining":
+		return []string{"WeaponMining", "MiningLaser"}
+	case "fpsweapon", "fps_weapon", "fps weapon", "weaponpersonal":
+		return []string{"WeaponPersonal", "FPSWeapon"}
+	default:
+		return []string{trimmed}
+	}
+}
+
 // filterItemsFromProfiles serves sc_filter_entities(kind="item") from the
 // offline-materialized item_profiles wide table.
 func filterItemsFromProfiles(db *sql.DB, p FilterEntitiesParams) ([]map[string]any, error) {
@@ -17,9 +37,16 @@ func filterItemsFromProfiles(db *sql.DB, p FilterEntitiesParams) ([]map[string]a
 		  OR EXISTS (SELECT 1 FROM aliases a WHERE a.entity_id = ip.entity_id AND a.alias LIKE ? COLLATE NOCASE))`
 		args = append(args, like, like, like)
 	}
-	if p.ItemType != "" {
+	if types := itemTypeFilterTerms(p.ItemType); len(types) == 1 {
 		where += " AND ip.item_type = ? COLLATE NOCASE"
-		args = append(args, p.ItemType)
+		args = append(args, types[0])
+	} else if len(types) > 1 {
+		ors := make([]string, len(types))
+		for i, t := range types {
+			ors[i] = "ip.item_type = ? COLLATE NOCASE"
+			args = append(args, t)
+		}
+		where += " AND (" + strings.Join(ors, " OR ") + ")"
 	}
 	if p.Size != nil {
 		where += " AND ip.size = ?"
@@ -85,11 +112,18 @@ func filterItemsFromFacts(db *sql.DB, p FilterEntitiesParams) ([]map[string]any,
 		  OR EXISTS (SELECT 1 FROM aliases a WHERE a.entity_id = e.id AND a.alias LIKE ? COLLATE NOCASE))`
 		args = append(args, like, like, like)
 	}
+	if types := itemTypeFilterTerms(p.ItemType); len(types) > 0 {
+		ors := make([]string, len(types))
+		for i, t := range types {
+			ors[i] = "EXISTS (SELECT 1 FROM facts f WHERE f.entity_id = e.id AND f.key = 'item_type' AND f.value_text LIKE ? COLLATE NOCASE)"
+			args = append(args, "%"+t+"%")
+		}
+		where += " AND (" + strings.Join(ors, " OR ") + ")"
+	}
 	factFilters := []struct {
 		key   string
 		value string
 	}{
-		{"item_type", p.ItemType},
 		{"grade", p.Grade},
 		{"class", p.Class},
 		{"manufacturer", p.Manufacturer},

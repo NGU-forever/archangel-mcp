@@ -35,6 +35,11 @@ func registerRememberTool(server *mcp.Server, d serverDeps) {
 		Description: "Opt-in private memory write: remember alias (private ship/commodity slang), tip (append to local TIPS.md), or source (add a trusted Star Citizen website to private SOURCES.md). " +
 			"Writes only to the user config dir; target aliases are validated against the local DB first. " +
 			"Enable with SC_MCP_TOOLS=memory/full or SC_MCP_ENABLE_REMEMBER=1.",
+		InputSchema: inputSchemaWithEnums[RememberIn](map[string][]string{
+			"kind":        enumRememberKinds,
+			"target_kind": enumEntityKinds,
+			"domain":      enumRememberDomains,
+		}),
 		Annotations: localWriteToolAnnotations(),
 	}, func(ctx context.Context, req *mcp.CallToolRequest, input RememberIn) (*mcp.CallToolResult, map[string]any, error) {
 		return d.remember(input)

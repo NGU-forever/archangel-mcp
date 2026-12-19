@@ -14,6 +14,10 @@ func registerEntityFactsTool(server *mcp.Server, d serverDeps) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "sc_entity_facts",
 		Description: "High-cohesion point lookup for a ship, item, blueprint, faction, mission, commodity, or location: returns core attributes, in-game buy price/shops, matched private TIPS.md, canonical English name, and coverage/external hints.",
+		InputSchema: inputSchemaWithEnums[EntityFactsIn](map[string][]string{
+			"kind":   enumEntityKinds,
+			"detail": enumDetails,
+		}),
 		Annotations: readOnlyToolAnnotations(),
 	}, func(ctx context.Context, req *mcp.CallToolRequest, input EntityFactsIn) (*mcp.CallToolResult, map[string]any, error) {
 		if d.db == nil {

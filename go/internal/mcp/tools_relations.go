@@ -11,7 +11,12 @@ import (
 func registerQueryRelationsTool(server *mcp.Server, d serverDeps) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "sc_query_relations",
-		Description: "Query inbound/outbound entity relations (blueprint materials, mission locations/rewards, ship spawns). Optional location scopes edges to a planet subtree via ancestry_path.",
+		Description: "Query inbound/outbound entity relations (blueprint materials, mission locations/factions/rep/rewards, ship spawns, refinery bonuses). Optional location scopes edges to a planet subtree via ancestry_path.",
+		InputSchema: inputSchemaWithEnums[QueryRelationsIn](map[string][]string{
+			"entity_kind": enumEntityKinds,
+			"rel_type":    enumRelationTypes,
+			"direction":   enumDirections,
+		}),
 		Annotations: readOnlyToolAnnotations(),
 	}, func(ctx context.Context, req *mcp.CallToolRequest, input QueryRelationsIn) (*mcp.CallToolResult, map[string]any, error) {
 		if d.db == nil {
@@ -47,6 +52,13 @@ func registerFilterEntitiesTool(server *mcp.Server, d serverDeps) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "sc_filter_entities",
 		Description: "Filter ships/missions/blueprints/locations/items by attributes (cargo, manufacturer, price, career, system, name query, location_type, faction, rank_keyword, item_type/size/grade/class).",
+		InputSchema: inputSchemaWithEnums[FilterEntitiesIn](map[string][]string{
+			"kind":      enumFilterKinds,
+			"sort_by":   enumSortBy,
+			"item_type": enumItemTypes,
+			"grade":     enumItemGrades,
+			"class":     enumItemClasses,
+		}),
 		Annotations: readOnlyToolAnnotations(),
 	}, func(ctx context.Context, req *mcp.CallToolRequest, input FilterEntitiesIn) (*mcp.CallToolResult, map[string]any, error) {
 		if d.db == nil {

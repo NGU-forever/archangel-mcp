@@ -25,6 +25,7 @@ external_domains: crafting, trade, mission
 ## 本地 vs 外站取数分工
 - **本地拿硬事实**：
   - 一站式蓝图全链：`sc_operator(op="blueprint_chain", blueprint=...)`（制作时长、材料表+市场买价、掉落任务）
+  - **顺链查解锁前置**：拿到掉落合约后，若用户问的是“怎么刷/怎么拿”，不要止步于合约名——继续用 `sc_entity_facts(kind="mission")` 或 `sc_query_relations` 核实该合约的所属阵营、声望等级门槛、前置任务与刷新地点，给出一整套可执行刷图路线。
   - 原料反查蓝图或地点反查任务：`sc_query_relations`
 - **外站补实时细节**：
   - 若部分材料在本地缺买价（`claim` 缺口）或需核对最新掉落权重，按 `meta.external_hints` 引导外部核对。

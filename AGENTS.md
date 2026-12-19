@@ -6,20 +6,22 @@
 
 默认 MCP 暴露 **6 个高内聚正交只读工具**（加开 `SC_MCP_TOOLS=memory` 或 `SC_MCP_ENABLE_REMEMBER=1` 可启用 `sc_remember`）：
 
-| 工具 | 定位 | 节奏 |
+| 工具 | 定位 | 典型用途 |
 | :--- | :--- | :--- |
-| `sc_mechanics` | 检索 `data/mechanics/*.md` 游戏机制因果图卡片 + 命中 `TIPS.md` + 外部专站导航 | **深档按需**（复杂长链规划先调，简单题不调） |
-| `sc_entity_facts` | 单实体高内聚点查（参数 + 游戏内购价/店铺 + 命中 `TIPS.md` + 英文标准名） | **快档 1 轮** |
-| `sc_filter_entities` | 按属性筛船 / 组件 / 任务 / 蓝图 / 地点 | **快档 1 轮** |
-| `sc_best_prices` | 按商品或终端查价（自动叠加热补丁 + 可选利润估算） | **快档 1 轮** |
-| `sc_query_relations` | 关系图谱正反查（蓝图材料 / 掉落任务 / 地点层级树） | **中/深档** |
-| `sc_operator` | 确定性重计算（`compare` 多实体对比 / `trade_plan` 跑商 / `blueprint_chain` 蓝图全链） | **快档 1 轮** |
+| `sc_mechanics` | 检索 `data/mechanics/*.md` 游戏机制因果图卡片 + 命中 `TIPS.md` + 外部专站导航 | 跨系统玩法逻辑、前置解锁链、短小开放/欠约束问法时按需拉取 |
+| `sc_entity_facts` | 单实体高内聚点查（参数 + 游戏内购价/店铺 + 命中 `TIPS.md` + 英文标准名） | 查船 / 装备 / 任务 / 阵营 / 蓝图 / 商品 / 地点详情 |
+| `sc_filter_entities` | 按属性筛船 / 组件 / 任务 / 蓝图 / 地点 | 按货舱、预算、职业、阵营、槽位尺寸/等级等条件筛选 |
+| `sc_best_prices` | 按商品或终端查价（自动叠加热补丁 + 可选利润估算） | 查商品最优买卖点、终端货架价与估算利润 |
+| `sc_query_relations` | 关系图谱正反查（蓝图材料 / 掉落池 / 任务阵营、声望与地点 / 精炼加成） | 顺着关系边追查前置条件、掉落来源或上下游关联 |
+| `sc_operator` | 确定性重计算（`compare` 多实体对比 / `trade_plan` 跑商 / `blueprint_chain` 蓝图全链） | 多船横向对比、跑商路线规划、蓝图配方与掉落全链 |
 
 同时原生暴露 **MCP Resources**（`sc://meta/status`、`sc://mechanics/index`、`sc://mechanics/{topic}`、`sc://patch-notes/latest`、`sc://patch-notes/{version}`、`sc://memory/tips`、`sc://memory/sources`）与 **5 个 Prompts**（`ship_loadout`、`mining_plan`、`ship_buy_advisor`、`trade_route`、`patch_brief`）。
 
 ### 关键约定
 
-1. **三档节奏**：简单单点题 1 轮直接作答；多实体可同轮并行调 2~3 个原子工具；复杂长链（如挖矿+品质+蓝图制造）先调 `sc_mechanics` 取因果骨架，缺条件先澄清 1~2 项，再组合原子工具与外站作答。非事实闲聊不调工具。
+1. **证据闭环驱动（由模型自主决定轮次，不硬卡几轮）**：
+   - **以“足以完整回答用户真实意图”为终止条件**：纯单点参数/查价（如“C2 货舱多大”），1 次查询信息已闭环就直接收尾；但表面很短、背后暗含前置依赖与逻辑链的问题（如“某蓝图怎么刷”，需要从蓝图全链 → 掉落合约 → 解锁合约的阵营与声望门槛 → 刷新地点一并查清），不要查完第一跳就强行停手，顺着证据链继续补齐再答。
+   - **能并行则并行，克制收敛省 Token**：互相独立的查询尽量同轮并行，多跳链路通常在 2~3 轮内收敛；列表结果只深挖最关键的 Top 1~2 项（绝不逐条穷举），撞到本地 `partial`/`missing` 边界时立即停手改用 `external_hints` 补充或明示缺口，不反复换词试探本地库。遇到跨系统联动或欠约束开放问法，按需调 `sc_mechanics` 取因果骨架，缺关键条件时先给主流锚点并澄清 1~2 项。非事实闲聊不调工具。
 2. **尊重 `meta.coverage`**：
    - `complete`：本地数据完整，直接展开作答，不开浏览器。
    - `snapshot_stale`：按本地快照作答并注明 `as_of` 版本；用户要求实时数据时按 `external_hints` 核对。

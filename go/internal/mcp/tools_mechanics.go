@@ -13,8 +13,12 @@ import (
 
 func registerMechanicsTool(server *mcp.Server, d serverDeps) {
 	mcp.AddTool(server, &mcp.Tool{
-		Name:        "sc_mechanics",
-		Description: "Retrieve declarative Star Citizen game-mechanics causal cards (mining/quality, blueprints, trading, missions, loadout, salvage/medical), matched private TIPS.md, and personalized external site hints. Call on demand for complex multi-step planning; skip for simple single-entity lookups.",
+		Name: "sc_mechanics",
+		Description: "Retrieve declarative Star Citizen game-mechanics causal cards (mining/quality, blueprints/crafting, trading, missions/reputation, loadout, ship buying/progression, salvage/medical, Pyro/crime), matched private TIPS.md, and personalized external site hints. " +
+			"Call whenever a question involves cross-system gameplay logic, unlock prerequisites (e.g. blueprint -> contract -> reputation -> location), or short open-ended/under-specified asks (\"best ship to buy\", \"how to make money\", \"how to farm X\", \"worth buying?\").",
+		InputSchema: inputSchemaWithEnums[MechanicsIn](map[string][]string{
+			"topic": mechanicsTopicEnums(),
+		}),
 		Annotations: readOnlyToolAnnotations(),
 	}, func(ctx context.Context, req *mcp.CallToolRequest, input MechanicsIn) (*mcp.CallToolResult, map[string]any, error) {
 		limit := input.Limit

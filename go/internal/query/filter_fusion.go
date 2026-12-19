@@ -2,10 +2,36 @@ package query
 
 import (
 	"database/sql"
+	"fmt"
 	"strings"
 
 	"github.com/frankxiong/sc-search/internal/anyx"
 )
+
+var validSortByForKind = map[string][]string{
+	"ship":      {"cargo_scu", "min_buy_price"},
+	"mission":   {"reward_uec"},
+	"blueprint": {"craft_time"},
+	"item":      {"min_buy_price", "size"},
+	"location":  nil,
+}
+
+func validateFilterSortBy(kind, sortBy string) error {
+	s := strings.TrimSpace(sortBy)
+	if s == "" {
+		return nil
+	}
+	allowed := validSortByForKind[kind]
+	for _, v := range allowed {
+		if v == s {
+			return nil
+		}
+	}
+	if len(allowed) == 0 {
+		return fmt.Errorf("sort_by=%q is not supported for kind=%q", s, kind)
+	}
+	return fmt.Errorf("invalid sort_by=%q for kind=%q: supported values are %s", s, kind, strings.Join(allowed, ", "))
+}
 
 // FilterEntitiesWithMeta is FilterEntities plus list metadata for the fused
 // sc_filter_entities surface. kind=mission with faction/rank_keyword (or the
@@ -18,7 +44,18 @@ func FilterEntitiesWithMeta(db *sql.DB, p FilterEntitiesParams) ([]map[string]an
 	if p.Limit > 100 {
 		p.Limit = 100
 	}
-	switch p.Kind {
+	kind := strings.ToLower(strings.TrimSpace(p.Kind))
+	p.Kind = kind
+	p.SortBy = strings.ToLower(strings.TrimSpace(p.SortBy))
+	switch kind {
+	case "ship", "mission", "blueprint", "location", "item":
+	default:
+		return nil, nil, fmt.Errorf("invalid kind=%q: must be one of ship, mission, blueprint, location, item", p.Kind)
+	}
+	if err := validateFilterSortBy(kind, p.SortBy); err != nil {
+		return nil, nil, err
+	}
+	switch kind {
 	case "ship":
 		if hasRows(db, "ship_profiles") {
 			rows, err := filterShipsFromProfiles(db, p)
@@ -45,9 +82,8 @@ func FilterEntitiesWithMeta(db *sql.DB, p FilterEntitiesParams) ([]map[string]an
 		}
 		rows, err := filterItemsFromFacts(db, p)
 		return rows, nil, err
-	default:
-		return []map[string]any{}, nil, nil
 	}
+	return nil, nil, fmt.Errorf("invalid kind=%q", p.Kind)
 }
 
 // filterMissionsFused routes faction/rank_keyword through ListMissionsOpts (the

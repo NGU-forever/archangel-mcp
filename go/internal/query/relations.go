@@ -3,6 +3,7 @@ package query
 import (
 	"database/sql"
 	"encoding/json"
+	"fmt"
 	"strconv"
 	"strings"
 
@@ -33,7 +34,7 @@ func QueryRelationsByKind(db *sql.DB, entity, kind, relType, direction, system s
 		dir = "both"
 	case "inbound", "outbound":
 	default:
-		return nil, nil
+		return nil, fmt.Errorf("invalid direction %q: must be outbound, inbound, or both", direction)
 	}
 	var matches []map[string]any
 	var err error

@@ -15,6 +15,10 @@ func registerOperatorTool(server *mcp.Server, d serverDeps) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "sc_operator",
 		Description: "Deterministic heavy-lifting operators: op=compare (2-4 same-type ships/blueprints/commodities side-by-side matrix), op=trade_plan (cargo/budget/system/round-trip hauling routes), op=blueprint_chain (craft time, materials with market prices, and drop missions).",
+		InputSchema: inputSchemaWithEnums[OperatorIn](map[string][]string{
+			"op":   enumOperatorOps,
+			"kind": enumCompareKinds,
+		}),
 		Annotations: readOnlyToolAnnotations(),
 	}, func(ctx context.Context, req *mcp.CallToolRequest, input OperatorIn) (*mcp.CallToolResult, map[string]any, error) {
 		if d.db == nil {

@@ -14,6 +14,9 @@ func registerBestPricesTool(server *mcp.Server, d serverDeps) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "sc_best_prices",
 		Description: "Best buy/sell prices for a commodity across terminals (local UEX snapshot). Pass terminal (with or without commodity) to list that terminal's shelf prices or cross-check one commodity there. Optional cargo_scu/max_budget add meta.trade_profit.",
+		InputSchema: inputSchemaWithEnums[BestPricesIn](map[string][]string{
+			"side": enumPriceSides,
+		}),
 		Annotations: readOnlyToolAnnotations(),
 	}, func(ctx context.Context, req *mcp.CallToolRequest, input BestPricesIn) (*mcp.CallToolResult, map[string]any, error) {
 		if d.db == nil {

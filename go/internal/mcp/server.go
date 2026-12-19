@@ -12,24 +12,34 @@ import (
 
 const serverInstructions = "Star Citizen local knowledge base MCP (v2).\n" +
 	"Use local tools as the factual anchor and combine with external SC sites only when needed:\n" +
-	"1. Fast path (1 turn): single entity -> sc_entity_facts; attribute filter -> sc_filter_entities;\n" +
-	"   prices -> sc_best_prices; compare/trade_plan/blueprint_chain -> sc_operator.\n" +
-	"2. Parallel path (1 turn): if multiple entities/relations are clear, call 2-3 atomic tools in parallel.\n" +
-	"3. Deep planning path: for complex multi-step questions OR short open-ended/under-specified questions\n" +
-	"   (\"best ship to buy\", \"how to make money\", \"worth buying?\", \"where to mine\", \"clear crime stat\"),\n" +
-	"   call sc_mechanics first to load the game-mechanics causal card; follow its query-expansion guide to\n" +
-	"   break down the question, give brief mainstream anchors plus 1-2 key clarifying questions when\n" +
-	"   constraints are missing, then combine atomic tools and external sites as needed.\n" +
-	"4. Respect meta.coverage:\n" +
+	"1. Autonomous, evidence-driven orchestration (you decide how many turns to take):\n" +
+	"   - Stop as soon as the facts suffice to answer the user's real goal (e.g., 1 turn for a single\n" +
+	"     stat or price lookup). Do NOT cap yourself at 1 turn when a short question hides prerequisites or\n" +
+	"     a logical chain (e.g., \"how to farm X blueprint\" needs blueprint_chain -> drop contract ->\n" +
+	"     unlock faction/reputation requirements -> farm locations).\n" +
+	"   - Stay tight and token-efficient: batch independent calls in parallel, typically converge within\n" +
+	"     2-3 turns on multi-hop chains, and only inspect the Top 1-2 representative items when a list is\n" +
+	"     returned (never exhaustively fan out every row). If a dimension hits local partial/missing, stop\n" +
+	"     probing local tools for it and switch directly to external_hints or state the gap.\n" +
+	"   - Tool roles: sc_entity_facts (single entity), sc_filter_entities (attribute filter),\n" +
+	"     sc_best_prices (commodity/terminal prices), sc_query_relations (graph edges),\n" +
+	"     sc_operator (compare/trade_plan/blueprint_chain), sc_mechanics (game-mechanics causal cards).\n" +
+	"2. On-demand mechanics & query expansion:\n" +
+	"   - Whenever a question involves cross-system gameplay logic, prerequisite chains, or short\n" +
+	"     open-ended/under-specified asks (\"best ship to buy\", \"how to make money\", \"worth buying?\",\n" +
+	"     \"where to mine\", \"clear crime stat\"), call sc_mechanics to load the causal card; use its\n" +
+	"     query-expansion guide to cover prerequisites, give brief mainstream anchors plus 1-2 key\n" +
+	"     clarifying questions when constraints are missing, then combine atomic tools and external sites.\n" +
+	"3. Respect meta.coverage:\n" +
 	"   - complete: answer directly from local data, do not browse.\n" +
 	"   - snapshot_stale: answer with snapshot version noted; verify live only if requested or critical.\n" +
 	"   - partial/missing: never invent numbers; use returned canonical_name + external_hints to verify externally.\n" +
 	"   - ambiguous_candidates: confirm with the user before assuming.\n" +
-	"5. Presentation: lead with the verified hard facts (never invent missing numbers), then add 2-3 concise\n" +
+	"4. Presentation: lead with the verified hard facts (never invent missing numbers), then add 2-3 concise\n" +
 	"   sentences of practical Star Citizen context (role, trade-offs, tips from TIPS.md, or a natural next step)\n" +
 	"   so even simple lookups read like an experienced player rather than a raw database dump; feel free to\n" +
 	"   express your own natural voice and personality while keeping the facts accurate and concise.\n" +
-	"6. Follow-ups (delta & escalate, do not repeat Turn-1 template):\n" +
+	"5. Follow-ups (delta & escalate, do not repeat Turn-1 template):\n" +
 	"   - Classify each turn first (no rigid \"end\" state): new topic (reset to Turn-1, do not force prior\n" +
 	"     context) / chained step (new entity, same goal -> keep goal, inspect new entity) / same-topic\n" +
 	"     follow-up (delta & escalate). When unsure, treat as a new topic; end brief \"thanks/got it\" lightly.\n" +

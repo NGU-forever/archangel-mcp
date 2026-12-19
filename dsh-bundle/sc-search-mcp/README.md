@@ -3,7 +3,7 @@
 配置型 bundle：插入一行 `@deepseek-ai/dsh-mcp-client`，用 stdio 启动本机的 `sc-search`，
 向 Agent 开放完整的 **MCP 三能力**（6 个正交只读工具 `mcp__sc-search__<tool>` + 只读 Resources + 5 个玩家工作流 Prompts）。自身不含任何 JavaScript，也不含二进制。
 
-> 版本号跟随主项目的 release tag（当前 **v1.0.2**），不单独排版本。
+> 版本号跟随主项目的 release tag（当前 **v1.0.3**），不单独排版本。
 
 ## 前置条件
 
