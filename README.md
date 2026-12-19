@@ -82,15 +82,21 @@
 
 ---
 
-## 日常维护：云端更新、自检与私有记忆
+## 日常维护：怎么更新本地数据库（3 秒免配置）
 
-### 1. 云端一键更新（免 Token，适配 5.0 大版本）
+云端 GitHub Actions 每 12 小时自动探测上游数据源并持续更新 `data-latest` 快照与每日物价热补丁。**普通玩家不需要配 UEX Token，也不需要跑 `sync_all.sh`**，按你的安装方式任选其一即可：
 
-```bash
-./go/sc-search update            # 拉取每日 UEX 物价热补丁（overlay）
-./go/sc-search update --db       # 从 GitHub Releases (data-latest) 原子更新全量知识库
-./go/sc-search update --all      # 同时更新全量知识库与物价热补丁
-```
+- **最简单（对话触发）**：直接在 Cursor / Claude Code / Antigravity / WorkBuddy 等客户端里对 AI 说 **「更新数据」** 或 **「同步数据库」**，Agent 会自动帮你在本机执行更新。
+- **手动一行命令**（全量知识库 + 每日物价热补丁，自动 SHA256 校验，更新后重载 MCP 生效）：
+
+| 你的安装方式 | 更新全量库 + 每日物价（推荐） | 仅更新今日物价 |
+| :--- | :--- | :--- |
+| **`npx` 零配置** | `npx -y sc-search-mcp update --all` | `npx -y sc-search-mcp update` |
+| **插件 / 全局安装** | `sc-search update --all` | `sc-search update` |
+| **Release 解压包（macOS / Linux）** | `./go/sc-search update --all` | `./go/sc-search update` |
+| **Release 解压包（Windows）** | `.\go\sc-search.exe update --all` | `.\go\sc-search.exe update` |
+
+> 只需更新主库、不拉每日物价时可将 `--all` 换为 `--db`；所有更新均**不会覆盖** `~/.config/sc-search/` 下的个人黑话、`TIPS.md` 与私有网站。
 
 ### 2. 本机安装与五项体检
 
@@ -124,7 +130,7 @@ chmod +x scripts/*.sh
 ./scripts/setup_mcp.sh
 ```
 
-`sync_all` 会依次拉取 `scmdb`、`scw`（含挂载点）、`scw-items`（21 类全量组件）、`scw-blueprints`、`uex`（商品/买船/租船/组件商店价/精炼加成）、`wiki`（舰船与 4.x 词条）、`patch-notes`、`localization`、`aliases`，并执行 `ingest consolidate --report` 物化所有宽表。
+`sync_all` 会依次拉取 `scmdb`、`sccraft`（优先主蓝图源，失败自动回退 `scw-blueprints`）、`scw`（含挂载点）、`scw-items`（21 类全量组件）、`uex`（商品/买船/租船/组件商店价/精炼加成）、`wiki`（舰船与 4.x 词条）、`patch-notes`、`localization`、`aliases`、`sources`，并执行 `ingest consolidate --report` 物化所有宽表。大版本刚上线时也可单独跑 `./go/sc-search ingest sync fast` 秒级热更最新蓝图与物价。
 
 ### 关键文档与测试
 

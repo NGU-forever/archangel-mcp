@@ -16,6 +16,18 @@
 }
 ```
 
+## 更新本地知识库与体检
+
+无需寻找缓存目录，直接透传 `sc-search` 子命令即可操作当前缓存的知识库：
+
+```bash
+npx -y sc-search-mcp update --all   # 拉取云端最新全量知识库 (data-latest) + 每日物价热补丁
+npx -y sc-search-mcp update         # 仅更新每日 UEX 物价热补丁
+npx -y sc-search-mcp doctor         # 五项环境与数据新鲜度体检
+```
+
+更新完成后在客户端重载 MCP 即可生效，绝不覆盖 `~/.config/sc-search/` 下的个人黑话与笔记。
+
 ## 要求
 
 - Node.js ≥ 18（自带 `fetch`；不需要 Go / Python）。

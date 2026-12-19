@@ -79,7 +79,7 @@ v2 架构与契约见 [`docs/v2/00_overview_and_cleanup.md`](docs/v2/00_overview
    - 豆包等无文件 UI：用 `ui_table` 列表格。
    - **只依赖** `command` + `args` + `env`。`cwd` 不是 MCP stdio 契约的一部分。
 4. 可选自检：`./go/sc-search ingest status`；或从任意目录 STDIO 握手（绝对路径 `command` + `SC_SEARCH_DB`）。
-5. 收尾：请用户 **重载 MCP / 新开对话**；刷新数据再说「同步数据」（包内二进制跑 `sync_all`，不必装 Go）。
+5. 收尾：请用户 **重载 MCP / 新开对话**；以后需要刷新数据直接对 Agent 说 **「更新数据」**（默认走 `sc-search update --all` 免 Token 几秒拉取云端最新库，不必跑 `sync_all` 也不必装 Go）。
 
 ### B. 源码开发树（完整路径）
 
@@ -99,6 +99,39 @@ v2 架构与契约见 [`docs/v2/00_overview_and_cleanup.md`](docs/v2/00_overview
 6. 自检与收尾同 A。
 
 禁止：未就绪时假装 MCP 可用；相对路径写入 mcp / `mcp_config`；Release 树上仍装 Go / 重同步；自己能跑终端却甩一长串命令给用户；假定所有宿主同一配置路径。
+
+## 用户说「更新数据 / 同步数据库」时（Agent 必跑）
+
+触发词（任一即可）：`更新数据` / `更新数据库` / `同步数据` / `同步数据库` / `升级到 5.0` / `刷新物价`。
+
+**原则**：99% 的用户只需从云端 `data-latest` 拉取 GitHub Actions 自动维护好的最新快照，**不要**把普通用户拖进需要 `UEX_API_TOKEN` 的全量爬取 `sync_all.sh`。能自己跑终端的直接帮用户跑完，不要甩命令。
+
+### 默认快路径（云端一键更新，免 Token、免 Go、几秒完成）
+
+按本机可用方式选其一执行（优先用用户当前安装方式）：
+
+1. **项目 / Release 解压目录**（存在 `./go/sc-search` 或 `.\go\sc-search.exe`）：
+   ```bash
+   ./go/sc-search update --all
+   # Windows: .\go\sc-search.exe update --all
+   ```
+2. **已全局安装 / 插件用户**（`PATH` 中有 `sc-search`）：
+   ```bash
+   sc-search update --all
+   ```
+3. **`npx` 零配置用户**（未单独解压 zip）：
+   ```bash
+   npx -y sc-search-mcp update --all
+   ```
+
+- 仅刷新每日 UEX 物价时可改跑 `update`（不含 `--all`）；仅刷新全量库可跑 `update --db`。
+- 该命令带 SHA256 校验与原子替换，**绝不覆盖** `~/.config/sc-search/` 下的个人黑话、`TIPS.md` 与私有 `SOURCES.md`。
+- **收尾**：向用户汇报更新后的 `game_version` 与实体数，并提醒 **重载 MCP / 重启客户端** 让新库生效。
+
+### 开发者自建路径（仅当用户明确说“从上游源头重爬 / 本地自建”）
+
+- **快速热更蓝图与物价**（几秒完成，需 `config/.env` 含 `UEX_API_TOKEN` 才含物价）：`./go/sc-search ingest sync fast`
+- **全量重建所有源**：`./scripts/sync_all.sh`（Windows：`.\scripts\sync_all.ps1`）
 
 ### MCP 运行时（Go）
 
