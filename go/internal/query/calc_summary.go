@@ -75,6 +75,8 @@ func LoadBlueprintMaterials(db *sql.DB, bpID int64) (materials []map[string]any,
 		Unit           string
 		IngredientKind string
 		EntityID       int64
+		MinQuality     *float64
+		Slots          any
 	}
 	parsed := make([]material, 0, len(raw))
 	for _, r := range raw {
@@ -92,6 +94,15 @@ func LoadBlueprintMaterials(db *sql.DB, bpID int64) (materials []map[string]any,
 				if k := anyx.String(decoded["ingredient_kind"]); k != "" {
 					m.IngredientKind = k
 				}
+				if decoded["min_quality"] != nil {
+					mq := anyx.Float(decoded["min_quality"])
+					if mq > 0 {
+						m.MinQuality = &mq
+					}
+				}
+				if s, ok := decoded["slots"]; ok && s != nil {
+					m.Slots = s
+				}
 			}
 		}
 		parsed = append(parsed, m)
@@ -108,6 +119,12 @@ func LoadBlueprintMaterials(db *sql.DB, bpID int64) (materials []map[string]any,
 		entry := map[string]any{
 			"name": m.Name, "qty": qty, "unit": m.Unit, "ingredient_kind": m.IngredientKind,
 			"entity_id": m.EntityID,
+		}
+		if m.MinQuality != nil {
+			entry["min_quality"] = *m.MinQuality
+		}
+		if m.Slots != nil {
+			entry["slots"] = m.Slots
 		}
 		if q, ok := snap.BestBuy(m.EntityID); ok {
 			entry["best_buy_price"] = q.Price

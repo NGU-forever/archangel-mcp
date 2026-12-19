@@ -42,19 +42,42 @@ run_optional() {
 
 run ingest init
 
-# Source order matters for first-time builds: scmdb/scw establish the ship and
-# blueprint anchors before uex prices attach to them. Each stage only writes its
-# own source rows, then the local consolidation pass merges everything.
+# Source order matters for first-time builds: scmdb/sccraft/scw establish the
+# ship and blueprint anchors before uex prices attach to them. Each stage only
+# writes its own source rows, then the local consolidation pass merges everything.
+SCCRAFT_OK=0
 if [[ "${SYNC_BEST_EFFORT:-0}" == "1" ]]; then
   run_optional "scmdb 同步失败" ingest sync scmdb live
+  if run ingest sync sccraft live; then
+    SCCRAFT_OK=1
+  else
+    echo "（跳过）sccraft 同步失败，将回退使用 scw-blueprints"
+  fi
   run_optional "scw 同步失败" ingest sync scw
   run_optional "scw-items 同步失败" ingest sync scw-items
-  run_optional "scw-blueprints 同步失败" ingest sync scw-blueprints
+  if [[ "$SCCRAFT_OK" != "1" || "${FORCE_SCW_BLUEPRINTS:-0}" == "1" ]]; then
+    run_optional "scw-blueprints 同步失败" ingest sync scw-blueprints
+  else
+    echo "（跳过）scw-blueprints（已由 sccraft 提供最新蓝图数据；如需强制同步可设 FORCE_SCW_BLUEPRINTS=1）"
+  fi
 else
   run ingest sync scmdb live
+  set +e
+  run ingest sync sccraft live
+  SC_EC=$?
+  set -e
+  if [[ "$SC_EC" -eq 0 ]]; then
+    SCCRAFT_OK=1
+  else
+    echo "（回退）sccraft 同步失败，改用 scw-blueprints"
+  fi
   run ingest sync scw
   run ingest sync scw-items
-  run ingest sync scw-blueprints
+  if [[ "$SCCRAFT_OK" != "1" || "${FORCE_SCW_BLUEPRINTS:-0}" == "1" ]]; then
+    run ingest sync scw-blueprints
+  else
+    echo "（跳过）scw-blueprints（已由 sccraft 提供最新蓝图数据；如需强制同步可设 FORCE_SCW_BLUEPRINTS=1）"
+  fi
 fi
 
 set +e

@@ -115,7 +115,45 @@ func rebuildFacts(tx *sql.Tx, facts []stagedFact, align *alignResult, activeVer 
 	return count, nil
 }
 
+func isGroupArbitratedRelation(relType string) bool {
+	switch relType {
+	case "blueprint_requires", "pool_contains_blueprint", "mission_reward_blueprint_pool":
+		return true
+	default:
+		return false
+	}
+}
+
 func rebuildRelations(tx *sql.Tx, rels []stagedRelation, align *alignResult, activeVer string) (int, error) {
+	// For complete-set high-volatility relations (e.g. a blueprint's recipe),
+	// arbitrate at the (from_id, rel_type) group level first so stale ingredients
+	// from an older patch source (e.g. 4.10.3 scw_blueprint) are never blended
+	// with a newer patch recipe (e.g. 5.0.0 sccraft).
+	type groupKey struct {
+		From int64
+		Type string
+	}
+	type groupWinner struct {
+		Source      string
+		GameVersion string
+	}
+	winners := map[groupKey]groupWinner{}
+	for _, r := range rels {
+		if !isGroupArbitratedRelation(r.RelType) {
+			continue
+		}
+		from := align.BySrc[srcKey{r.Source, r.FromKind, r.FromUID}]
+		to := align.BySrc[srcKey{r.Source, r.ToKind, r.ToUID}]
+		if from == nil || to == nil || from.ID == to.ID {
+			continue
+		}
+		gk := groupKey{From: from.ID, Type: r.RelType}
+		cur, ok := winners[gk]
+		if !ok || preferCandidate(from.Kind, relationVolatility(r.RelType), r.Source, r.GameVersion, cur.Source, cur.GameVersion, activeVer) < 0 {
+			winners[gk] = groupWinner{Source: r.Source, GameVersion: r.GameVersion}
+		}
+	}
+
 	type relKey struct {
 		From int64
 		To   int64
@@ -127,6 +165,11 @@ func rebuildRelations(tx *sql.Tx, rels []stagedRelation, align *alignResult, act
 		to := align.BySrc[srcKey{r.Source, r.ToKind, r.ToUID}]
 		if from == nil || to == nil || from.ID == to.ID {
 			continue
+		}
+		if isGroupArbitratedRelation(r.RelType) {
+			if w, ok := winners[groupKey{From: from.ID, Type: r.RelType}]; ok && r.Source != w.Source {
+				continue
+			}
 		}
 		k := relKey{From: from.ID, To: to.ID, Type: r.RelType}
 		cur, ok := bestRel[k]

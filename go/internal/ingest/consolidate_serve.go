@@ -195,18 +195,24 @@ func materializeBlueprintProfiles(tx *sql.Tx) error {
 		  (SELECT COUNT(*) FROM relations r
 		    WHERE r.from_id = e.id AND r.rel_type = 'blueprint_requires'),
 		  COALESCE(fpool.value_text, ''),
-		  (SELECT COUNT(DISTINCT r2.from_id) FROM relations r2
-		    WHERE r2.rel_type = 'mission_reward_blueprint_pool'
-		      AND r2.to_id IN (
-		        SELECT r1.from_id FROM relations r1
-		        WHERE r1.rel_type = 'pool_contains_blueprint' AND r1.to_id = e.id
-		      )),
+		  MAX(
+		    (SELECT COUNT(DISTINCT r2.from_id) FROM relations r2
+		      WHERE r2.rel_type = 'mission_reward_blueprint_pool'
+		        AND r2.to_id IN (
+		          SELECT r1.from_id FROM relations r1
+		          WHERE r1.rel_type = 'pool_contains_blueprint' AND r1.to_id = e.id
+		        )),
+		    CASE WHEN fdrop.value_text IS NOT NULL AND json_valid(fdrop.value_text)
+		         THEN COALESCE(json_array_length(fdrop.value_text), 0)
+		         ELSE 0 END
+		  ),
 		  COALESCE((SELECT group_concat(DISTINCT es.source) FROM entity_sources es
 		            WHERE es.entity_id = e.id), '')
 		FROM entities e
 		LEFT JOIN facts fct ON fct.entity_id = e.id AND fct.key = 'craft_time_seconds'
 		LEFT JOIN facts fctl ON fctl.entity_id = e.id AND fctl.key = 'craft_time_label'
 		LEFT JOIN facts fpool ON fpool.entity_id = e.id AND fpool.key = 'pool_name'
+		LEFT JOIN facts fdrop ON fdrop.entity_id = e.id AND fdrop.key = 'drop_missions_json'
 		WHERE e.kind = 'blueprint'
 	`)
 	return err

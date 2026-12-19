@@ -350,6 +350,15 @@ func BlueprintChainByID(db *sql.DB, bpID int64) (map[string]any, error) {
 	if err != nil {
 		return nil, err
 	}
+	obtainSource := "scmdb"
+	if len(missions) == 0 {
+		if fallback := parseDropMissionsFact(lookupFactValue(facts, "drop_missions_json")); len(fallback) > 0 {
+			missions = fallback
+			obtainSource = "sccraft"
+		} else {
+			obtainSource = ""
+		}
+	}
 	var outID sql.NullInt64
 	var outName, outZh string
 	_ = db.QueryRow(`
@@ -366,26 +375,55 @@ func BlueprintChainByID(db *sql.DB, bpID int64) (map[string]any, error) {
 	if outID.Valid {
 		outputEntity = outID.Int64
 	}
+	bpSummary := map[string]any{
+		"entity_id":          bpID,
+		"name":               bpName,
+		"display_zh":         bpZh,
+		"output_entity_id":   outputEntity,
+		"output_name":        outName,
+		"output_zh":          outZh,
+		"craft_time_seconds": craftTime,
+		"craft_time_label":   craftLabel,
+		"pool_name":          poolName,
+	}
+	if cat := anyx.String(lookupFactValue(facts, "category")); cat != "" {
+		bpSummary["category"] = cat
+	}
+	if tiers := lookupFactValue(facts, "tiers"); tiers != nil {
+		bpSummary["tiers"] = tiers
+	}
+	if defOwned := anyx.String(lookupFactValue(facts, "default_owned")); defOwned != "" {
+		bpSummary["default_owned"] = defOwned == "1" || strings.EqualFold(defOwned, "true")
+	}
+	obtain := map[string]any{
+		"pool_name": poolName,
+		"missions":  missions,
+	}
+	if obtainSource != "" {
+		obtain["source"] = obtainSource
+	}
 	return map[string]any{
-		"blueprint": map[string]any{
-			"entity_id":          bpID,
-			"name":               bpName,
-			"display_zh":         bpZh,
-			"output_entity_id":   outputEntity,
-			"output_name":        outName,
-			"output_zh":          outZh,
-			"craft_time_seconds": craftTime,
-			"craft_time_label":   craftLabel,
-			"pool_name":          poolName,
-		},
-		"obtain": map[string]any{
-			"pool_name": poolName,
-			"missions":  missions,
-		},
+		"blueprint":    bpSummary,
+		"obtain":       obtain,
 		"materials":    mats,
 		"missing":      missing,
 		"cost_summary": ComputeBlueprintCostSummary(mats),
 	}, nil
+}
+
+func parseDropMissionsFact(raw any) []map[string]any {
+	text := strings.TrimSpace(anyx.String(raw))
+	if text == "" {
+		return nil
+	}
+	var decoded []map[string]any
+	if err := json.Unmarshal([]byte(text), &decoded); err != nil {
+		return nil
+	}
+	if len(decoded) > 40 {
+		decoded = decoded[:40]
+	}
+	return decoded
 }
 
 func missionsForBlueprintPool(db *sql.DB, bpID int64, poolName string) ([]map[string]any, error) {

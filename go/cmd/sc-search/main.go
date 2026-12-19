@@ -87,7 +87,7 @@ func usage() {
 	fmt.Fprintf(os.Stderr, "  doctor [--json]                five local environment checks\n")
 	fmt.Fprintf(os.Stderr, "  ingest init            create/apply schema\n")
 	fmt.Fprintf(os.Stderr, "  ingest status          show recent ingest_runs\n")
-	fmt.Fprintf(os.Stderr, "  ingest sync aliases|wiki|patch-notes|localization|uex|scmdb|scw|scw-items|scw-blueprints|sources\n")
+	fmt.Fprintf(os.Stderr, "  ingest sync aliases|wiki|patch-notes|localization|uex|scmdb|sccraft|scw|scw-items|scw-blueprints|sources|fast\n")
 	fmt.Fprintf(os.Stderr, "  ingest consolidate [--report]  rebuild canonical entities + serving tables\n")
 	fmt.Fprintf(os.Stderr, "  ingest export-overlay [--out dir] [--base-url URL]  build market_overlay.json.gz + manifest.json\n")
 	fmt.Fprintf(os.Stderr, "  ingest export-db [--out dir] [--base-url URL]       build stripped sc_knowledge.sqlite.gz + db_manifest.json\n")
@@ -220,7 +220,7 @@ func runIngest(args []string) error {
 		return runExportDB(path, args[1:])
 	case "sync":
 		if len(args) < 2 {
-			return fmt.Errorf("usage: sc-search ingest sync <aliases|wiki|patch-notes|localization|uex|scmdb|scw|scw-items|scw-blueprints|sources>")
+			return fmt.Errorf("usage: sc-search ingest sync <aliases|wiki|patch-notes|localization|uex|scmdb|sccraft|scw|scw-items|scw-blueprints|sources|fast>")
 		}
 		conn, err := ingest.Open(path)
 		if err != nil {
@@ -327,6 +327,70 @@ func runIngest(args []string) error {
 			payload, _ := json.Marshal(map[string]any{
 				"ok": true, "source": "sources", "row_count": n, "db": path,
 			})
+			fmt.Println(string(payload))
+			return nil
+		case "sccraft":
+			channel := "live"
+			version := ""
+			doConsolidate := false
+			pos := []string{}
+			for _, a := range args[2:] {
+				if a == "--consolidate" || a == "-consolidate" {
+					doConsolidate = true
+					continue
+				}
+				pos = append(pos, a)
+			}
+			if len(pos) >= 1 {
+				channel = pos[0]
+			}
+			if len(pos) >= 2 {
+				version = pos[1]
+			}
+			n, err := ingest.SyncSccraftLive(conn, root, channel, version)
+			if err != nil {
+				return err
+			}
+			out := map[string]any{
+				"ok": true, "source": "sccraft", "row_count": n, "db": path,
+			}
+			if doConsolidate {
+				res, cerr := ingest.Consolidate(conn, ingest.ConsolidateOptions{RepoRoot: root, ReportPath: os.DevNull})
+				if cerr != nil {
+					return cerr
+				}
+				out["consolidate"] = res
+			}
+			payload, _ := json.Marshal(out)
+			fmt.Println(string(payload))
+			return nil
+		case "fast":
+			channel := "live"
+			if len(args) >= 3 && !strings.HasPrefix(args[2], "-") {
+				channel = args[2]
+			}
+			bpCount, err := ingest.SyncSccraftLive(conn, root, channel, "")
+			if err != nil {
+				return fmt.Errorf("fast sync sccraft: %w", err)
+			}
+			out := map[string]any{
+				"ok":           true,
+				"source":       "fast",
+				"db":           path,
+				"sccraft_rows": bpCount,
+			}
+			if uexCount, uexErr := ingest.SyncUexLive(conn, root); uexErr != nil {
+				out["uex_skipped"] = uexErr.Error()
+			} else {
+				out["uex_rows"] = uexCount
+			}
+			res, err := ingest.Consolidate(conn, ingest.ConsolidateOptions{RepoRoot: root, ReportPath: os.DevNull})
+			if err != nil {
+				return fmt.Errorf("fast sync consolidate: %w", err)
+			}
+			out["consolidate"] = res
+			out["active_game_version"] = ingest.GetDBMeta(conn, "active_game_version")
+			payload, _ := json.Marshal(out)
 			fmt.Println(string(payload))
 			return nil
 		case "scw-blueprints":

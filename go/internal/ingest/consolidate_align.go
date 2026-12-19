@@ -50,20 +50,20 @@ type alignResult struct {
 
 var kindSourceOrder = map[string][]string{
 	"ship":           {"scw_api", "uex", "scmdb", "starcitizen_tools", "localization", "seed"},
-	"commodity":      {"uex", "scw_blueprint", "scmdb", "localization"},
+	"commodity":      {"uex", "sccraft", "scw_blueprint", "scmdb", "localization"},
 	"terminal":       {"uex", "scmdb"},
 	"location":       {"scmdb", "uex", "localization"},
 	"mission":        {"scmdb"},
-	"blueprint":      {"scmdb", "scw_blueprint"},
+	"blueprint":      {"sccraft", "scmdb", "scw_blueprint"},
 	"blueprint_pool": {"scmdb"},
 	"faction":        {"scmdb"},
-	"item":           {"scw_items", "scmdb", "scw_blueprint"},
+	"item":           {"scw_items", "sccraft", "scmdb", "scw_blueprint"},
 	"scope":          {"scmdb"},
 	"cargo_pool":     {"scmdb"},
 }
 
 var defaultSourceOrder = []string{
-	"scmdb", "scw_api", "uex", "scw_blueprint", "starcitizen_tools", "localization", "seed", "aliases", "unknown",
+	"scmdb", "sccraft", "scw_api", "uex", "scw_blueprint", "starcitizen_tools", "localization", "seed", "aliases", "unknown",
 }
 
 func kindSourceRank(kind, source string) int {

@@ -38,12 +38,23 @@ function Invoke-Ingest {
 
 Invoke-Ingest ingest init
 
-# Source order matters for first-time builds: scmdb/scw establish the ship and
-# blueprint anchors before uex prices attach to them.
+# Source order matters for first-time builds: scmdb/sccraft/scw establish the
+# ship and blueprint anchors before uex prices attach to them.
 Invoke-Ingest ingest sync scmdb live
+$SccraftOk = $false
+try {
+  Invoke-Ingest ingest sync sccraft live
+  $SccraftOk = $true
+} catch {
+  Write-Host "（回退）sccraft 同步失败，改用 scw-blueprints"
+}
 Invoke-Ingest ingest sync scw
 Invoke-Ingest ingest sync scw-items
-Invoke-Ingest ingest sync scw-blueprints
+if (-not $SccraftOk -or $env:FORCE_SCW_BLUEPRINTS -eq "1") {
+  Invoke-Ingest ingest sync scw-blueprints
+} else {
+  Write-Host "（跳过）scw-blueprints（已由 sccraft 提供最新蓝图数据；如需强制同步可设 FORCE_SCW_BLUEPRINTS=1）"
+}
 
 try {
   $env:SC_SEARCH_UEX_PRUNE_OTHER_VERSIONS = "1"

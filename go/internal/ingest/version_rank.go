@@ -211,7 +211,7 @@ func cmpInt64(a, b int64) int {
 }
 
 // resolveActiveGameVersion picks the highest exact semver across authoritative
-// snapshots (scmdb, scw_items, uex), falling back to ingest_runs if staging has none.
+// snapshots (scmdb, scw_items, uex, sccraft), falling back to ingest_runs if staging has none.
 func resolveActiveGameVersion(tx *sql.Tx) string {
 	var best string
 	var bestNum int64
@@ -225,7 +225,7 @@ func resolveActiveGameVersion(tx *sql.Tx) string {
 			best = shortSemver(v)
 		}
 	}
-	if rows, err := tx.Query(`SELECT game_version FROM src_snapshots WHERE source IN ('scmdb', 'scw_items', 'uex')`); err == nil {
+	if rows, err := tx.Query(`SELECT game_version FROM src_snapshots WHERE source IN ('scmdb', 'scw_items', 'uex', 'sccraft')`); err == nil {
 		for rows.Next() {
 			var v string
 			if rows.Scan(&v) == nil {
@@ -235,7 +235,7 @@ func resolveActiveGameVersion(tx *sql.Tx) string {
 		rows.Close()
 	}
 	if best == "" {
-		if rows, err := tx.Query(`SELECT game_version FROM ingest_runs WHERE status = 'ok' AND source IN ('scmdb', 'scw_items', 'uex') ORDER BY id DESC LIMIT 10`); err == nil {
+		if rows, err := tx.Query(`SELECT game_version FROM ingest_runs WHERE status = 'ok' AND source IN ('scmdb', 'scw_items', 'uex', 'sccraft') ORDER BY id DESC LIMIT 10`); err == nil {
 			for rows.Next() {
 				var v sql.NullString
 				if rows.Scan(&v) == nil && v.Valid {
