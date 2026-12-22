@@ -108,11 +108,11 @@
 
 ### 方式 1：下载 Release 压缩包（零依赖，推荐）
 
-1. **下载对应系统的安装包**：前往 [GitHub Releases (`v1.0.3`)](https://github.com/NGU-forever/archangel-mcp/releases/latest)
+1. **下载对应系统的安装包**：前往 [GitHub Releases (`v1.1.0`)](https://github.com/NGU-forever/archangel-mcp/releases/latest)
    - ![Windows](https://img.shields.io/badge/Windows-win64.zip%20%2F%20win--arm64.zip-0078D4?style=flat-square)
    - ![macOS](https://img.shields.io/badge/macOS-Apple%20Silicon%20选%20mac64.zip%20%7C%20Intel%20选%20mac--intel.zip-111827?style=flat-square&logo=apple&logoColor=white)
    - ![Linux](https://img.shields.io/badge/Linux-linux--x64.zip%20%2F%20linux--arm64.zip-334155?style=flat-square&logo=linux&logoColor=white)
-2. **解压到固定目录**：例如 `~/Apps/sc-search-1.0.3-mac64/` 或 `D:\Tools\sc-search\`。
+2. **解压到固定目录**：例如 `~/Apps/sc-search-1.1.0-mac64/` 或 `D:\Tools\sc-search\`。
 3. **接入你的 AI 客户端**（三选一）：
    - **AI 自动配置（最简单）**：用 Cursor / Claude Code / Antigravity 等打开解压后的文件夹，直接给 AI 发两个字 **`初始化`**，它会自动帮你配好本机路径。
    - **手动运行脚本**：macOS / Linux 运行 `./scripts/setup_mcp.sh`；Windows 运行 `.\scripts\setup_mcp.ps1`。

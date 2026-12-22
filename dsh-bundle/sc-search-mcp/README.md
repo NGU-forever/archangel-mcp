@@ -3,7 +3,7 @@
 配置型 bundle：插入一行 `@deepseek-ai/dsh-mcp-client`，用 stdio 启动本机的 `sc-search`，
 向 Agent 开放完整的 **MCP 三能力**（6 个正交只读工具 `mcp__sc-search__<tool>` + 只读 Resources + 5 个玩家工作流 Prompts）。自身不含任何 JavaScript，也不含二进制。
 
-> 版本号跟随主项目的 release tag（当前 **v1.0.3**），不单独排版本。
+> 版本号跟随主项目的 release tag（当前 **v1.1.0**），不单独排版本。
 
 ## 前置条件
 
@@ -40,6 +40,6 @@ MCP 客户端启动子进程前会清掉 `DSH_*` 以及匹配 `/KEY|PASSWORD|SEC
 ## 行为与限制
 
 - **纯本地只读**：默认暴露 6 个正交只读工具（`sc_mechanics` / `sc_entity_facts` / `sc_filter_entities` / `sc_best_prices` / `sc_query_relations` / `sc_operator`）+ 原生 Resources（`sc://meta/status`、`sc://mechanics/{topic}`、`sc://patch-notes/latest`、`sc://memory/*`）+ 5 个 Prompts（配装/挖矿/买船/跑商/版本速览），查询不发起任何网络请求。
-- **数据更新与插件解耦**：执行 `sc-search update --all` 或同步脚本后重连/重启会话即可生效，无需重装插件，也不会覆盖本机 `~/.config/sc-search/` 私有记忆。
+- **数据更新与插件解耦**：执行 `sc-search update --all` 或同步脚本后运行中的 MCP 服务端会自动无缝热切换新库（无需重装插件或重启客户端），也不会覆盖本机 `~/.config/sc-search/` 私有记忆。
 - **卸载不回收**：移除插件不会删除二进制和快照，它们都在插件之外。
 - **服务名固定为 `sc-search`**：另一个 MCP 条目用同一个名字会加载失败，启用本插件前请先去掉 `.mcp.json` 里重复的 `sc-search` 条目。
