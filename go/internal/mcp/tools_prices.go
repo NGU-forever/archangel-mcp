@@ -2,6 +2,7 @@ package mcp
 
 import (
 	"context"
+	"database/sql"
 	"fmt"
 	"strings"
 
@@ -19,7 +20,9 @@ func registerBestPricesTool(server *mcp.Server, d serverDeps) {
 		}),
 		Annotations: readOnlyToolAnnotations(),
 	}, func(ctx context.Context, req *mcp.CallToolRequest, input BestPricesIn) (*mcp.CallToolResult, map[string]any, error) {
-		if d.db == nil {
+		sqlDB, release := d.acquireDB()
+		defer release()
+		if sqlDB == nil {
 			return d.requireDB()
 		}
 		commodity := strings.TrimSpace(input.Commodity)
@@ -29,17 +32,17 @@ func registerBestPricesTool(server *mcp.Server, d serverDeps) {
 		}
 		switch {
 		case terminal != "" && commodity == "":
-			return bestPricesTerminalOnly(d, input)
+			return bestPricesTerminalOnly(d, sqlDB, input)
 		case terminal != "":
-			return bestPricesCross(d, input)
+			return bestPricesCross(d, sqlDB, input)
 		default:
-			return bestPricesCommodity(d, input)
+			return bestPricesCommodity(d, sqlDB, input)
 		}
 	})
 }
 
 // bestPricesCommodity keeps the original commodity-only behavior.
-func bestPricesCommodity(d serverDeps, input BestPricesIn) (*mcp.CallToolResult, map[string]any, error) {
+func bestPricesCommodity(d serverDeps, sqlDB *sql.DB, input BestPricesIn) (*mcp.CallToolResult, map[string]any, error) {
 	commodity := strings.TrimSpace(input.Commodity)
 	side := input.Side
 	if side == "" {
@@ -52,18 +55,18 @@ func bestPricesCommodity(d serverDeps, input BestPricesIn) (*mcp.CallToolResult,
 	var data []map[string]any
 	var err error
 	if strings.TrimSpace(input.Location) != "" {
-		data, err = query.BestPricesInLocation(d.db, commodity, side, input.Location, limit)
+		data, err = query.BestPricesInLocation(sqlDB, commodity, side, input.Location, limit)
 	} else {
-		data, err = query.BestPrices(d.db, commodity, side, input.System, limit)
+		data, err = query.BestPrices(sqlDB, commodity, side, input.System, limit)
 	}
 	if err != nil {
 		return d.envResult(errEnv(err.Error()), true)
 	}
-	meta := d.withFreshness(data)
+	meta := d.withFreshness(sqlDB, data)
 	meta["source"] = "uex"
-	d.attachTradeProfit(meta, commodity, input.System, input.CargoSCU, input.MaxBudget)
+	d.attachTradeProfit(sqlDB, meta, commodity, input.System, input.CargoSCU, input.MaxBudget)
 	if len(data) == 0 {
-		meta = applyCoverage(d.db, meta, CoverageOpts{
+		meta = applyCoverage(sqlDB, meta, CoverageOpts{
 			Coverage:   coverageMissing,
 			Domains:    []string{"trade"},
 			SearchTerm: commodity,
@@ -72,7 +75,7 @@ func bestPricesCommodity(d serverDeps, input BestPricesIn) (*mcp.CallToolResult,
 		msg := fmt.Sprintf("no prices for commodity=%q side=%q", commodity, side)
 		return d.envResult(noMatchPriceEnv(msg, meta), false)
 	}
-	meta = applyCoverage(d.db, meta, CoverageOpts{
+	meta = applyCoverage(sqlDB, meta, CoverageOpts{
 		Coverage:   coverageComplete,
 		Domains:    []string{"trade"},
 		SearchTerm: commodity,
@@ -82,20 +85,20 @@ func bestPricesCommodity(d serverDeps, input BestPricesIn) (*mcp.CallToolResult,
 
 // bestPricesTerminalOnly absorbs sc_terminal_prices: side stays empty by
 // default so both buy and sell rows are listed.
-func bestPricesTerminalOnly(d serverDeps, input BestPricesIn) (*mcp.CallToolResult, map[string]any, error) {
+func bestPricesTerminalOnly(d serverDeps, sqlDB *sql.DB, input BestPricesIn) (*mcp.CallToolResult, map[string]any, error) {
 	terminal := strings.TrimSpace(input.Terminal)
 	var data []map[string]any
 	var err error
 	if strings.TrimSpace(input.Location) != "" {
-		data, err = query.TerminalPricesInLocation(d.db, input.Location, input.Side)
+		data, err = query.TerminalPricesInLocation(sqlDB, input.Location, input.Side)
 	} else {
-		data, err = query.TerminalPrices(d.db, terminal, input.Side)
+		data, err = query.TerminalPrices(sqlDB, terminal, input.Side)
 	}
 	if err != nil {
 		return d.envResult(errEnv(err.Error()), true)
 	}
 	if len(data) == 0 {
-		meta := applyCoverage(d.db, map[string]any{}, CoverageOpts{
+		meta := applyCoverage(sqlDB, map[string]any{}, CoverageOpts{
 			Coverage:   coverageMissing,
 			Domains:    []string{"trade"},
 			SearchTerm: terminal,
@@ -103,9 +106,24 @@ func bestPricesTerminalOnly(d serverDeps, input BestPricesIn) (*mcp.CallToolResu
 		})
 		return d.envResult(noMatchWithMeta(fmt.Sprintf("no prices for terminal=%q", terminal), []any{}, meta), false)
 	}
-	meta := d.withFreshness(data)
+	total := len(data)
+	limit := input.Limit
+	if limit <= 0 {
+		limit = 15
+	}
+	if limit > 50 {
+		limit = 50
+	}
+	if len(data) > limit {
+		data = data[:limit]
+	}
+	meta := d.withFreshness(sqlDB, data)
 	meta["source"] = "uex"
-	meta = applyCoverage(d.db, meta, CoverageOpts{
+	meta["count"] = len(data)
+	if total > len(data) {
+		meta["total"] = total
+	}
+	meta = applyCoverage(sqlDB, meta, CoverageOpts{
 		Coverage:   coverageComplete,
 		Domains:    []string{"trade"},
 		SearchTerm: terminal,
@@ -115,20 +133,20 @@ func bestPricesTerminalOnly(d serverDeps, input BestPricesIn) (*mcp.CallToolResu
 
 // bestPricesCross answers "what does commodity X cost at terminal Y" by
 // resolving the commodity to canonical names, then filtering terminal rows.
-func bestPricesCross(d serverDeps, input BestPricesIn) (*mcp.CallToolResult, map[string]any, error) {
+func bestPricesCross(d serverDeps, sqlDB *sql.DB, input BestPricesIn) (*mcp.CallToolResult, map[string]any, error) {
 	terminal := strings.TrimSpace(input.Terminal)
 	commodity := strings.TrimSpace(input.Commodity)
 	var data []map[string]any
 	var err error
 	if strings.TrimSpace(input.Location) != "" {
-		data, err = query.TerminalPricesInLocation(d.db, input.Location, input.Side)
+		data, err = query.TerminalPricesInLocation(sqlDB, input.Location, input.Side)
 	} else {
-		data, err = query.TerminalPrices(d.db, terminal, input.Side)
+		data, err = query.TerminalPrices(sqlDB, terminal, input.Side)
 	}
 	if err != nil {
 		return d.envResult(errEnv(err.Error()), true)
 	}
-	names, err := d.commodityNames(commodity)
+	names, err := d.commodityNames(sqlDB, commodity)
 	if err != nil {
 		return d.envResult(errEnv(err.Error()), true)
 	}
@@ -140,11 +158,11 @@ func bestPricesCross(d serverDeps, input BestPricesIn) (*mcp.CallToolResult, map
 	if len(filtered) > limit {
 		filtered = filtered[:limit]
 	}
-	meta := d.withFreshness(filtered)
+	meta := d.withFreshness(sqlDB, filtered)
 	meta["source"] = "uex"
-	d.attachTradeProfit(meta, commodity, input.System, input.CargoSCU, input.MaxBudget)
+	d.attachTradeProfit(sqlDB, meta, commodity, input.System, input.CargoSCU, input.MaxBudget)
 	if len(filtered) == 0 {
-		meta = applyCoverage(d.db, meta, CoverageOpts{
+		meta = applyCoverage(sqlDB, meta, CoverageOpts{
 			Coverage:   coverageMissing,
 			Domains:    []string{"trade"},
 			SearchTerm: commodity + " " + terminal,
@@ -152,7 +170,7 @@ func bestPricesCross(d serverDeps, input BestPricesIn) (*mcp.CallToolResult, map
 		msg := fmt.Sprintf("no prices for commodity=%q at terminal=%q", commodity, terminal)
 		return d.envResult(noMatchPriceEnv(msg, meta), false)
 	}
-	meta = applyCoverage(d.db, meta, CoverageOpts{
+	meta = applyCoverage(sqlDB, meta, CoverageOpts{
 		Coverage:   coverageComplete,
 		Domains:    []string{"trade"},
 		SearchTerm: commodity,
@@ -160,8 +178,8 @@ func bestPricesCross(d serverDeps, input BestPricesIn) (*mcp.CallToolResult, map
 	return d.envResult(okEnv(slimPayload(filtered), meta), false)
 }
 
-func (d serverDeps) commodityNames(commodity string) (map[string]bool, error) {
-	matches, err := query.ResolveName(d.db, commodity)
+func (d serverDeps) commodityNames(sqlDB *sql.DB, commodity string) (map[string]bool, error) {
+	matches, err := query.ResolveName(sqlDB, commodity)
 	if err != nil {
 		return nil, err
 	}
@@ -189,11 +207,11 @@ func filterPricesByCommodity(rows []map[string]any, names map[string]bool) []map
 
 // attachTradeProfit adds meta.trade_profit/trade_profit_error when the caller
 // supplied cargo_scu or max_budget.
-func (d serverDeps) attachTradeProfit(meta map[string]any, commodity, system string, cargoSCU, maxBudget float64) {
+func (d serverDeps) attachTradeProfit(sqlDB *sql.DB, meta map[string]any, commodity, system string, cargoSCU, maxBudget float64) {
 	if cargoSCU <= 0 && maxBudget <= 0 {
 		return
 	}
-	profit, err := query.CalcTradeProfit(d.db, commodity, system, cargoSCU, maxBudget)
+	profit, err := query.CalcTradeProfit(sqlDB, commodity, system, cargoSCU, maxBudget)
 	if err != nil {
 		meta["trade_profit_error"] = err.Error()
 		return

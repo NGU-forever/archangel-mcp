@@ -2,6 +2,7 @@ package mcp
 
 import (
 	"context"
+	"database/sql"
 	"strings"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -21,27 +22,29 @@ func registerOperatorTool(server *mcp.Server, d serverDeps) {
 		}),
 		Annotations: readOnlyToolAnnotations(),
 	}, func(ctx context.Context, req *mcp.CallToolRequest, input OperatorIn) (*mcp.CallToolResult, map[string]any, error) {
-		if d.db == nil {
+		sqlDB, release := d.acquireDB()
+		defer release()
+		if sqlDB == nil {
 			return d.requireDB()
 		}
 		switch strings.ToLower(strings.TrimSpace(input.Op)) {
 		case "compare":
-			return d.runCompareOp(input)
+			return d.runCompareOp(sqlDB, input)
 		case "trade_plan":
-			return d.runTradePlanOp(input)
+			return d.runTradePlanOp(sqlDB, input)
 		case "blueprint_chain":
-			return d.runBlueprintChainOp(input)
+			return d.runBlueprintChainOp(sqlDB, input)
 		default:
 			return d.envResult(errEnv("op must be compare, trade_plan, or blueprint_chain"), true)
 		}
 	})
 }
 
-func (d serverDeps) runCompareOp(input OperatorIn) (*mcp.CallToolResult, map[string]any, error) {
+func (d serverDeps) runCompareOp(sqlDB *sql.DB, input OperatorIn) (*mcp.CallToolResult, map[string]any, error) {
 	if len(input.Entities) < 2 {
 		return d.envResult(errEnv("compare requires at least 2 entities"), true)
 	}
-	res, err := operators.CompareEntities(d.db, input.Kind, input.Entities)
+	res, err := operators.CompareEntities(sqlDB, input.Kind, input.Entities)
 	if err != nil {
 		return d.envResult(errEnv(err.Error()), true)
 	}
@@ -51,7 +54,7 @@ func (d serverDeps) runCompareOp(input OperatorIn) (*mcp.CallToolResult, map[str
 		cov = coveragePartial
 		gapNote = "未命中实体: " + strings.Join(res.Missing, ", ")
 	}
-	meta := applyCoverage(d.db, map[string]any{
+	meta := applyCoverage(sqlDB, map[string]any{
 		"op":    "compare",
 		"count": len(res.Resolved),
 	}, CoverageOpts{
@@ -66,10 +69,10 @@ func (d serverDeps) runCompareOp(input OperatorIn) (*mcp.CallToolResult, map[str
 	return d.envResult(okEnv(res, meta), false)
 }
 
-func (d serverDeps) runTradePlanOp(input OperatorIn) (*mcp.CallToolResult, map[string]any, error) {
+func (d serverDeps) runTradePlanOp(sqlDB *sql.DB, input OperatorIn) (*mcp.CallToolResult, map[string]any, error) {
 	var ship, commodity string
 	for _, name := range input.Entities {
-		matches, err := query.ResolveName(d.db, name)
+		matches, err := query.ResolveName(sqlDB, name)
 		if err != nil {
 			continue
 		}
@@ -102,7 +105,7 @@ func (d serverDeps) runTradePlanOp(input OperatorIn) (*mcp.CallToolResult, map[s
 		RoundTrip:      input.RoundTrip,
 		Limit:          input.Limit,
 	}
-	res, err := operators.PlanTradeRoutes(d.db, opts)
+	res, err := operators.PlanTradeRoutes(sqlDB, opts)
 	if err != nil {
 		return d.envResult(errEnv(err.Error()), true)
 	}
@@ -113,14 +116,14 @@ func (d serverDeps) runTradePlanOp(input OperatorIn) (*mcp.CallToolResult, map[s
 	if len(res.Routes) == 0 {
 		cov = coverageMissing
 	}
-	meta := query.AttachFreshness(d.db, map[string]any{
+	meta := query.AttachFreshness(sqlDB, map[string]any{
 		"op":           "trade_plan",
 		"source":       "uex",
 		"game_version": res.GameVersion,
 		"stale":        res.Stale,
 		"count":        len(res.Routes),
 	})
-	meta = applyCoverage(d.db, meta, CoverageOpts{
+	meta = applyCoverage(sqlDB, meta, CoverageOpts{
 		Coverage:   cov,
 		Domains:    []string{"trade"},
 		SearchTerm: anyx.First(commodity, ship),
@@ -129,7 +132,7 @@ func (d serverDeps) runTradePlanOp(input OperatorIn) (*mcp.CallToolResult, map[s
 	return d.envResult(okEnv(res, meta), false)
 }
 
-func (d serverDeps) runBlueprintChainOp(input OperatorIn) (*mcp.CallToolResult, map[string]any, error) {
+func (d serverDeps) runBlueprintChainOp(sqlDB *sql.DB, input OperatorIn) (*mcp.CallToolResult, map[string]any, error) {
 	bp := strings.TrimSpace(input.Blueprint)
 	if bp == "" && len(input.Entities) > 0 {
 		bp = strings.TrimSpace(input.Entities[0])
@@ -137,12 +140,12 @@ func (d serverDeps) runBlueprintChainOp(input OperatorIn) (*mcp.CallToolResult, 
 	if bp == "" {
 		return d.envResult(errEnv("blueprint is required for blueprint_chain"), true)
 	}
-	data, err := query.BlueprintChain(d.db, bp)
+	data, err := query.BlueprintChain(sqlDB, bp)
 	if err != nil {
 		return d.envResult(errEnv(err.Error()), true)
 	}
 	if data == nil {
-		meta := applyCoverage(d.db, map[string]any{"op": "blueprint_chain"}, CoverageOpts{
+		meta := applyCoverage(sqlDB, map[string]any{"op": "blueprint_chain"}, CoverageOpts{
 			Coverage:   coverageMissing,
 			Domains:    []string{"blueprint"},
 			SearchTerm: bp,
@@ -151,16 +154,55 @@ func (d serverDeps) runBlueprintChainOp(input OperatorIn) (*mcp.CallToolResult, 
 		return d.envResult(noMatchWithMeta("blueprint not found", map[string]any{}, meta), false)
 	}
 	cov := coverageComplete
-	gapNote := ""
+	var notes []string
 	if cost, ok := data["cost_summary"].(map[string]any); ok && anyx.Bool(cost["has_missing_price"]) {
 		cov = coveragePartial
-		gapNote = "部分制作材料在本地缺少市场买价，未计入 estimated_min_cost"
+		notes = append(notes, "部分制作材料在本地缺少市场买价，未计入 estimated_min_cost")
 	}
-	meta := applyCoverage(d.db, map[string]any{"op": "blueprint_chain"}, CoverageOpts{
+	baseMeta := map[string]any{"op": "blueprint_chain"}
+	if live, err := query.LiveGameVersion(sqlDB); err == nil && live != "" {
+		baseMeta["as_of"] = live
+	}
+	if srcVers := collectBlueprintSourceVersions(sqlDB, data); query.HasVersionSkew(srcVers) {
+		baseMeta["source_versions"] = srcVers
+		baseMeta["version_skew"] = true
+		if cov == coverageComplete {
+			cov = coverageSnapshotStale
+		}
+		if skewNote := query.FormatVersionSkewNote(srcVers); skewNote != "" {
+			notes = append(notes, skewNote)
+		}
+	}
+	meta := applyCoverage(sqlDB, baseMeta, CoverageOpts{
 		Coverage:   cov,
 		Domains:    []string{"blueprint", "trade"},
 		SearchTerm: bp,
-		GapNote:    gapNote,
+		GapNote:    strings.Join(notes, "；"),
 	})
 	return d.envResult(okEnv(slimPayload(data), meta), false)
+}
+
+func collectBlueprintSourceVersions(sqlDB *sql.DB, data map[string]any) map[string]string {
+	out := map[string]string{}
+	add := func(label, ver string) {
+		short := query.ShortLiveLabel(ver)
+		if label != "" && query.IsComparableGameVersion(short) {
+			out[label] = short
+		}
+	}
+	if bp, ok := data["blueprint"].(map[string]any); ok {
+		src := anyx.First(anyx.String(bp["source"]), "blueprint")
+		add("blueprint:"+src, anyx.String(bp["game_version"]))
+	}
+	if obtain, ok := data["obtain"].(map[string]any); ok {
+		if src := anyx.String(obtain["source"]); src != "" {
+			add("obtain:"+src, anyx.String(obtain["game_version"]))
+		}
+	}
+	if uexVer := query.LatestSourceGameVersion(sqlDB, "uex"); uexVer != "" {
+		if mats := anyx.Maps(data["materials"]); len(mats) > 0 {
+			add("prices:uex", uexVer)
+		}
+	}
+	return out
 }

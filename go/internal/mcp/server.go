@@ -6,6 +6,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
+	"github.com/frankxiong/sc-search/internal/db"
 	"github.com/frankxiong/sc-search/internal/query"
 	scversion "github.com/frankxiong/sc-search/internal/version"
 )
@@ -86,12 +87,19 @@ const (
 )
 
 // NewServer builds the stdio MCP server with the default 6-tool orthogonal surface.
-func NewServer(db *sql.DB) *mcp.Server {
-	return NewServerWithMode(db, ToolModeOrthogonal)
+func NewServer(conn *sql.DB) *mcp.Server {
+	return NewServerWithMode(conn, ToolModeOrthogonal)
 }
 
 // NewServerWithMode builds the stdio MCP server for the requested surface.
-func NewServerWithMode(db *sql.DB, mode ToolMode) *mcp.Server {
+func NewServerWithMode(conn *sql.DB, mode ToolMode) *mcp.Server {
+	return NewServerWithLiveDB(db.WrapStatic(conn), mode)
+}
+
+// NewServerWithLiveDB builds the stdio MCP server backed by an auto-reloading
+// read-only DB handle so atomic DB swaps (`sc-search update --db/--all`) take
+// effect seamlessly without restarting the MCP client.
+func NewServerWithLiveDB(live *db.LiveDB, mode ToolMode) *mcp.Server {
 	if mode != ToolModeFull && mode != ToolModeMemory {
 		mode = ToolModeOrthogonal
 	}
@@ -102,7 +110,7 @@ func NewServerWithMode(db *sql.DB, mode ToolMode) *mcp.Server {
 		Instructions: serverInstructions,
 	})
 
-	d := serverDeps{db: db}
+	d := serverDeps{live: live}
 	registerCoreTools(server, d)
 	if rememberEnabled(mode) {
 		registerRememberTool(server, d)
@@ -123,7 +131,14 @@ func registerCoreTools(server *mcp.Server, d serverDeps) {
 }
 
 type serverDeps struct {
-	db *sql.DB
+	live *db.LiveDB
+}
+
+func (d serverDeps) acquireDB() (*sql.DB, func()) {
+	if d.live == nil {
+		return nil, func() {}
+	}
+	return d.live.Acquire()
 }
 
 func (d serverDeps) envResult(env map[string]any, isErr bool) (*mcp.CallToolResult, map[string]any, error) {
@@ -134,10 +149,10 @@ func (d serverDeps) requireDB() (*mcp.CallToolResult, map[string]any, error) {
 	return d.envResult(errEnv("database unavailable"), true)
 }
 
-func (d serverDeps) withFreshness(rows []map[string]any) map[string]any {
+func (d serverDeps) withFreshness(sqlDB *sql.DB, rows []map[string]any) map[string]any {
 	meta := query.MetaFromRows(rows)
-	if d.db == nil {
+	if sqlDB == nil {
 		return meta
 	}
-	return query.AttachFreshness(d.db, meta)
+	return query.AttachFreshness(sqlDB, meta)
 }

@@ -21,6 +21,8 @@ func registerMechanicsTool(server *mcp.Server, d serverDeps) {
 		}),
 		Annotations: readOnlyToolAnnotations(),
 	}, func(ctx context.Context, req *mcp.CallToolRequest, input MechanicsIn) (*mcp.CallToolResult, map[string]any, error) {
+		sqlDB, release := d.acquireDB()
+		defer release()
 		limit := input.Limit
 		if limit <= 0 {
 			limit = 2
@@ -39,8 +41,8 @@ func registerMechanicsTool(server *mcp.Server, d serverDeps) {
 				data["tips"] = tips
 			}
 		}
-		if input.IncludeDocs && d.db != nil && tipQuery != "" {
-			if docs, err := query.SearchDocs(d.db, tipQuery, 3); err == nil && len(docs) > 0 {
+		if input.IncludeDocs && sqlDB != nil && tipQuery != "" {
+			if docs, err := query.SearchDocs(sqlDB, tipQuery, 3); err == nil && len(docs) > 0 {
 				data["docs"] = slimPayload(docs)
 			}
 		}
@@ -56,8 +58,8 @@ func registerMechanicsTool(server *mcp.Server, d serverDeps) {
 			"count": len(cards),
 		}
 		gapNote := ""
-		if d.db != nil {
-			if live, err := query.LiveGameVersion(d.db); err == nil && live != "" {
+		if sqlDB != nil {
+			if live, err := query.LiveGameVersion(sqlDB); err == nil && live != "" {
 				baseMeta["as_of"] = live
 				if liveMaj, okL := query.MajorVersion(live); okL && len(cards) > 0 {
 					var staleCards []string
@@ -76,7 +78,7 @@ func registerMechanicsTool(server *mcp.Server, d serverDeps) {
 				}
 			}
 		}
-		meta := applyCoverage(d.db, baseMeta, CoverageOpts{
+		meta := applyCoverage(sqlDB, baseMeta, CoverageOpts{
 			Coverage:   cov,
 			Domains:    domains,
 			SearchTerm: tipQuery,
@@ -85,7 +87,7 @@ func registerMechanicsTool(server *mcp.Server, d serverDeps) {
 		// Mechanics cards explicitly reference external domains for live details;
 		// always surface personalized external_hints when domains are declared.
 		if _, hasHints := meta["external_hints"]; !hasHints && len(domains) > 0 {
-			if hints := resolveExternalHints(d.db, domains, tipQuery, 3); len(hints) > 0 {
+			if hints := resolveExternalHints(sqlDB, domains, tipQuery, 3); len(hints) > 0 {
 				meta["external_hints"] = hints
 			}
 		}

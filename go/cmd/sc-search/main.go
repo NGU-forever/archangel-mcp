@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -129,18 +130,26 @@ func runMCP(args []string) error {
 	if root != "" {
 		query.SetGuidesRoot(root)
 	}
-	sqlDB, err := db.OpenForRead(root)
+	liveDB, err := db.OpenLiveForRead(root)
 	if err != nil {
 		return fmt.Errorf("open DB: %w (set SC_SEARCH_DB to data/sc_knowledge.sqlite or run: sc-search ingest init)", err)
 	}
-	defer sqlDB.Close()
+	liveDB.SetOnRetire(func(old *sql.DB) {
+		search.Invalidate(old)
+		overlay.ResetCache()
+	})
+	defer liveDB.Close()
 	go func() {
-		_ = search.ForDB(sqlDB)
-		_ = overlay.Current(sqlDB)
+		conn, release := liveDB.Acquire()
+		defer release()
+		if conn != nil {
+			_ = search.ForDB(conn)
+			_ = overlay.Current(conn)
+		}
 	}()
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	server := scmcp.NewServerWithMode(sqlDB, mcpToolMode(args))
+	server := scmcp.NewServerWithLiveDB(liveDB, mcpToolMode(args))
 	if err := server.Run(ctx, &mcp.StdioTransport{}); err != nil && !errors.Is(err, context.Canceled) {
 		return err
 	}

@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"fmt"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -275,4 +276,98 @@ func CollectStaleFields(live string, facts []map[string]any, prices map[string]a
 		}
 	}
 	return out
+}
+
+// LatestSourceGameVersion returns the latest ok comparable game version for a
+// single ingest source (e.g. "scmdb", "sccraft", "uex").
+func LatestSourceGameVersion(db *sql.DB, source string) string {
+	if db == nil || strings.TrimSpace(source) == "" {
+		return ""
+	}
+	var gv string
+	err := db.QueryRow(`
+		SELECT COALESCE(game_version, '')
+		FROM ingest_runs
+		WHERE source = ? AND status = 'ok'
+		ORDER BY id DESC LIMIT 1
+	`, strings.TrimSpace(source)).Scan(&gv)
+	if err != nil {
+		return ""
+	}
+	short := ShortLiveLabel(gv)
+	if !IsComparableGameVersion(short) {
+		return ""
+	}
+	return short
+}
+
+// CollectSourceVersions extracts distinct comparable source->version pairs
+// from an entity's facts and price summary (ignoring non-version markers like
+// "scw-live" or "localization-full").
+func CollectSourceVersions(facts []map[string]any, prices map[string]any) map[string]string {
+	out := map[string]string{}
+	record := func(src, rawVer string) {
+		src = strings.TrimSpace(src)
+		short := ShortLiveLabel(rawVer)
+		if src == "" || !IsComparableGameVersion(short) {
+			return
+		}
+		if prev, ok := out[src]; !ok || prev == short {
+			out[src] = short
+		} else if nCur, okCur := VersionNum(short); okCur {
+			if nPrev, okPrev := VersionNum(prev); okPrev && nCur > nPrev {
+				out[src] = short
+			}
+		}
+	}
+	for _, f := range facts {
+		record(anyx.String(f["source"]), anyx.String(f["game_version"]))
+	}
+	for _, side := range []string{"buy", "sell", "rent"} {
+		if entry, ok := prices[side].(map[string]any); ok {
+			record(anyx.String(entry["source"]), anyx.String(entry["game_version"]))
+		}
+	}
+	return out
+}
+
+// HasVersionSkew reports whether a source->version map spans two or more
+// distinct comparable game versions (e.g. 5.0.0 mixed with 4.10.3).
+func HasVersionSkew(versions map[string]string) bool {
+	if len(versions) < 2 {
+		return false
+	}
+	first := ""
+	for _, v := range versions {
+		short := ShortLiveLabel(v)
+		if !IsComparableGameVersion(short) {
+			continue
+		}
+		if first == "" {
+			first = short
+		} else if short != first {
+			return true
+		}
+	}
+	return false
+}
+
+// FormatVersionSkewNote formats a deterministic human-readable note listing
+// each source's version when cross-version mixing is detected.
+func FormatVersionSkewNote(versions map[string]string) string {
+	keys := make([]string, 0, len(versions))
+	for k, v := range versions {
+		if strings.TrimSpace(k) != "" && IsComparableGameVersion(ShortLiveLabel(v)) {
+			keys = append(keys, k)
+		}
+	}
+	sort.Strings(keys)
+	parts := make([]string, 0, len(keys))
+	for _, k := range keys {
+		parts = append(parts, fmt.Sprintf("%s=%s", k, ShortLiveLabel(versions[k])))
+	}
+	if len(parts) == 0 {
+		return ""
+	}
+	return "跨版本混源提示：" + strings.Join(parts, ", ") + "（不同上游源所处游戏版本不一致，引用旧源数据请留意版本变动）"
 }

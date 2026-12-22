@@ -387,6 +387,14 @@ func BlueprintChainByID(db *sql.DB, bpID int64) (map[string]any, error) {
 		"craft_time_label":   craftLabel,
 		"pool_name":          poolName,
 	}
+	if entityRow != nil {
+		if gv := ShortLiveLabel(anyx.String(entityRow["game_version"])); gv != "" {
+			bpSummary["game_version"] = gv
+		}
+		if ps := anyx.String(entityRow["primary_source"]); ps != "" {
+			bpSummary["source"] = ps
+		}
+	}
 	if cat := anyx.String(lookupFactValue(facts, "category")); cat != "" {
 		bpSummary["category"] = cat
 	}
@@ -402,6 +410,9 @@ func BlueprintChainByID(db *sql.DB, bpID int64) (map[string]any, error) {
 	}
 	if obtainSource != "" {
 		obtain["source"] = obtainSource
+		if gv := LatestSourceGameVersion(db, obtainSource); gv != "" {
+			obtain["game_version"] = gv
+		}
 	}
 	return map[string]any{
 		"blueprint":    bpSummary,

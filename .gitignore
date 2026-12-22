@@ -53,7 +53,6 @@ data/.market_overlay.json.gz.tmp-*
 .user_aliases.json.tmp-*
 .TIPS.md.tmp-*
 
-# Dev docs (design/logs/reviews) stay local; only player-facing templates are published
-docs/*
-!docs/answer_templates.md
-!docs/state_machine_orchestration_design.md
+# Keep local scratch/archived dev notes untracked; publish docs/README.md & docs/v2/
+docs/archive/
+docs/scratch/

@@ -3,10 +3,13 @@ package mcp
 import (
 	"context"
 	"fmt"
+	"strconv"
+	"strings"
 	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
+	"github.com/frankxiong/sc-search/internal/anyx"
 	"github.com/frankxiong/sc-search/internal/query"
 )
 
@@ -20,7 +23,9 @@ func registerEntityFactsTool(server *mcp.Server, d serverDeps) {
 		}),
 		Annotations: readOnlyToolAnnotations(),
 	}, func(ctx context.Context, req *mcp.CallToolRequest, input EntityFactsIn) (*mcp.CallToolResult, map[string]any, error) {
-		if d.db == nil {
+		sqlDB, release := d.acquireDB()
+		defer release()
+		if sqlDB == nil {
 			return d.requireDB()
 		}
 		detail := input.Detail
@@ -32,23 +37,27 @@ func registerEntityFactsTool(server *mcp.Server, d serverDeps) {
 		var resolved []map[string]any
 		var err error
 		if input.Kind != "" {
-			resolved, err = query.ResolveNameByKinds(d.db, input.NameOrID, []string{input.Kind})
+			resolved, err = query.ResolveNameByKinds(sqlDB, input.NameOrID, []string{input.Kind})
 		} else {
-			resolved, err = query.ResolveName(d.db, input.NameOrID)
+			resolved, err = query.ResolveName(sqlDB, input.NameOrID)
 		}
 		if err == nil && len(resolved) > 0 {
-			if name, _ := resolved[0]["canonical_name"].(string); name != "" && resolved[0]["kind"] != "dictionary_term" {
-				target = name
+			if resolved[0]["kind"] != "dictionary_term" {
+				if id := int64(anyx.Float(resolved[0]["id"])); id > 0 {
+					target = strconv.FormatInt(id, 10)
+				} else if name, _ := resolved[0]["canonical_name"].(string); name != "" {
+					target = name
+				}
 			}
 			ambiguous = collectAmbiguousCandidates(resolved)
 		}
 
-		data, err := query.EntityFacts(d.db, target, detail)
+		data, err := query.EntityFacts(sqlDB, target, detail)
 		if err != nil {
 			return d.envResult(errEnv(err.Error()), true)
 		}
 		if data == nil {
-			meta := applyCoverage(d.db, map[string]any{}, CoverageOpts{
+			meta := applyCoverage(sqlDB, map[string]any{}, CoverageOpts{
 				Coverage:            coverageMissing,
 				Domains:             []string{input.Kind},
 				SearchTerm:          input.NameOrID,
@@ -68,20 +77,15 @@ func registerEntityFactsTool(server *mcp.Server, d serverDeps) {
 		meta := map[string]any{
 			"game_version": ent["game_version"],
 		}
-		meta = query.AttachFreshness(d.db, meta)
+		meta = query.AttachFreshness(sqlDB, meta)
 		factsSlice, _ := data["facts"].([]map[string]any)
-		pricesMap, _ := data["prices"].(map[string]any)
+		pricesMap, _ := data["prices_summary"].(map[string]any)
 		live, _ := meta["as_of"].(string)
 		if staleFields := query.CollectStaleFields(live, factsSlice, pricesMap, time.Now().UTC()); len(staleFields) > 0 {
 			meta["stale_fields"] = staleFields
 		}
-		cov := coverageComplete
-		gapNote := ""
-		if kind == "item" {
-			cov = coveragePartial
-			gapNote = "本地装备/组件属性仅部分收录，建议结合外部配装站核对"
-		}
-		meta = applyCoverage(d.db, meta, CoverageOpts{
+		cov, gapNote := classifyEntityCoverage(kind, factsSlice, pricesMap, meta)
+		meta = applyCoverage(sqlDB, meta, CoverageOpts{
 			Coverage:            cov,
 			Domains:             []string{kind},
 			SearchTerm:          canonical,
@@ -90,6 +94,37 @@ func registerEntityFactsTool(server *mcp.Server, d serverDeps) {
 		})
 		return d.envResult(okEnv(slimPayload(data), meta), false)
 	})
+}
+
+func classifyEntityCoverage(kind string, facts []map[string]any, prices map[string]any, meta map[string]any) (string, string) {
+	cov := coverageComplete
+	var notes []string
+	if kind == "item" && !hasFactKey(facts, "key_stats_json") {
+		cov = coveragePartial
+		notes = append(notes, "本地装备/组件属性仅部分收录，建议结合外部配装站核对")
+	}
+	if srcVers := query.CollectSourceVersions(facts, prices); query.HasVersionSkew(srcVers) {
+		meta["source_versions"] = srcVers
+		meta["version_skew"] = true
+		if cov == coverageComplete {
+			cov = coverageSnapshotStale
+		}
+		if skewNote := query.FormatVersionSkewNote(srcVers); skewNote != "" {
+			notes = append(notes, skewNote)
+		}
+	}
+	return cov, strings.Join(notes, "；")
+}
+
+func hasFactKey(facts []map[string]any, key string) bool {
+	for _, f := range facts {
+		if k, _ := f["key"].(string); k == key {
+			if txt, _ := f["value_text"].(string); strings.TrimSpace(txt) != "" {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func collectAmbiguousCandidates(rows []map[string]any) []string {

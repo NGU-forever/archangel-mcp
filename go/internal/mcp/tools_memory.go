@@ -49,11 +49,13 @@ func registerRememberTool(server *mcp.Server, d serverDeps) {
 func (d serverDeps) remember(in RememberIn) (*mcp.CallToolResult, map[string]any, error) {
 	switch strings.ToLower(strings.TrimSpace(in.Kind)) {
 	case "alias":
-		entry, err := memory.RememberAlias(memory.DBValidator(d.db), in.Alias, in.Target, in.TargetKind, in.Lang)
+		sqlDB, release := d.acquireDB()
+		defer release()
+		entry, err := memory.RememberAlias(memory.DBValidator(sqlDB), in.Alias, in.Target, in.TargetKind, in.Lang)
 		if err != nil {
 			return d.envResult(errEnv(err.Error()), true)
 		}
-		search.Invalidate(d.db)
+		search.Invalidate(sqlDB)
 		return d.envResult(okEnv(map[string]any{
 			"mode": "alias", "alias": entry.Alias, "target": entry.Target,
 			"kind": entry.Kind, "lang": entry.Lang, "path": memory.ResolveUserAliasesPath(),

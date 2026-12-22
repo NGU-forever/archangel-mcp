@@ -1,5 +1,23 @@
 [
   {
+    "alias": "弯刀黑",
+    "target": "Cutlass Black",
+    "lang": "slang",
+    "kind": "ship"
+  },
+  {
+    "alias": "黑刀",
+    "target": "Cutlass Black",
+    "lang": "slang",
+    "kind": "ship"
+  },
+  {
+    "alias": "C2",
+    "target": "C2 Hercules Starlifter",
+    "lang": "slang",
+    "kind": "ship"
+  },
+  {
     "alias": "大白鲨",
     "target": "Carrack",
     "lang": "slang",

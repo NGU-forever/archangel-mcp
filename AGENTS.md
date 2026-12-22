@@ -85,7 +85,7 @@ v2 架构与契约见 [`docs/v2/00_overview_and_cleanup.md`](docs/v2/00_overview
 
 ### B. 源码开发树（完整路径）
 
-1. **检查 Go**：`go version`；若无 Go，优先引导去 [GitHub Releases](https://github.com/NGU-forever/archangel-mcp/releases) 下对应平台 zip；仅开发才需 Go 1.22+。
+1. **检查 Go**：`go version`；若无 Go，优先引导去 [GitHub Releases](https://github.com/NGU-forever/archangel-mcp/releases) 下对应平台 zip；仅开发才需 Go 1.26+。
 2. **构建**：
    ```bash
    cd "$ROOT/go" && go build -o sc-search ./cmd/sc-search
@@ -128,7 +128,7 @@ v2 架构与契约见 [`docs/v2/00_overview_and_cleanup.md`](docs/v2/00_overview
 
 - 仅刷新每日 UEX 物价时可改跑 `update`（不含 `--all`）；仅刷新全量库可跑 `update --db`。
 - 该命令带 SHA256 校验与原子替换，**绝不覆盖** `~/.config/sc-search/` 下的个人黑话、`TIPS.md` 与私有 `SOURCES.md`。
-- **收尾**：向用户汇报更新后的 `game_version` 与实体数，并提醒 **重载 MCP / 重启客户端** 让新库生效。
+- **收尾**：向用户汇报更新后的 `game_version` 与实体数（运行中的 MCP 服务端已支持原子替换后的**无缝自动热切换**，一般无需重启客户端；如发现旧版本客户端仍读旧数据再重载 MCP）。
 
 ### 开发者自建路径（仅当用户明确说“从上游源头重爬 / 本地自建”）
 

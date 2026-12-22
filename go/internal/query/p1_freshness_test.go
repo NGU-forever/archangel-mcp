@@ -67,3 +67,31 @@ func TestRankDocsByFreshness(t *testing.T) {
 		t.Fatalf("unexpected order: %v", ranked)
 	}
 }
+
+func TestCollectSourceVersionsAndSkew(t *testing.T) {
+	facts := []map[string]any{
+		{"key": "size", "source": "sccraft", "game_version": "5.0.0-live.13468618"},
+		{"key": "key_stats_json", "source": "scw_items", "game_version": "4.10.3-LIVE.13165946"},
+		{"key": "description", "source": "scw_api", "game_version": "scw-live"},
+	}
+	prices := map[string]any{
+		"buy": map[string]any{"source": "uex", "game_version": "5.0.0"},
+	}
+	got := CollectSourceVersions(facts, prices)
+	if got["sccraft"] != "5.0.0" || got["scw_items"] != "4.10.3" || got["uex"] != "5.0.0" {
+		t.Fatalf("unexpected source versions: %+v", got)
+	}
+	if _, exists := got["scw_api"]; exists {
+		t.Fatalf("non-comparable scw-live should be ignored: %+v", got)
+	}
+	if !HasVersionSkew(got) {
+		t.Fatalf("expected HasVersionSkew=true for 5.0.0 vs 4.10.3")
+	}
+	note := FormatVersionSkewNote(got)
+	if note == "" {
+		t.Fatalf("expected non-empty skew note")
+	}
+	if HasVersionSkew(map[string]string{"sccraft": "5.0.0", "uex": "5.0.0"}) {
+		t.Fatalf("same versions should not report skew")
+	}
+}

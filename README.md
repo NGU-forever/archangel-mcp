@@ -40,6 +40,14 @@
 
 ---
 
+## ⚡ 为什么要用它？（裸模型 vs 接入 SC Search）
+
+<p align="center">
+  <img src="assets/comparison.svg" width="100%" alt="未接入 SC Search 裸大模型与接入 SC Search MCP v2 实测对比" />
+</p>
+
+---
+
 ## ✨ 能帮你查什么？
 
 接入后，直接用日常中文或英文向 AI 提问即可——不用背英文原名，也听得懂「弯刀黑」「大白鲨」「卡拉克」「毛虫」等常用黑话：
@@ -166,7 +174,7 @@
 云端每 12 小时自动检测游戏版本并维护最新知识库快照与每日物价热补丁，**普通玩家不需要 UEX Token，也不用重新下载插件**：
 
 > [!TIP]
-> **最省事的方法**：直接在 Cursor / Claude Code / Antigravity / WorkBuddy 等客户端里对 AI 说一句 **「更新数据」** 或 **「同步数据库」**，Agent 会自动帮你在本机更新完毕；重载 MCP 即可生效。
+> **最省事的方法**：直接在 Cursor / Claude Code / Antigravity / WorkBuddy 等客户端里对 AI 说一句 **「更新数据」** 或 **「同步数据库」**，Agent 会自动帮你在本机更新完毕；运行中的 MCP 服务端会自动检测新库并**无缝热切换，无需重启客户端**。
 
 也可以手动执行一行命令（所有更新带 SHA256 校验，**绝不覆盖**你的个人黑话与笔记）：
 
@@ -218,7 +226,7 @@ sc-search version   # 查看当前版本号
 <details>
 <summary><b>3. 开发者入口：源码构建、自建知识库与设计文档</b></summary>
 
-需要 Go 1.22+（纯 Go，无 CGO 依赖）：
+需要 Go 1.26+（纯 Go，无 CGO 依赖，与 `go/go.mod` 一致）：
 
 ```bash
 cd go && go build -o sc-search ./cmd/sc-search && cd ..
@@ -231,6 +239,7 @@ cp config/.env.example config/.env   # 可选：填入 UEX_API_TOKEN 以自行�
 - 设计与架构文档索引：[`docs/README.md`](docs/README.md)
 - Go 运行时命令说明：[`go/README.md`](go/README.md)
 - 外部社区站点导航：[`SOURCES.md`](SOURCES.md)
+- v2 MCP 契约与多跳评测：`PYTHONPATH=tools/offline python3 -m sc_offline.v2_eval --bin ./go/sc-search --db data/sc_knowledge.sqlite`
 
 </details>
 

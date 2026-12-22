@@ -31,7 +31,12 @@ func filterShipsFromProfiles(db *sql.DB, p FilterEntitiesParams) ([]map[string]a
 		SELECT sp.entity_id AS id, 'ship' AS kind, sp.canonical_name,
 		       COALESCE(sp.zh_name, '') AS display_zh, sp.manufacturer,
 		       sp.cargo_scu, sp.size, sp.career, sp.foci,
-		       sp.min_buy_price, sp.min_buy_terminal, sp.buy_shop_count, sp.wiki_url
+		       sp.min_buy_price, sp.min_buy_terminal, sp.buy_shop_count,
+		       (SELECT MIN(p.price) FROM prices p WHERE p.commodity_entity_id = sp.entity_id AND p.side = 'rent') AS min_rent_price,
+		       (SELECT t.canonical_name FROM prices p JOIN entities t ON t.id = p.terminal_entity_id
+		         WHERE p.commodity_entity_id = sp.entity_id AND p.side = 'rent'
+		         ORDER BY p.price ASC, t.canonical_name LIMIT 1) AS min_rent_terminal,
+		       sp.wiki_url
 		FROM ship_profiles sp`+where+order+" LIMIT ?", args...)
 	if err != nil {
 		return nil, err
@@ -53,6 +58,11 @@ func filterShipsFromProfiles(db *sql.DB, p FilterEntitiesParams) ([]map[string]a
 func shipProfileWhere(p FilterEntitiesParams, overlayShips bool) (string, []any) {
 	where := " WHERE 1 = 1"
 	args := []any{}
+	if q := strings.TrimSpace(p.Query); q != "" {
+		like := "%" + q + "%"
+		where += " AND (sp.canonical_name LIKE ? COLLATE NOCASE OR COALESCE(sp.zh_name, '') LIKE ? COLLATE NOCASE OR COALESCE(sp.manufacturer, '') LIKE ? COLLATE NOCASE)"
+		args = append(args, like, like, like)
+	}
 	if p.Manufacturer != "" {
 		where += " AND sp.manufacturer LIKE ? COLLATE NOCASE"
 		args = append(args, "%"+p.Manufacturer+"%")
@@ -90,6 +100,11 @@ func shipProfileWhere(p FilterEntitiesParams, overlayShips bool) (string, []any)
 func filterShipsFromFacts(db *sql.DB, p FilterEntitiesParams) ([]map[string]any, error) {
 	where := " WHERE e.kind = 'ship'"
 	args := []any{}
+	if q := strings.TrimSpace(p.Query); q != "" {
+		like := "%" + q + "%"
+		where += " AND (e.canonical_name LIKE ? COLLATE NOCASE OR COALESCE(e.display_zh, '') LIKE ? COLLATE NOCASE)"
+		args = append(args, like, like)
+	}
 	if p.Manufacturer != "" {
 		where += " AND EXISTS (SELECT 1 FROM facts f WHERE f.entity_id = e.id AND f.key = 'manufacturer' AND f.value_text LIKE ? COLLATE NOCASE)"
 		args = append(args, "%"+p.Manufacturer+"%")
@@ -124,7 +139,8 @@ func filterShipsFromFacts(db *sql.DB, p FilterEntitiesParams) ([]map[string]any,
 		       COALESCE((SELECT f.value_text FROM facts f WHERE f.entity_id = e.id AND f.key = 'size'), '') AS size,
 		       COALESCE((SELECT f.value_text FROM facts f WHERE f.entity_id = e.id AND f.key = 'career'), '') AS career,
 		       COALESCE((SELECT f.value_text FROM facts f WHERE f.entity_id = e.id AND f.key = 'foci'), '') AS foci,
-		       (SELECT MIN(p.price) FROM prices p WHERE p.commodity_entity_id = e.id AND p.side = 'buy') AS min_buy_price
+		       (SELECT MIN(p.price) FROM prices p WHERE p.commodity_entity_id = e.id AND p.side = 'buy') AS min_buy_price,
+		       (SELECT MIN(p.price) FROM prices p WHERE p.commodity_entity_id = e.id AND p.side = 'rent') AS min_rent_price
 		FROM entities e`+where+order+" LIMIT ?", args...)
 	if err != nil {
 		return nil, err

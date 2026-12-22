@@ -113,24 +113,26 @@ func extractURISuffix(rawURI, prefix string) string {
 }
 
 func (d serverDeps) readMetaStatus(uri string) (*mcp.ReadResourceResult, error) {
+	sqlDB, release := d.acquireDB()
+	defer release()
 	status := map[string]any{
 		"server":  "sc-search",
 		"version": scversion.Version,
-		"db_open": d.db != nil,
+		"db_open": sqlDB != nil,
 	}
-	if d.db != nil {
-		live, _ := query.LiveGameVersion(d.db)
+	if sqlDB != nil {
+		live, _ := query.LiveGameVersion(sqlDB)
 		status["live_game_version"] = live
 		counts := map[string]int{}
 		for _, tbl := range []string{"entities", "ship_profiles", "item_profiles", "prices", "relations", "documents"} {
 			var n int
-			if err := d.db.QueryRow("SELECT COUNT(*) FROM " + tbl).Scan(&n); err == nil {
+			if err := sqlDB.QueryRow("SELECT COUNT(*) FROM " + tbl).Scan(&n); err == nil {
 				counts[tbl] = n
 			}
 		}
 		status["counts"] = counts
 		sources := map[string]map[string]string{}
-		rows, err := d.db.Query(`
+		rows, err := sqlDB.Query(`
 			SELECT source, COALESCE(game_version, ''), COALESCE(finished_at, '')
 			FROM ingest_runs
 			WHERE status = 'ok'
@@ -191,12 +193,14 @@ func readMechanicsCard(uri string) (*mcp.ReadResourceResult, error) {
 }
 
 func (d serverDeps) readPatchNotes(uri, version string) (*mcp.ReadResourceResult, error) {
-	if d.db == nil {
+	sqlDB, release := d.acquireDB()
+	defer release()
+	if sqlDB == nil {
 		return textResourceResult(uri, "text/markdown", "本地知识库未连接，无法读取 Patch Notes。"), nil
 	}
 	var b strings.Builder
 	if version != "" {
-		rows, err := d.db.Query(`
+		rows, err := sqlDB.Query(`
 			SELECT title, COALESCE(url, ''), body
 			FROM documents
 			WHERE source = 'patch_notes' AND title LIKE ? COLLATE NOCASE
@@ -223,7 +227,7 @@ func (d serverDeps) readPatchNotes(uri, version string) (*mcp.ReadResourceResult
 		}
 		return textResourceResult(uri, "text/markdown", b.String()), nil
 	}
-	rows, err := d.db.Query(`
+	rows, err := sqlDB.Query(`
 		SELECT title, COALESCE(url, ''), body
 		FROM documents
 		WHERE source = 'patch_notes'
