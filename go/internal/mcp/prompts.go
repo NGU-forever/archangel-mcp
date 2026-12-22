@@ -44,7 +44,7 @@ func registerPrompts(server *mcp.Server, d serverDeps) {
 		Title:       "舰船完整配装与预算清单",
 		Description: "根据船型、用途与预算，结合舰船挂载点与本地全量组件库及店铺价格，输出分槽位配装方案与总花费。",
 		Arguments: []*mcp.PromptArgument{
-			{Name: "ship", Description: "舰船名称或常用黑话（如 Cutlass Black / 弯刀黑）", Required: true},
+			{Name: "ship", Description: "舰船名称或常用黑话（如 Cutlass Black / 黑弯刀）", Required: true},
 			{Name: "role", Description: "用途方向（PvE / PvP / 隐身 / 跑商 / 综合）", Required: false},
 			{Name: "budget_auec", Description: "可选预算上限（aUEC）", Required: false},
 		},

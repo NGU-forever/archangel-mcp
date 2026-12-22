@@ -13,19 +13,7 @@
   },
   {
     "alias": "C2",
-    "target": "C2 Hercules Starlifter",
-    "lang": "slang",
-    "kind": "ship"
-  },
-  {
-    "alias": "大白鲨",
-    "target": "Carrack",
-    "lang": "slang",
-    "kind": "ship"
-  },
-  {
-    "alias": "白鲨",
-    "target": "Carrack",
+    "target": "Crusader C2 Hercules Starlifter",
     "lang": "slang",
     "kind": "ship"
   },
@@ -55,13 +43,13 @@
   },
   {
     "alias": "仙女座",
-    "target": "Andromeda",
+    "target": "RSI Constellation Mk IV Andromeda",
     "lang": "slang",
     "kind": "ship"
   },
   {
     "alias": "星座仙女",
-    "target": "Andromeda",
+    "target": "RSI Constellation Mk IV Andromeda",
     "lang": "slang",
     "kind": "ship"
   },
@@ -121,85 +109,73 @@
   },
   {
     "alias": "金牛",
-    "target": "Taurus",
+    "target": "RSI Constellation Mk IV Taurus",
     "lang": "slang",
     "kind": "ship"
   },
   {
     "alias": "金牛座",
-    "target": "Taurus",
+    "target": "RSI Constellation Mk IV Taurus",
     "lang": "zh",
     "kind": "ship"
   },
   {
     "alias": "天鹰",
-    "target": "Eagle",
+    "target": "RSI Constellation Mk IV Aquila",
     "lang": "slang",
     "kind": "ship"
   },
   {
     "alias": "天鹰座",
-    "target": "Aquila",
+    "target": "RSI Constellation Mk IV Aquila",
     "lang": "zh",
     "kind": "ship"
   },
   {
     "alias": "凤凰",
-    "target": "Phoenix",
+    "target": "RSI Constellation Mk IV Phoenix",
     "lang": "slang",
     "kind": "ship"
   },
   {
     "alias": "凤凰座",
-    "target": "Phoenix",
+    "target": "RSI Constellation Mk IV Phoenix",
     "lang": "zh",
     "kind": "ship"
   },
   {
-    "alias": "C2",
-    "target": "C2 Hercules",
-    "lang": "slang",
-    "kind": "ship"
-  },
-  {
     "alias": "大力神",
-    "target": "C2 Hercules",
+    "target": "Crusader C2 Hercules Starlifter",
     "lang": "slang",
     "kind": "ship"
   },
   {
     "alias": "大力神C2",
-    "target": "C2 Hercules",
+    "target": "Crusader C2 Hercules Starlifter",
     "lang": "slang",
     "kind": "ship"
   },
   {
     "alias": "M2",
-    "target": "M2 Hercules",
+    "target": "Crusader M2 Hercules Starlifter",
     "lang": "slang",
     "kind": "ship"
   },
   {
     "alias": "大力神M2",
-    "target": "M2 Hercules",
+    "target": "Crusader M2 Hercules Starlifter",
     "lang": "slang",
     "kind": "ship"
   },
   {
     "alias": "A2",
-    "target": "A2 Hercules",
+    "target": "Crusader A2 Hercules Starlifter",
     "lang": "slang",
     "kind": "ship"
   },
   {
     "alias": "大力神A2",
-    "target": "A2 Hercules",
-    "lang": "slang",
-    "kind": "ship"
-  },
-  {
-    "alias": "铁匠",
-    "target": "Vulture",
+    "target": "Crusader A2 Hercules Starlifter",
     "lang": "slang",
     "kind": "ship"
   },
@@ -207,12 +183,6 @@
     "alias": "秃鹫",
     "target": "Vulture",
     "lang": "zh",
-    "kind": "ship"
-  },
-  {
-    "alias": "锄头",
-    "target": "Prospector",
-    "lang": "slang",
     "kind": "ship"
   },
   {
@@ -276,12 +246,6 @@
     "kind": "ship"
   },
   {
-    "alias": "秃鹫级",
-    "target": "Reclaimer",
-    "lang": "slang",
-    "kind": "ship"
-  },
-  {
     "alias": "回收者",
     "target": "Reclaimer",
     "lang": "zh",
@@ -313,12 +277,6 @@
   },
   {
     "alias": "货B",
-    "target": "Hull B",
-    "lang": "slang",
-    "kind": "ship"
-  },
-  {
-    "alias": "货b",
     "target": "Hull B",
     "lang": "slang",
     "kind": "ship"
@@ -357,12 +315,6 @@
     "alias": "自由枪骑兵",
     "target": "Freelancer",
     "lang": "zh",
-    "kind": "ship"
-  },
-  {
-    "alias": "皮鞭",
-    "target": "Corsair",
-    "lang": "slang",
     "kind": "ship"
   },
   {
@@ -541,7 +493,7 @@
   },
   {
     "alias": "极光",
-    "target": "Aurora MR",
+    "target": "RSI Aurora Mk I MR",
     "lang": "zh",
     "kind": "ship"
   },
@@ -1195,25 +1147,25 @@
   },
   {
     "alias": "战神地狱火",
-    "target": "Ares Inferno",
+    "target": "Crusader Ares Star Fighter Inferno",
     "lang": "zh",
     "kind": "ship"
   },
   {
     "alias": "地狱火",
-    "target": "Ares Inferno",
+    "target": "Crusader Ares Star Fighter Inferno",
     "lang": "slang",
     "kind": "ship"
   },
   {
     "alias": "战神离子光",
-    "target": "Ares Ion",
+    "target": "Crusader Ares Star Fighter Ion",
     "lang": "zh",
     "kind": "ship"
   },
   {
     "alias": "离子光",
-    "target": "Ares Ion",
+    "target": "Crusader Ares Star Fighter Ion",
     "lang": "slang",
     "kind": "ship"
   },
@@ -1644,12 +1596,6 @@
     "kind": "commodity"
   },
   {
-    "alias": "医疗凝胶",
-    "target": "MedGel",
-    "lang": "zh",
-    "kind": "commodity"
-  },
-  {
     "alias": "RMC",
     "target": "Recycled Material Composite",
     "lang": "en",
@@ -1683,12 +1629,6 @@
     "alias": "Seraphim",
     "target": "Admin - Seraphim",
     "lang": "en",
-    "kind": "terminal"
-  },
-  {
-    "alias": "棋逢对手",
-    "target": "Admin - Checkmate",
-    "lang": "zh",
     "kind": "terminal"
   },
   {
@@ -1738,5 +1678,65 @@
     "target": "Shubin Interstellar",
     "lang": "zh",
     "kind": "faction"
+  },
+  {
+    "alias": "大乌龟",
+    "target": "Anvil Carrack",
+    "lang": "slang",
+    "kind": "ship"
+  },
+  {
+    "alias": "移动的家",
+    "target": "Anvil Carrack",
+    "lang": "slang",
+    "kind": "ship"
+  },
+  {
+    "alias": "康妮",
+    "target": "RSI Constellation Mk IV Andromeda",
+    "lang": "slang",
+    "kind": "ship"
+  },
+  {
+    "alias": "刮刮乐",
+    "target": "Drake Vulture",
+    "lang": "slang",
+    "kind": "ship"
+  },
+  {
+    "alias": "吃船怪",
+    "target": "Aegis Reclaimer",
+    "lang": "slang",
+    "kind": "ship"
+  },
+  {
+    "alias": "大蜘蛛",
+    "target": "Aegis Reclaimer",
+    "lang": "slang",
+    "kind": "ship"
+  },
+  {
+    "alias": "死局空间站",
+    "target": "Admin - Checkmate",
+    "lang": "zh",
+    "kind": "terminal"
+  },
+  {
+    "alias": "死局站",
+    "target": "Admin - Checkmate",
+    "lang": "slang",
+    "kind": "terminal"
+  },
+  {
+    "alias": "轨道讣闻站",
+    "target": "Admin - Orbituary",
+    "lang": "zh",
+    "kind": "terminal"
+  },
+  {
+    "alias": "讣闻站",
+    "target": "Admin - Orbituary",
+    "lang": "slang",
+    "kind": "terminal"
   }
 ]

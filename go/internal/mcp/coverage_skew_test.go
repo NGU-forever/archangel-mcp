@@ -31,13 +31,13 @@ func TestEntityFactsCompactHardpointsRentAndVersionSkew(t *testing.T) {
 		`INSERT INTO ingest_runs (source, game_version, started_at, finished_at, status, row_count) VALUES ('uex', '5.0.0', '2026-12-19T00:00:00Z', '2026-12-19T00:01:00Z', 'ok', 10)`,
 
 		// Ship with hardpoints_json + buy & rent prices.
-		`INSERT INTO entities (id, kind, canonical_name, canonical_key, display_zh, game_version, primary_source, updated_at) VALUES (1, 'ship', 'Drake Cutlass Black', '` + search.NormalizeName("Drake Cutlass Black") + `', '弯刀黑', 'scw-live', 'scw_api', '2026-12-19T00:00:00Z')`,
+		`INSERT INTO entities (id, kind, canonical_name, canonical_key, display_zh, game_version, primary_source, updated_at) VALUES (1, 'ship', 'Drake Cutlass Black', '` + search.NormalizeName("Drake Cutlass Black") + `', '黑弯刀', 'scw-live', 'scw_api', '2026-12-19T00:00:00Z')`,
 		`INSERT INTO entities (id, kind, canonical_name, canonical_key, display_zh, game_version, primary_source, updated_at) VALUES (2, 'terminal', 'Vantage Rentals - Lorville', '` + search.NormalizeName("Vantage Rentals - Lorville") + `', '', '5.0.0', 'uex', '2026-12-19T00:00:00Z')`,
 		`INSERT INTO facts (entity_id, key, value_text, source, game_version) VALUES (1, 'hardpoints_json', '{"Shield":["1x S2"],"QuantumDrive":["1x S2"]}', 'scw_api', 'scw-live')`,
 		`INSERT INTO facts (entity_id, key, value_num, unit, source, game_version) VALUES (1, 'cargo_scu', 46, 'SCU', 'scw_api', 'scw-live')`,
 		`INSERT INTO prices (commodity_entity_id, terminal_entity_id, side, price, source, game_version) VALUES (1, 2, 'buy', 2010960, 'uex', '5.0.0')`,
 		`INSERT INTO prices (commodity_entity_id, terminal_entity_id, side, price, source, game_version) VALUES (1, 2, 'rent', 50274, 'uex', '5.0.0')`,
-		`INSERT INTO ship_profiles (entity_id, canonical_name, zh_name, manufacturer, cargo_scu, min_buy_price, min_buy_terminal, buy_shop_count) VALUES (1, 'Drake Cutlass Black', '弯刀黑', 'Drake Interplanetary', 46, 2010960, 'Vantage Rentals - Lorville', 1)`,
+		`INSERT INTO ship_profiles (entity_id, canonical_name, zh_name, manufacturer, cargo_scu, min_buy_price, min_buy_terminal, buy_shop_count) VALUES (1, 'Drake Cutlass Black', '黑弯刀', 'Drake Interplanetary', 46, 2010960, 'Vantage Rentals - Lorville', 1)`,
 
 		// Item with key_stats_json from 4.10.3 + grade from 5.0.0 -> must preserve compact facts AND flag version_skew.
 		`INSERT INTO entities (id, kind, canonical_name, canonical_key, display_zh, game_version, primary_source, updated_at) VALUES (3, 'item', 'FR-76', '` + search.NormalizeName("FR-76") + `', 'FR-76', '5.0.0-live.1', 'sccraft', '2026-12-19T00:00:00Z')`,

@@ -42,7 +42,7 @@
 
 ## ✨ 能帮你查什么？
 
-接入后，直接用日常中文或英文向 AI 提问即可——不用背英文原名，也听得懂「黑弯刀」「大白鲨」「卡拉克」「毛虫」等常用黑话：
+接入后，直接用日常中文或英文向 AI 提问即可——不用背英文原名，也听得懂「黑弯刀」「毛毛虫」「克拉克」「康妮」等常用黑话：
 
 <table>
   <tr>
@@ -50,7 +50,7 @@
       <h3>🚀 选船 · 买船 · 租船对比</h3>
       查舰船参数、游戏内买价与日租价，多船同屏横向对比。<br /><br />
       <em>「300 万预算独狼买什么船，还是先租什么过渡？」</em><br />
-      <em>「卡拉克和毛虫对比一下」</em>
+      <em>「克拉克和毛毛虫对比一下」</em>
     </td>
     <td width="50%" valign="top">
       <h3>🔧 舰船配装 · 组件采购</h3>
@@ -69,8 +69,8 @@
     <td width="50%" valign="top">
       <h3>⛏️ 挖矿配置 · 精炼加成</h3>
       查采矿头/模组配置、RS 信号速查、各精炼站矿石产率加成与出货参考价。<br /><br />
-      <em>「Prospector 配什么采矿头和模组？」</em><br />
-      <em>「量化矿去哪家精炼站加成最高？」</em>
+      <em>「勘探者（Prospector）配什么采矿头和模组？」</em><br />
+      <em>「量子矿去哪家精炼站加成最高？」</em>
     </td>
   </tr>
   <tr>
@@ -82,9 +82,9 @@
     </td>
     <td width="50%" valign="top">
       <h3>📰 版本速览 · 玩法指南</h3>
-      内置最新 Alpha Patch Notes 与 Pyro、消罪、打捞、医疗等核心机制指南。<br /><br />
+      内置最新 Alpha Patch Notes 与派罗（Pyro）、消罪、打捞、医疗等核心机制指南。<br /><br />
       <em>「最新这版本改了什么，对赚钱有啥影响？」</em><br />
-      <em>「Pyro 争夺区怎么进？有罪怎么消？」</em>
+      <em>「派罗（Pyro）争夺区怎么进？有犯罪等级（CS）怎么消？」</em>
     </td>
   </tr>
 </table>
@@ -184,8 +184,8 @@
 你可以把自己的叫法习惯、踩坑笔记和最信任的查数网站保存在本机 `~/.config/sc-search/` 中，修改立即生效、优先级高于默认设置，且**升级数据库时不会被覆盖**：
 
 ```bash
-sc-search remember alias 大北极星 "Anvil Carrack" --kind ship
-sc-search remember tip "18 区卖黄金" "TDD 收购价通常高于 Checkmate"
+sc-search remember alias 大乌龟 "Anvil Carrack" --kind ship
+sc-search remember tip "18 区卖黄金" "TDD 收购价通常高于死局站（Checkmate）"
 sc-search remember source "Erkul" "https://www.erkul.games" --domain loadout --note "配装与 DPS 模拟"
 ```
 
