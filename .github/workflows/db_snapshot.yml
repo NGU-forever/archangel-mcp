@@ -3,8 +3,9 @@ name: Publish Knowledge DB Snapshot
 on:
   schedule:
     # Probe upstream versions every 12h (04:30 & 16:30 UTC = 12:30 & 00:30 CST).
-    # Only triggers a full DB rebuild when any source advances or on the Sunday
-    # 04:30 UTC weekly refresh; otherwise exits in ~10s.
+    # Triggers a full DB rebuild whenever any source advances or the previous
+    # sync is >= 6.5 days old (immune to GitHub Actions cron delays); otherwise
+    # exits in ~10s.
     - cron: "30 4,16 * * *"
   workflow_dispatch:
     inputs:
@@ -118,12 +119,12 @@ jobs:
         run: |
           set -euo pipefail
           FORCE_REASON=""
+          ARGS=(--out dist/db/sources_state.json --summary-out dist/db/probe_summary.md)
           if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
             FORCE_REASON="manual workflow_dispatch"
-          elif [[ "$(date -u +%u)" == "7" && "$(date -u +%H)" == "04" ]]; then
-            FORCE_REASON="weekly scheduled refresh"
+          else
+            ARGS+=(--max-age-days 6.5)
           fi
-          ARGS=(--out dist/db/sources_state.json --summary-out dist/db/probe_summary.md)
           if [[ -f /tmp/prev/sources_state.json ]]; then
             ARGS+=(--prev /tmp/prev/sources_state.json)
           fi
@@ -185,6 +186,7 @@ jobs:
           else
             echo "No previous data-latest snapshot found; skipping diff baseline"
           fi
+          gh release download data-latest --repo "${{ github.repository }}" --pattern "sources_state.json" --dir /tmp/prev 2>/dev/null || true
           exit 0
 
       - name: Sync, consolidate, and enhance knowledge DB
@@ -201,6 +203,22 @@ jobs:
           ./scripts/sync_all.sh
           python3 -m pip install --quiet pypinyin || true
           PYTHONPATH=tools/offline python3 -m sc_offline.cli enhance-all --db data/sc_knowledge.sqlite
+
+      - name: Reconcile sources_state.json with actual DB ingest_runs
+        run: |
+          set -euo pipefail
+          ARGS=(
+            --db data/sc_knowledge.sqlite
+            --state dist/db/sources_state.json
+            --summary-out dist/db/probe_summary.md
+          )
+          if [[ -f /tmp/prev/sources_state.json ]]; then
+            ARGS+=(--prev /tmp/prev/sources_state.json)
+          fi
+          PYTHONPATH=tools/offline python3 -m sc_offline.cli reconcile-probe "${ARGS[@]}"
+          if [[ -f dist/db/probe_summary.md ]]; then
+            cat dist/db/probe_summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Run quality gate and snapshot diff
         id: gate
@@ -284,12 +302,12 @@ jobs:
             gh release upload "$TAG" --repo "$REPO" --clobber "${ASSETS[@]}"
             gh release edit "$TAG" --repo "$REPO" --notes "$NOTES" || true
           fi
-          # Keep the 3 most recent dated archive snapshots for rollback.
+          # Keep the 3 most recent dated archive snapshots for rollback (sorted
+          # by asset updatedAt rather than lexicographic filename order so
+          # semver jumps like 5.9.0 -> 5.10.0 never prune the newest archive).
           mapfile -t OLD_ASSETS < <(
-            gh release view "$TAG" --repo "$REPO" --json assets --jq '.assets[].name' \
-              | grep -E '^sc_knowledge-.+-[0-9]{8}\.sqlite\.gz$' \
-              | sort -r \
-              | tail -n +4
+            gh release view "$TAG" --repo "$REPO" --json assets --jq \
+              '[.assets[] | select(.name | test("^sc_knowledge-.+-[0-9]{8}\\.sqlite\\.gz$"))] | sort_by(.updatedAt) | reverse | .[3:][] | .name'
           )
           for old in "${OLD_ASSETS[@]}"; do
             [[ -n "$old" ]] && gh release delete-asset "$TAG" "$old" --repo "$REPO" --yes || true

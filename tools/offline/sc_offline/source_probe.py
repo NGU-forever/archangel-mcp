@@ -12,7 +12,10 @@ import email.utils
 import json
 import os
 import re
+import sqlite3
 import ssl
+import time
+import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -24,10 +27,31 @@ SCCRAFT_VER_RE = re.compile(r"^(live|ptu)[-_ ]+(\d+\.\d+(?:\.\d+)?)(?:[-_ ](.+))
 
 VERSIONED_SOURCES = ("sccraft", "uex", "scmdb", "scw")
 ALL_SOURCES = ("sccraft", "uex", "scmdb", "scw", "localization")
+PROBE_TO_DB_SOURCES: dict[str, tuple[str, ...]] = {
+    "sccraft": ("sccraft",),
+    "uex": ("uex",),
+    "scmdb": ("scmdb",),
+    "scw": ("scw_api", "scw_items"),
+    "localization": ("localization",),
+}
 
 
-def _utc_now() -> str:
-    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+def _utc_now(now: datetime | None = None) -> str:
+    dt = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    return dt.replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def _parse_iso_utc(raw: str) -> datetime | None:
+    s = (raw or "").strip()
+    if not s:
+        return None
+    try:
+        dt = datetime.fromisoformat(s.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc)
+    except ValueError:
+        return None
 
 
 def parse_semver(raw: str) -> tuple[int, int, int] | None:
@@ -66,15 +90,31 @@ def _http_request(
     headers: dict[str, str] | None = None,
     timeout: float = 15.0,
     max_bytes: int = 200_000,
+    retries: int = 2,
+    backoff: float = 1.0,
 ) -> tuple[int, dict[str, str], bytes]:
     hdrs = {"User-Agent": USER_AGENT, "Accept": "application/json, */*"}
     if headers:
         hdrs.update(headers)
-    req = urllib.request.Request(url, headers=hdrs, method=method)
     ctx = ssl.create_default_context()
-    with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
-        data = b"" if method == "HEAD" else resp.read(max_bytes)
-        return int(resp.status), {k.lower(): v for k, v in resp.headers.items()}, data
+    last_exc: Exception | None = None
+    attempts = max(1, retries + 1)
+    for attempt in range(attempts):
+        req = urllib.request.Request(url, headers=hdrs, method=method)
+        try:
+            with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
+                data = b"" if method == "HEAD" else resp.read(max_bytes)
+                return int(resp.status), {k.lower(): v for k, v in resp.headers.items()}, data
+        except urllib.error.HTTPError as exc:
+            last_exc = exc
+            if exc.code != 429 and not (500 <= exc.code < 600):
+                raise
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            last_exc = exc
+        if attempt + 1 < attempts and backoff > 0:
+            time.sleep(backoff * (attempt + 1))
+    assert last_exc is not None
+    raise last_exc
 
 
 def _probe_sccraft() -> dict[str, Any]:
@@ -235,7 +275,10 @@ def evaluate_probe(
     prev_state: dict[str, Any] | None = None,
     *,
     force_reason: str = "",
+    max_age_hours: float = 0.0,
+    now: datetime | None = None,
 ) -> dict[str, Any]:
+    now_dt = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
     prev_sources = (prev_state or {}).get("sources") or {}
     merged_sources: dict[str, dict[str, Any]] = {}
     changed_sources: list[dict[str, Any]] = []
@@ -248,11 +291,11 @@ def evaluate_probe(
             merged_sources[name] = cur
             prev_fp = str((prev or {}).get("fingerprint") or "")
             cur_fp = str(cur.get("fingerprint") or "")
-            if prev is not None and prev_fp and cur_fp and prev_fp != cur_fp:
+            if prev is not None and cur_fp and prev_fp != cur_fp:
                 changed_sources.append(
                     {
                         "source": name,
-                        "prev": (prev or {}).get("version") or prev_fp,
+                        "prev": (prev or {}).get("version") or prev_fp or "missing",
                         "curr": cur.get("version") or cur_fp,
                     }
                 )
@@ -312,13 +355,22 @@ def evaluate_probe(
         )
     if force_reason:
         reasons.append(force_reason)
+    if max_age_hours > 0 and not no_baseline and isinstance(prev_state, dict):
+        last_ts = str(prev_state.get("synced_at") or prev_state.get("checked_at") or "").strip()
+        last_dt = _parse_iso_utc(last_ts)
+        if last_dt is not None:
+            age_hours = (now_dt - last_dt).total_seconds() / 3600.0
+            if age_hours >= max_age_hours:
+                reasons.append(
+                    f"periodic refresh: last sync {age_hours / 24.0:.1f}d ago (>= {max_age_hours / 24.0:.1f}d)"
+                )
 
     should_run = bool(reasons)
     is_transition = len(lagging_sources) > 0
 
     return {
         "ok": True,
-        "checked_at": _utc_now(),
+        "checked_at": _utc_now(now_dt),
         "target_version": target_version,
         "should_run": should_run,
         "is_transition": is_transition,
@@ -355,6 +407,8 @@ def render_probe_markdown(result: dict[str, Any]) -> str:
         notes: list[str] = []
         if info.get("ptu"):
             notes.append(f"PTU: `{info['ptu']}`")
+        if info.get("sync_warning"):
+            notes.append(str(info["sync_warning"]))
         if info.get("probe_error"):
             notes.append(f"transient error (kept prev): {info['probe_error']}")
         elif not info.get("ok", True):
@@ -383,6 +437,7 @@ def run_probe(
     summary_out: str | Path | None = None,
     uex_token: str = "",
     force_reason: str = "",
+    max_age_hours: float = 0.0,
 ) -> dict[str, Any]:
     prev_state = None
     if prev_path and Path(prev_path).is_file():
@@ -393,7 +448,12 @@ def run_probe(
     if not uex_token:
         uex_token = os.environ.get("UEX_API_TOKEN", "").strip()
     current = probe_upstream(uex_token=uex_token)
-    result = evaluate_probe(current, prev_state, force_reason=force_reason)
+    result = evaluate_probe(
+        current,
+        prev_state,
+        force_reason=force_reason,
+        max_age_hours=max_age_hours,
+    )
     if out_path:
         p = Path(out_path)
         p.parent.mkdir(parents=True, exist_ok=True)
@@ -403,3 +463,100 @@ def run_probe(
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(render_probe_markdown(result), encoding="utf-8")
     return result
+
+
+def reconcile_probe_state(
+    db_path: str | Path,
+    state_path: str | Path,
+    *,
+    prev_path: str | Path | None = None,
+    summary_out: str | Path | None = None,
+    now: datetime | None = None,
+) -> dict[str, Any]:
+    """Reconcile probed sources_state.json against actual DB ingest_runs.
+
+    Prevents baseline poisoning under SYNC_BEST_EFFORT=1: if a source advanced
+    upstream during probe, but its ingest failed or was skipped during publish,
+    revert its entry in sources_state.json to the prior baseline (or ok=False)
+    so the next scheduled probe retries it automatically.
+    """
+    state_file = Path(state_path)
+    state = json.loads(state_file.read_text(encoding="utf-8"))
+    prev_state: dict[str, Any] = {}
+    if prev_path and Path(prev_path).is_file():
+        try:
+            prev_state = json.loads(Path(prev_path).read_text(encoding="utf-8"))
+        except Exception:
+            prev_state = {}
+
+    conn = sqlite3.connect(f"file:{Path(db_path).resolve()}?mode=ro", uri=True)
+    conn.row_factory = sqlite3.Row
+    latest_runs: dict[str, dict[str, Any]] = {}
+    try:
+        rows = conn.execute(
+            "SELECT source, status, COALESCE(row_count, 0) AS row_count, "
+            "COALESCE(game_version, '') AS game_version "
+            "FROM ingest_runs "
+            "WHERE id IN (SELECT MAX(id) FROM ingest_runs GROUP BY source)"
+        ).fetchall()
+        for r in rows:
+            latest_runs[str(r["source"])] = {
+                "status": str(r["status"] or ""),
+                "row_count": int(r["row_count"] or 0),
+                "game_version": str(r["game_version"] or ""),
+            }
+    finally:
+        conn.close()
+
+    sources = state.setdefault("sources", {})
+    prev_sources = prev_state.get("sources") if isinstance(prev_state, dict) else {}
+    if not isinstance(prev_sources, dict):
+        prev_sources = {}
+
+    reverted: list[dict[str, Any]] = []
+    for probe_name, required_db_sources in PROBE_TO_DB_SOURCES.items():
+        failed_parts: list[str] = []
+        for db_src in required_db_sources:
+            run_info = latest_runs.get(db_src)
+            if not run_info:
+                failed_parts.append(f"{db_src}:missing")
+            elif run_info["status"] != "ok" or run_info["row_count"] <= 0:
+                failed_parts.append(f"{db_src}:{run_info['status'] or 'empty'}({run_info['row_count']})")
+        if not failed_parts:
+            continue
+
+        detail = ", ".join(failed_parts)
+        prev_entry = prev_sources.get(probe_name)
+        if isinstance(prev_entry, dict) and prev_entry.get("fingerprint"):
+            restored = dict(prev_entry)
+            restored["sync_warning"] = f"kept previous baseline; ingest incomplete ({detail})"
+            sources[probe_name] = restored
+            action = "reverted_to_prev"
+        else:
+            sources[probe_name] = {
+                "ok": False,
+                "error": f"ingest incomplete ({detail})",
+            }
+            action = "cleared"
+        reverted.append({"source": probe_name, "failed": failed_parts, "action": action})
+
+    state["synced_at"] = _utc_now(now)
+    state["reverted_sources"] = reverted
+    state_file.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    if summary_out:
+        md = render_probe_markdown(state)
+        if reverted:
+            md += "\n### Post-Sync Reconciliation (Retry Queued)\n\n"
+            for item in reverted:
+                md += f"- `{item['source']}` ({item['action']}): {', '.join(item['failed'])}\n"
+        p = Path(summary_out)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(md, encoding="utf-8")
+
+    return {
+        "ok": True,
+        "synced_at": state["synced_at"],
+        "reverted_sources": reverted,
+        "db_runs": latest_runs,
+    }

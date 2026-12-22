@@ -182,6 +182,16 @@ def cmd_probe(args: argparse.Namespace) -> dict:
         out_path=args.out,
         summary_out=args.summary_out,
         force_reason=args.force_reason,
+        max_age_hours=args.max_age_days * 24.0,
+    )
+
+
+def cmd_reconcile_probe(args: argparse.Namespace) -> dict:
+    return source_probe.reconcile_probe_state(
+        args.db,
+        args.state,
+        prev_path=args.prev,
+        summary_out=args.summary_out,
     )
 
 
@@ -256,7 +266,23 @@ def build_parser() -> argparse.ArgumentParser:
     p_probe.add_argument("--out", help="write updated sources_state.json here")
     p_probe.add_argument("--summary-out", help="write Markdown source alignment summary here")
     p_probe.add_argument("--force-reason", default="", help="optional reason to force sync (e.g. weekly refresh)")
+    p_probe.add_argument(
+        "--max-age-days",
+        type=float,
+        default=0.0,
+        help="trigger periodic refresh when previous sync is at least N days old (immune to cron jitter)",
+    )
     p_probe.set_defaults(func=cmd_probe)
+
+    p_rec = sub.add_parser(
+        "reconcile-probe",
+        help="revert failed/skipped sources in sources_state.json against actual DB ingest_runs",
+    )
+    p_rec.add_argument("--db", required=True, help="built SQLite DB path")
+    p_rec.add_argument("--state", required=True, help="probed sources_state.json to update in place")
+    p_rec.add_argument("--prev", help="previous sources_state.json baseline for fallback")
+    p_rec.add_argument("--summary-out", help="optional Markdown summary output to refresh")
+    p_rec.set_defaults(func=cmd_reconcile_probe)
 
     p_smoke = sub.add_parser("smoke", help="run canary MCP stdio queries against a SQLite DB")
     p_smoke.add_argument("--bin", default="go/sc-search")
