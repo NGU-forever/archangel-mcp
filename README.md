@@ -40,14 +40,6 @@
 
 ---
 
-## ⚡ 为什么要用它？（裸模型 vs 接入 SC Search）
-
-<p align="center">
-  <img src="assets/comparison.svg" width="100%" alt="未接入 SC Search 裸大模型与接入 SC Search MCP v2 实测对比" />
-</p>
-
----
-
 ## ✨ 能帮你查什么？
 
 接入后，直接用日常中文或英文向 AI 提问即可——不用背英文原名，也听得懂「弯刀黑」「大白鲨」「卡拉克」「毛虫」等常用黑话：
