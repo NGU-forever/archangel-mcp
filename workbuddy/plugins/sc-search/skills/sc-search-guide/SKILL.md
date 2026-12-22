@@ -56,7 +56,7 @@ description: 当用户询问《星际公民》（Star Citizen / SC）的游戏�
    - 解压目录内：`./go/sc-search update --all`（Windows：`.\go\sc-search.exe update --all`）
    - `npx` 用户：`npx -y sc-search-mcp update --all`
 2. **仅刷新今日物价**：可去掉 `--all`，直接运行 `sc-search update`。
-3. **无终端权限时**：直接给出上面对应的一行命令，告知执行后**重载 MCP / 重启会话**即可生效，且绝不会覆盖 `~/.config/sc-search/` 下的个人黑话、笔记与私有网站。
+3. **无终端权限时**：直接给出上面对应的一行命令，告知执行后运行中的 MCP 服务端会**自动无缝热切换新库**（旧版客户端若未生效再重载 MCP），且绝不会覆盖 `~/.config/sc-search/` 下的个人黑话、笔记与私有网站。
 
 ## 边界
 
