@@ -1,6 +1,7 @@
 package db
 
 import (
+	"context"
 	"database/sql"
 	"fmt"
 	"os"
@@ -110,7 +111,7 @@ func OpenLiveReadOnly(path string) (*LiveDB, error) {
 	if info.IsDir() {
 		return nil, fmt.Errorf("database path is a directory: %s", abs)
 	}
-	conn, err := OpenReadOnly(abs)
+	conn, err := openPinnedReadOnly(abs)
 	if err != nil {
 		return nil, err
 	}
@@ -242,13 +243,8 @@ func (l *LiveDB) refresh() {
 		slot.checkedAt.Store(now)
 		return
 	}
-	newConn, err := OpenReadOnly(l.path)
+	newConn, err := openPinnedReadOnly(l.path)
 	if err != nil {
-		slot.checkedAt.Store(now)
-		return
-	}
-	if err := probeReadableSQLite(newConn); err != nil {
-		_ = newConn.Close()
 		slot.checkedAt.Store(now)
 		return
 	}
@@ -269,7 +265,43 @@ func sameFileSnapshot(a, b os.FileInfo) bool {
 	return os.SameFile(a, b) && a.ModTime().Equal(b.ModTime()) && a.Size() == b.Size()
 }
 
-func probeReadableSQLite(conn *sql.DB) error {
-	var ok int
-	return conn.QueryRow(`SELECT 1 FROM sqlite_master LIMIT 1`).Scan(&ok)
+// openPinnedReadOnly opens a read-only pool and eagerly opens + verifies all
+// pooled connections so every fd is pinned to the same verified SQLite inode.
+// Disabling idle expiry prevents database/sql from lazily opening a different
+// (potentially corrupt or newer) file by path while this slot is active.
+func openPinnedReadOnly(path string) (*sql.DB, error) {
+	conn, err := OpenReadOnly(path)
+	if err != nil {
+		return nil, err
+	}
+	conn.SetConnMaxIdleTime(0)
+	conn.SetConnMaxLifetime(0)
+
+	n := readPoolSize()
+	ctx := context.Background()
+	pinned := make([]*sql.Conn, 0, n)
+	for i := 0; i < n; i++ {
+		c, err := conn.Conn(ctx)
+		if err != nil {
+			for _, pc := range pinned {
+				_ = pc.Close()
+			}
+			_ = conn.Close()
+			return nil, err
+		}
+		var ok int
+		if err := c.QueryRowContext(ctx, `SELECT 1 FROM sqlite_master LIMIT 1`).Scan(&ok); err != nil {
+			_ = c.Close()
+			for _, pc := range pinned {
+				_ = pc.Close()
+			}
+			_ = conn.Close()
+			return nil, err
+		}
+		pinned = append(pinned, c)
+	}
+	for _, pc := range pinned {
+		_ = pc.Close()
+	}
+	return conn, nil
 }
